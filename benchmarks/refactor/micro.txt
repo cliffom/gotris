@@ -1,0 +1,44 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris
+cpu: Apple M4 Max
+BenchmarkUpdate/Gravity-16         	14666706	        77.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Rotate-16          	10510158	       114.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/HardDrop-16        	 3897249	       307.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Empty-16             	   26314	     45357 ns/op	    1440 B/op	     144 allocs/op
+BenchmarkDraw/Stack-16             	   10000	    101877 ns/op	   10080 B/op	    1008 allocs/op
+BenchmarkDraw/FourRowClear-16      	   13418	     89309 ns/op	    9280 B/op	     928 allocs/op
+BenchmarkGameplay-16               	    4263	    283653 ns/op	   28280 B/op	    2828 allocs/op
+BenchmarkDrawScore-16              	  103362	     11728 ns/op	      60 B/op	       6 allocs/op
+BenchmarkUpdate/Gravity-16         	15732614	        78.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Rotate-16          	10393460	       115.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/HardDrop-16        	 3844620	       310.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Empty-16             	   25930	     46255 ns/op	    1440 B/op	     144 allocs/op
+BenchmarkDraw/Stack-16             	   10000	    102193 ns/op	   10080 B/op	    1008 allocs/op
+BenchmarkDraw/FourRowClear-16      	   13078	     91647 ns/op	    9280 B/op	     928 allocs/op
+BenchmarkGameplay-16               	    4146	    288686 ns/op	   28280 B/op	    2828 allocs/op
+BenchmarkDrawScore-16              	   99541	     12004 ns/op	      60 B/op	       6 allocs/op
+BenchmarkUpdate/Gravity-16         	14918182	        79.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Rotate-16          	10247344	       115.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/HardDrop-16        	 3846872	       310.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Empty-16             	   26287	     45694 ns/op	    1440 B/op	     144 allocs/op
+BenchmarkDraw/Stack-16             	   10000	    100738 ns/op	   10080 B/op	    1008 allocs/op
+BenchmarkDraw/FourRowClear-16      	   13194	     91742 ns/op	    9280 B/op	     928 allocs/op
+BenchmarkGameplay-16               	    4246	    289203 ns/op	   28280 B/op	    2828 allocs/op
+BenchmarkDrawScore-16              	  101942	     11885 ns/op	      60 B/op	       6 allocs/op
+BenchmarkUpdate/Gravity-16         	15011163	        78.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Rotate-16          	10563604	       114.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/HardDrop-16        	 3908994	       308.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Empty-16             	   26138	     45915 ns/op	    1440 B/op	     144 allocs/op
+BenchmarkDraw/Stack-16             	   10000	    101393 ns/op	   10080 B/op	    1008 allocs/op
+BenchmarkDraw/FourRowClear-16      	   13081	     92360 ns/op	    9280 B/op	     928 allocs/op
+BenchmarkGameplay-16               	    3945	    292316 ns/op	   28280 B/op	    2828 allocs/op
+BenchmarkDrawScore-16              	  101533	     11722 ns/op	      60 B/op	       6 allocs/op
+BenchmarkUpdate/Gravity-16         	15427071	        78.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Rotate-16          	10388283	       114.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/HardDrop-16        	 3903819	       311.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Empty-16             	   26370	     45811 ns/op	    1440 B/op	     144 allocs/op
+BenchmarkDraw/Stack-16             	   10000	    105538 ns/op	   10080 B/op	    1008 allocs/op
+BenchmarkDraw/FourRowClear-16      	   12604	     94222 ns/op	    9280 B/op	     928 allocs/op
+BenchmarkGameplay-16               	    4146	    289009 ns/op	   28280 B/op	    2828 allocs/op
+BenchmarkDrawScore-16              	  101308	     12034 ns/op	      60 B/op	       6 allocs/op
