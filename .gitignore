@@ -1,0 +1,17 @@
+# Go build and test output
+/gotris
+/gotris.exe
+/bin/
+*.test
+*.test.exe
+*.prof
+/coverage.out
+/coverage.html
+
+# Local Go workspace and debugger files
+/go.work
+/go.work.sum
+__debug_bin*
+
+# macOS
+.DS_Store

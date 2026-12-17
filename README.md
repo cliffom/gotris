@@ -1,0 +1,64 @@
+# Gotris
+
+A small falling-block game written in Go with [Turbo Graphics](https://github.com/cliffom/turbo-go#first-drawing). Fit seven four-square shapes into a 10 × 20 playfield to clear rows.
+
+![Gotris with an empty board and a prompt to press Enter to start](gotris.png)
+
+## Play
+
+With Go 1.27.5 or newer, run `go run .` in this directory. In Turbo Go, open `tgo main.go` and press **Ctrl+R**.
+
+Press **Enter** to start on an empty board. The outline shows where the falling piece will land.
+
+Gotris shuffles one of each shape into a bag and deals all seven before shuffling again. The **Next** panel shows the first piece before you press Enter. The same shape can appear twice in a row when one bag ends and the next begins.
+
+| Key | Action |
+| --- | --- |
+| ← / → | Move sideways |
+| ↑ or X | Rotate clockwise |
+| Z | Rotate counterclockwise |
+| ↓ | Lower one row or hold to fall faster |
+| Space | Drop to the outline and lock |
+| C | Hold the falling piece or swap it with the held piece |
+| P | Pause or resume |
+| R | Reset to the start screen |
+| Esc | Quit |
+
+Both directions use the [Super Rotation System](https://www.tetris.wiki/Super_Rotation_System). If a turn is obstructed, Gotris tries the prescribed offsets in order and takes the first one that fits. The I piece has its own offsets. The O piece stays in place.
+
+Press **C** to store a piece and bring in the next one. Once the Hold panel has a piece, **C** swaps it back in at the top in its original orientation. The Hold label dims until you lock a piece and can swap again.
+
+Gotris uses [extended placement](https://www.tetris.wiki/Tetris_Guideline#Lock_Down). A piece locks after **500 ms** on the floor or stack at any level. After first contact, each successful sideways move or turn restarts the timer. Blocked inputs and **↓** do not reset it. **Space** still locks immediately.
+
+The **15th adjustment** locks the piece if it is resting on a surface. If a move or kick lifts it, it locks on the next contact unless it descends below its previous lowest position. Reaching a new low restores all 15 adjustments.
+
+Gotris uses the [Marathon speed curve](https://tetris.wiki/Marathon#Speed_curve). Level 1 starts at one second per row. Every 10 cleared rows advances one level, up to level 15 at 140 rows. Play continues at that speed.
+
+## Playfield
+
+The [playfield](https://www.tetris.wiki/Tetris_Guideline) has 10 columns, 20 visible rows and 20 hidden rows above them. Each piece starts in the bottom two hidden rows and immediately steps down one row if there is room. Hidden blocks participate in collisions and can move into view when you clear rows.
+
+The game ends if a new piece overlaps an occupied cell at spawn or if a piece locks entirely above the visible field. If the stack blocks only the first downward step, you can still move or rotate before the lock timer expires.
+
+## Scoring
+
+Gotris follows the [modern scoring table](https://tetris.wiki/Scoring#Recent_guideline_compatible_games). Multiply the points below by your level **before** the clear.
+
+| Action | No rows | 1 row | 2 rows | 3 rows | 4 rows |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Regular placement | 0 | 100 | 300 | 500 | 800 |
+| Mini T-spin | 100 | 200 | 400 | — | — |
+| Full T-spin | 400 | 800 | 1,200 | 1,600 | — |
+| Perfect clear bonus | — | 800 | 1,200 | 1,800 | 2,000 |
+
+- **T-spins.** Rotate a T into a slot with at least three occupied corners. The rotation must be its last successful move. A [full T-spin](https://tetris.wiki/T-Spin) requires both corners on the pointing side or the fifth SRS kick. Other qualifying spins count as Minis.
+- **Combos.** Clear rows with consecutive pieces. The second clear earns 50 extra points, the third earns 100, and each additional clear adds another 50. A placement without a clear resets the combo.
+- **Back-to-back.** A four-row clear or a T-spin that clears rows turns on **B2B**. While on, the next qualifying clear earns 1.5× its base points. An ordinary one-, two-, or three-row clear breaks the chain. Placing a piece without clearing rows leaves it intact.
+- **Perfect clears.** Empty the board to add the perfect clear bonus. A back-to-back four-row perfect clear adds 3,200 instead of 2,000.
+- **Drops.** Soft drops earn 1 point per cell and hard drops earn 2. These points are awarded immediately without multipliers.
+
+## Code
+
+[main.go](main.go) connects keyboard input to the Turbo Graphics animation loop. [game.go](game.go) handles movement and collisions. [rotation.go](rotation.go) handles rotations and wall kicks. [scoring.go](scoring.go) detects T-spins and scores placements. [draw.go](draw.go), [sky.go](sky.go), and [font.go](font.go) draw the entire scene with canvas primitives.
+
+Run `go test ./...` to check the game rules.
