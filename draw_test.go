@@ -1,6 +1,10 @@
 package main
 
-import "testing"
+import (
+	"fmt"
+	"math"
+	"testing"
+)
 
 // A retained frame must match a full repaint, including pixels uncovered
 // when an outline moves, a row shrinks or a message goes away.
@@ -28,5 +32,49 @@ func TestIncrementalDraw(t *testing.T) {
 	} {
 		g.frame(screen, input, frameStep)
 		check(cycle + i)
+	}
+}
+
+func TestScoreText(t *testing.T) {
+	var buf scoreText
+	for _, n := range []int{0, 1, 99, 100, 999999, 1000000, math.MaxInt, -1} {
+		for _, width := range []int{2, 6} {
+			if got, want := string(buf.number(n, width)), fmt.Sprintf("%0*d", width, n); got != want {
+				t.Errorf("number(%d, %d) = %q, want %q", n, width, got, want)
+			}
+		}
+	}
+	for _, tc := range []struct {
+		streak int
+		want   string
+	}{{0, "COMBO 0"}, {1, "COMBO 0"}, {13, "COMBO 12"}} {
+		if got := string(buf.combo(tc.streak)); got != tc.want {
+			t.Errorf("combo(%d) = %q, want %q", tc.streak, got, tc.want)
+		}
+	}
+	for _, tc := range []struct {
+		a    award
+		want string
+	}{
+		{award{lines: 4, points: 800}, "QUAD +800"},
+		{award{spin: miniSpin, points: 100}, "MINI T +100"},
+		{award{lines: 2, spin: fullSpin, points: 18000}, "T-SPIN 2 +18000"},
+		{award{lines: 4, perfect: true, points: math.MaxInt}, fmt.Sprintf("PERFECT 4 +%d", math.MaxInt)},
+	} {
+		if got := string(buf.award(tc.a)); got != tc.want {
+			t.Errorf("award(%+v) = %q, want %q", tc.a, got, tc.want)
+		}
+	}
+}
+
+func TestScoreFormattingAllocations(t *testing.T) {
+	s := benchmarkCanvas()
+	// Measure Turbo's own cost so this also works with allocation-free fills.
+	fill := testing.AllocsPerRun(100, func() { s.FillRectangle(52, 206, 236, 236, night) })
+	g := game{score: math.MaxInt, lines: 123, clearStreak: 1234,
+		lastAward: award{lines: 4, points: math.MaxInt, perfect: true}}
+	panel := testing.AllocsPerRun(100, func() { drawScore(s, &g, nil) })
+	if panel > 3*fill {
+		t.Fatalf("score panel allocated %.0f objects, its three background fills account for %.0f", panel, 3*fill)
 	}
 }

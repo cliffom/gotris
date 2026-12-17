@@ -1,0 +1,21 @@
+File: after.test
+Type: alloc_space
+Time: 2026-12-17 14:27:17 PST
+Active filters:
+   focus=gotris.replay
+Showing nodes accounting for 2761.72kB, 100% of 2761.72kB total
+      flat  flat%   sum%        cum   cum%
+ 2209.38kB 80.00% 80.00%  2209.38kB 80.00%  image.NewUniform (inline)
+  552.34kB 20.00%   100%  2761.72kB   100%  github.com/cliffom/turbo-go/graphics.(*Canvas).FillRectangle
+         0     0%   100%  2199.22kB 79.63%  github.com/cliffom/gotris.(*game).frame
+         0     0%   100%  2761.72kB   100%  github.com/cliffom/gotris.BenchmarkGameplay
+         0     0%   100%   879.69kB 31.85%  github.com/cliffom/gotris.block
+         0     0%   100%  1031.25kB 37.34%  github.com/cliffom/gotris.clearTile
+         0     0%   100%   562.50kB 20.37%  github.com/cliffom/gotris.draw (inline)
+         0     0%   100%  2761.72kB   100%  github.com/cliffom/gotris.drawChanges
+         0     0%   100%    34.38kB  1.24%  github.com/cliffom/gotris.drawScore
+         0     0%   100%    60.16kB  2.18%  github.com/cliffom/gotris.grid
+         0     0%   100%   102.34kB  3.71%  github.com/cliffom/gotris.preview
+         0     0%   100%  2761.72kB   100%  github.com/cliffom/gotris.replay
+         0     0%   100%  2761.72kB   100%  testing.(*B).run1.func1
+         0     0%   100%  2761.72kB   100%  testing.(*B).runN

@@ -93,3 +93,17 @@ func BenchmarkGameplay(b *testing.B) {
 		}
 	}
 }
+
+// Exercise all dynamic labels with values outside single-digit and small
+// integer formatting shortcuts. Include the three panel background fills.
+func BenchmarkDrawScore(b *testing.B) {
+	screen := benchmarkCanvas()
+	g := game{
+		score: 1234567, lines: 123, clearStreak: 13, backToBack: true,
+		lastAward: award{lines: 2, spin: fullSpin, points: 18000},
+	}
+	b.ReportAllocs()
+	for b.Loop() {
+		drawScore(screen, &g, nil)
+	}
+}

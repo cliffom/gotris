@@ -1,0 +1,25 @@
+frame=0 heap_B=3952800 objects=5993 goroutines=1 total_B=5756824 gc=3
+forced n=18000 mean=0.0661 p50=0.0649 p95=0.0822 p99=0.1093 max=0.4212 ms >16.67ms=0 >25ms=0
+frame=18000 heap_B=3953040 objects=5994 goroutines=1 total_B=6447920 gc=4
+forced n=18000 mean=0.0658 p50=0.0655 p95=0.0803 p99=0.0957 max=0.3244 ms >16.67ms=0 >25ms=0
+frame=36000 heap_B=3953152 objects=5994 goroutines=1 total_B=7138600 gc=5
+forced n=18000 mean=0.0653 p50=0.0668 p95=0.0785 p99=0.0866 max=0.1992 ms >16.67ms=0 >25ms=0
+frame=54000 heap_B=3953104 objects=5996 goroutines=1 total_B=7829664 gc=6
+forced n=18000 mean=0.0658 p50=0.0672 p95=0.0798 p99=0.0893 max=0.1946 ms >16.67ms=0 >25ms=0
+frame=72000 heap_B=3952928 objects=5994 goroutines=1 total_B=8520520 gc=7
+forced n=18000 mean=0.0660 p50=0.0669 p95=0.0805 p99=0.0925 max=0.2302 ms >16.67ms=0 >25ms=0
+frame=90000 heap_B=3953360 objects=5998 goroutines=1 total_B=9211088 gc=8
+forced n=18000 mean=0.0663 p50=0.0673 p95=0.0801 p99=0.0928 max=1.4866 ms >16.67ms=0 >25ms=0
+frame=108000 heap_B=3953440 objects=5997 goroutines=1 total_B=9901496 gc=9
+forced n=18000 mean=0.0668 p50=0.0674 p95=0.0796 p99=0.0915 max=5.7216 ms >16.67ms=0 >25ms=0
+frame=126000 heap_B=3953264 objects=5995 goroutines=1 total_B=10591520 gc=10
+forced n=18000 mean=0.0657 p50=0.0673 p95=0.0794 p99=0.0887 max=0.2487 ms >16.67ms=0 >25ms=0
+frame=144000 heap_B=3953264 objects=5995 goroutines=1 total_B=11281576 gc=11
+forced n=18000 mean=0.0664 p50=0.0663 p95=0.0812 p99=0.1000 max=0.6922 ms >16.67ms=0 >25ms=0
+frame=162000 heap_B=3958856 objects=6004 goroutines=1 total_B=11978344 gc=12
+forced n=18000 mean=0.0666 p50=0.0668 p95=0.0820 p99=0.1001 max=0.3552 ms >16.67ms=0 >25ms=0
+frame=180000 heap_B=3958744 objects=6004 goroutines=1 total_B=12669184 gc=13
+forced n=18000 mean=0.0660 p50=0.0674 p95=0.0797 p99=0.0901 max=0.3089 ms >16.67ms=0 >25ms=0
+frame=198000 heap_B=3958856 objects=6004 goroutines=1 total_B=13359832 gc=14
+forced n=18000 mean=0.0650 p50=0.0672 p95=0.0774 p99=0.0867 max=0.1575 ms >16.67ms=0 >25ms=0
+frame=216000 heap_B=3958744 objects=6004 goroutines=1 total_B=14050704 gc=15

@@ -1,0 +1,10 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris
+cpu: Apple M4 Max
+BenchmarkDrawScore-16    	  100898	     11823 ns/op	     152 B/op	      16 allocs/op
+BenchmarkDrawScore-16    	   96856	     11866 ns/op	     152 B/op	      16 allocs/op
+BenchmarkDrawScore-16    	  100375	     12100 ns/op	     152 B/op	      16 allocs/op
+BenchmarkDrawScore-16    	   99112	     12109 ns/op	     152 B/op	      16 allocs/op
+BenchmarkDrawScore-16    	  100272	     12072 ns/op	     152 B/op	      16 allocs/op
+PASS

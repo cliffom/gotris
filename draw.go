@@ -1,7 +1,7 @@
 package main
 
 import (
-	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/cliffom/turbo-go/graphics"
@@ -135,42 +135,72 @@ func preview(s *graphics.Canvas, y int, p piece) {
 	}
 }
 
+// One label at a time, with room for "PERFECT 4 +" and a 64-bit score.
+// The renderer consumes the text before the next call reuses the buffer.
+type scoreText [32]byte
+
+func (buf *scoreText) number(value, width int) []byte {
+	digits := strconv.AppendInt(buf[:0], int64(value), 10)
+	pad := width - len(digits)
+	if pad <= 0 {
+		return digits
+	}
+	start := 0
+	if value < 0 {
+		start = 1 // Keep the sign ahead of the padding.
+	}
+	copy(buf[start+pad:], digits[start:])
+	for i := range pad {
+		buf[start+i] = '0'
+	}
+	return buf[:width]
+}
+
+func (buf *scoreText) combo(streak int) []byte {
+	return strconv.AppendInt(append(buf[:0], "COMBO "...), int64(max(0, streak-1)), 10)
+}
+
+func (buf *scoreText) award(a award) []byte {
+	name := [...]string{"", "SINGLE", "DOUBLE", "TRIPLE", "QUAD"}[a.lines]
+	switch {
+	case a.perfect:
+		name = "PERFECT"
+	case a.spin == fullSpin:
+		name = "T-SPIN"
+	case a.spin == miniSpin:
+		name = "MINI T"
+	}
+	text := append(buf[:0], name...)
+	if a.lines > 0 && (a.perfect || a.spin != noSpin) {
+		text = strconv.AppendInt(append(text, ' '), int64(a.lines), 10)
+	}
+	return strconv.AppendInt(append(text, ' ', '+'), int64(a.points), 10)
+}
+
 func drawScore(s *graphics.Canvas, g, prev *game) {
+	var buf scoreText
 	if prev == nil || g.score != prev.score {
 		s.FillRectangle(52, 206, 236, 236, night)
-		label(s, 144, 211, 3, fmt.Sprintf("%06d", g.score), ivory)
+		label(s, 144, 211, 3, string(buf.number(g.score, 6)), ivory)
 	}
 	if prev == nil || g.lines != prev.lines {
 		s.FillRectangle(48, 278, 240, 310, night)
-		label(s, 98, 285, 3, fmt.Sprintf("%02d", g.lines), ivory)
-		label(s, 190, 285, 3, fmt.Sprintf("%02d", g.level()), gold)
+		label(s, 98, 285, 3, string(buf.number(g.lines, 2)), ivory)
+		label(s, 190, 285, 3, string(buf.number(g.level(), 2)), gold)
 	}
 	if prev != nil && g.clearStreak == prev.clearStreak &&
 		g.backToBack == prev.backToBack && g.lastAward == prev.lastAward {
 		return
 	}
 	s.FillRectangle(46, 327, 241, 387, night)
-	label(s, 96, 335, 2, fmt.Sprintf("COMBO %d", max(0, g.clearStreak-1)), lilac)
+	label(s, 96, 335, 2, string(buf.combo(g.clearStreak)), lilac)
 	if g.backToBack {
 		label(s, 198, 335, 2, "B2B ON", gold)
 	} else {
 		label(s, 198, 335, 2, "B2B OFF", lilac)
 	}
-	a := g.lastAward
-	if a.points > 0 {
-		name := [...]string{"", "SINGLE", "DOUBLE", "TRIPLE", "QUAD"}[a.lines]
-		switch {
-		case a.perfect:
-			name = "PERFECT"
-		case a.spin == fullSpin:
-			name = "T-SPIN"
-		case a.spin == miniSpin:
-			name = "MINI T"
-		}
-		if a.lines > 0 && (a.perfect || a.spin != noSpin) {
-			name += fmt.Sprintf(" %d", a.lines)
-		}
-		label(s, 144, 364, 2, fmt.Sprintf("%s +%d", name, a.points), gold)
+	if g.lastAward.points > 0 {
+		label(s, 144, 364, 2, string(buf.award(g.lastAward)), gold)
 	}
 }
 
