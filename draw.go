@@ -27,8 +27,7 @@ var colors = [...]struct{ light, face, shade graphics.Color }{
 	shapeL: {0xe4ffae, 0x99e86a, 0x459856},
 }
 
-// Pixel avoids the uniform image that Turbo allocates for each FillRectangle.
-// Use it for tiny details and keep the faster bulk fill for large areas.
+// Use direct pixel writes for tiny details and FillRectangle for large areas.
 func pixels(s *graphics.Canvas, x, y, w, h int, ink graphics.Color) {
 	for dy := range h {
 		for dx := range w {
