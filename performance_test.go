@@ -11,16 +11,27 @@ import (
 	"github.com/cliffom/turbo-go/graphics"
 )
 
+const (
+	perfEnv      = "GOTRIS_PERF"
+	perfNative   = "native"
+	perfUncapped = "uncapped"
+	perfPaced    = "paced"
+	perfSoak     = "soak"
+)
+
 // Run only in a dedicated test binary. Turbo Graphics must run on the main
 // thread and permits one window per process.
 func TestMain(m *testing.M) {
-	switch mode := os.Getenv("GOTRIS_PERF"); mode {
-	case "native", "uncapped", "paced":
+	switch mode := os.Getenv(perfEnv); mode {
+	case perfNative, perfUncapped, perfPaced:
 		runReplay(mode)
-	case "soak":
+	case perfSoak:
 		runSoak()
+	case "":
+		m.Run()
 	default:
-		os.Exit(m.Run())
+		fmt.Fprintf(os.Stderr, "unknown %s mode %q\n", perfEnv, mode)
+		os.Exit(2)
 	}
 }
 
@@ -59,7 +70,7 @@ func replay(s *graphics.Canvas, g *game, frame int, force bool) bool {
 func TestReplay(t *testing.T) {
 	s := benchmarkCanvas()
 	var g game
-	for i := 0; i < cycle; i++ {
+	for i := range cycle {
 		replay(s, &g, i, false)
 	}
 	if g.over || g.lines != 4 || !g.holdUsed {
@@ -150,8 +161,9 @@ func runSoak() {
 
 func runReplay(mode string) {
 	const warm = 2 * cycle
+	const batch = 5 * cycle
 	frames := 30 * cycle
-	if mode == "native" {
+	if mode == perfNative {
 		// Keep the focused window session short at 60 Hz.
 		frames = 10 * cycle
 	}
@@ -166,7 +178,7 @@ func runReplay(mode string) {
 			memory(0)
 		}
 		start := time.Now()
-		if mode != "uncapped" {
+		if mode != perfUncapped {
 			start = clock.wait()
 		}
 		if i > 0 {
@@ -187,7 +199,7 @@ func runReplay(mode string) {
 		i++
 		return true
 	}
-	if mode == "paced" {
+	if mode == perfPaced {
 		for next(graphics.Input{}) {
 		}
 	} else {
@@ -205,9 +217,9 @@ func runReplay(mode string) {
 		panic("incomplete run")
 	}
 	fmt.Printf("frames=%d redraws=%d\n", frames, draws)
-	for j := 0; j < frames; j += 600 {
-		summarize("cadence", gaps[j:j+600])
-		summarize("work", work[j:j+600])
+	for j := 0; j < frames; j += batch {
+		summarize("cadence", gaps[j:j+batch])
+		summarize("work", work[j:j+batch])
 	}
 	summarize("all cadence", gaps)
 	summarize("all work", work)

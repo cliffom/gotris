@@ -59,7 +59,7 @@ Gotris follows the [modern scoring table](https://tetris.wiki/Scoring#Recent_gui
 
 ## Code
 
-[main.go](main.go) connects keyboard input to the Turbo Graphics animation loop. [game.go](game.go) handles movement and collisions. [rotation.go](rotation.go) handles rotations and wall kicks. [scoring.go](scoring.go) detects T-spins and scores placements. [draw.go](draw.go), [sky.go](sky.go), and [font.go](font.go) draw the entire scene with canvas primitives.
+[main.go](main.go) connects keyboard input to the Turbo Graphics animation loop. [game.go](game.go) handles movement, collisions and locking. [piece.go](piece.go) defines the shapes and shuffles each bag. [rotation.go](rotation.go) handles rotations and wall kicks. [scoring.go](scoring.go) detects T-spins and scores placements. [draw.go](draw.go) renders the playfield. [hud.go](hud.go) holds the labels, score panel and prompts. [sky.go](sky.go) and [font.go](font.go) draw the scenery and lettering.
 
 Run `go test ./...` to check the game rules.
 

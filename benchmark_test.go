@@ -9,13 +9,16 @@ import (
 // A vertical I fits the open column. Fix the bag so the same pieces appear
 // after the clear on every replay, without seeding the game's randomizer.
 func benchmarkGame(stackHeight int) game {
-	g := game{next: pieces[0], held: pieces[2]}
-	g.bag = pieceBag{order: [7]int{1, 2, 3, 4, 5, 6, 0}, remaining: 6}
-	g.enter(pieces[4])
+	g := game{next: shapeT, held: shapeO}
+	g.bag = pieceBag{
+		order:     [len(allShapes)]shape{shapeS, shapeO, shapeJ, shapeI, shapeZ, shapeL, shapeT},
+		remaining: len(allShapes) - 1,
+	}
+	g.enter(shapeI)
 	for y := rows - stackHeight; y < rows; y++ {
 		for x := range cols {
 			if x != 5 {
-				g.board[y][x] = 1 + (x/3+y/2)%len(pieces)
+				g.board[y][x] = allShapes[(x/3+y/2)%len(allShapes)]
 			}
 		}
 	}

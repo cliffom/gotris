@@ -28,7 +28,7 @@ func (g *game) rotate(direction rotation) bool {
 	if direction == 0 {
 		return false
 	}
-	if p.size == 2 {
+	if p.kind == shapeO {
 		// O rotates in place. It still counts for lock delay.
 		return true
 	}
@@ -45,7 +45,7 @@ func (g *game) rotate(direction rotation) bool {
 	}
 
 	table := &jlstzKicks
-	if p.size == 4 {
+	if p.kind == shapeI {
 		table = &iKicks
 	}
 	// Reverse turns negate the corresponding clockwise offsets in the

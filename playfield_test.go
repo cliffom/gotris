@@ -7,27 +7,27 @@ func TestPlayfieldEntry(t *testing.T) {
 	if len(g.board) != 40 || len(g.board[0]) != 10 || hiddenRows != 20 || visibleRows != 20 {
 		t.Fatal("expected ten columns and twenty rows on either side of the skyline")
 	}
-	for _, p := range pieces {
-		g.enter(p)
+	for _, kind := range allShapes {
+		g.enter(kind)
 		wantX := 3
-		if p.size == 2 {
+		if kind == shapeO {
 			wantX = 4
 		}
 		if g.active.origin != (point{wantX, 19}) || g.score != 0 || g.over {
-			t.Fatalf("unexpected entry for shape %d at %v", p.color, g.active.origin)
+			t.Fatalf("unexpected entry for shape %d at %v", kind, g.active.origin)
 		}
 		// An obstruction in the original spawn cells matters even when
 		// the position after the free step would have been clear.
 		b := g.active.position(0)
-		for i := range p.blocks {
+		for i := range g.active.blocks {
 			if top := g.active.position(i); top.y < b.y {
 				b = top
 			}
 		}
 		g.board[b.y-1][b.x] = 2
-		g.enter(p)
+		g.enter(kind)
 		if !g.over {
-			t.Fatalf("shape %d skipped the spawn collision check", p.color)
+			t.Fatalf("shape %d skipped the spawn collision check", kind)
 		}
 		g.board = [rows]row{}
 	}
@@ -36,7 +36,7 @@ func TestPlayfieldEntry(t *testing.T) {
 func TestBlockedEntryStep(t *testing.T) {
 	g := newGame()
 	g.board[hiddenRows][3] = 2
-	g.next = pieces[0]
+	g.next = shapeT
 	g.update(controls{start: true}, 0)
 	if g.over || g.active.origin.y != hiddenRows-2 {
 		t.Fatal("a blocked entry step should leave the piece in the buffer")
@@ -53,7 +53,7 @@ func TestBlockedEntryStep(t *testing.T) {
 }
 
 func TestPartialLockAndClear(t *testing.T) {
-	g := game{active: pieces[2].shifted(0, hiddenRows-1), next: pieces[0]}
+	g := game{active: shapeO.piece().shifted(0, hiddenRows-1), next: shapeT}
 	g.board[hiddenRows+1][0] = 4
 	partial := g
 	partial.update(controls{drop: true}, 0)

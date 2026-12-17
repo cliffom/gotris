@@ -21,7 +21,7 @@ func TestLandingBetweenFrames(t *testing.T) {
 }
 
 func TestSquareRotatesInPlaceForLockDelay(t *testing.T) {
-	g := game{active: pieces[2].shifted(3, rows-2), next: pieces[0]}
+	g := game{active: shapeO.piece().shifted(3, rows-2), next: shapeT}
 	start := g.active
 	g.update(controls{}, 490*time.Millisecond)
 	g.update(controls{rotate: clockwise}, 0)

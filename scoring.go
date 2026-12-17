@@ -1,5 +1,12 @@
 package main
 
+const (
+	softDropPoints        = 1
+	hardDropPoints        = 2
+	comboStep             = 50
+	backToBackPerfectQuad = 3200
+)
+
 type spinType int
 
 const (
@@ -11,7 +18,7 @@ const (
 // The first two corners in facing order flank the T's protruding block.
 func (g *game) tSpin() spinType {
 	p := g.active
-	if p.color != pieces[0].color || g.lastKick == 0 {
+	if p.kind != shapeT || g.lastKick == 0 {
 		return noSpin
 	}
 	corners := [...]point{{0, 0}, {2, 0}, {2, 2}, {0, 2}}
@@ -62,12 +69,12 @@ func (g *game) scoreLock(lines int, spin spinType, perfect bool) {
 		g.backToBack = difficult
 		if perfect {
 			if lines == 4 && bonus {
-				base += 3200
+				base += backToBackPerfectQuad
 			} else {
 				base += [...]int{0, 800, 1200, 1800, 2000}[lines]
 			}
 		}
-		base += 50 * g.clearStreak
+		base += comboStep * g.clearStreak
 		g.clearStreak++
 	}
 	points := base * g.level()

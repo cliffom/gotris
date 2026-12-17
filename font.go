@@ -45,16 +45,23 @@ var glyphs = map[rune][7]byte{
 	'v': {0, 4, 4, 21, 14, 4, 0},
 }
 
+// Labels use a five-column ASCII font with one column between glyphs.
+const glyphWidth = 5
+
+func textWidth(text string) int {
+	return (glyphWidth+1)*len(text) - 1
+}
+
 func label(s *graphics.Canvas, center, top, scale int, str string, ink graphics.Color) {
-	x := center - (6*len(str)-1)*scale/2
+	x := center - textWidth(str)*scale/2
 	for _, ch := range str {
 		for j, bits := range glyphs[ch] {
-			for i := range 5 {
-				if bits&(16>>i) != 0 {
+			for i := range glyphWidth {
+				if bits&(1<<(glyphWidth-1-i)) != 0 {
 					pixels(s, x+i*scale, top+j*scale, scale, scale, ink)
 				}
 			}
 		}
-		x += 6 * scale
+		x += (glyphWidth + 1) * scale
 	}
 }

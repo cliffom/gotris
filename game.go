@@ -2,7 +2,6 @@ package main
 
 import (
 	"math"
-	"math/rand/v2"
 	"slices"
 	"time"
 )
@@ -16,63 +15,21 @@ const (
 	clearDuration = 320 * time.Millisecond
 	lockDelay     = 500 * time.Millisecond
 	moveLimit     = 15
+	linesPerLevel = 10
+	maxLevel      = 15
 )
 
-type point struct{ x, y int }
-
-type piece struct {
-	origin point
-	blocks [4]point
-	color  int // One-based index into the shape and color tables.
-	size   int // Side length of the rotation square.
-	facing int // SRS states 0, R, 2, L in clockwise order.
-}
-
-var pieces = [...]piece{
-	{blocks: [4]point{{1, 0}, {0, 1}, {1, 1}, {2, 1}}, color: 1, size: 3},
-	{blocks: [4]point{{1, 1}, {0, 1}, {1, 0}, {2, 0}}, color: 2, size: 3},
-	{blocks: [4]point{{0, 0}, {1, 0}, {0, 1}, {1, 1}}, color: 3, size: 2},
-	{blocks: [4]point{{0, 1}, {0, 0}, {1, 1}, {2, 1}}, color: 4, size: 3},
-	{blocks: [4]point{{1, 1}, {0, 1}, {2, 1}, {3, 1}}, color: 5, size: 4},
-	{blocks: [4]point{{1, 0}, {0, 0}, {1, 1}, {2, 1}}, color: 6, size: 3},
-	{blocks: [4]point{{2, 1}, {0, 1}, {1, 1}, {2, 0}}, color: 7, size: 3},
-}
-
-type pieceBag struct {
-	order     [len(pieces)]int
-	remaining int
-}
-
-func (b *pieceBag) draw() piece {
-	if b.remaining == 0 {
-		copy(b.order[:], rand.Perm(len(pieces)))
-		b.remaining = len(pieces)
-	}
-	b.remaining--
-	return pieces[b.order[b.remaining]]
-}
-
-func (p piece) shifted(dx, dy int) piece {
-	p.origin.x += dx
-	p.origin.y += dy
-	return p
-}
-
-func (p piece) position(i int) point {
-	b := p.blocks[i]
-	return point{p.origin.x + b.x, p.origin.y + b.y}
-}
-
-type row [cols]int // Color indices, with zero for an empty cell.
+type row [cols]shape
 
 func (r row) full() bool {
-	return !slices.Contains(r[:], 0)
+	return !slices.Contains(r[:], empty)
 }
 
 type game struct {
 	board               [rows]row
 	bag                 pieceBag
-	active, next, held  piece
+	active              piece
+	next, held          shape
 	holdUsed            bool
 	score, lines        int
 	lastKick            int // 1–5 for a successful SRS turn, zero after translation.
@@ -98,7 +55,7 @@ func newGame() game {
 }
 
 func (g *game) level() int {
-	return min(1+g.lines/10, 15)
+	return min(1+g.lines/linesPerLevel, maxLevel)
 }
 
 func (g *game) fallInterval() time.Duration {
@@ -110,7 +67,7 @@ func (g *game) fallInterval() time.Duration {
 func (g *game) fits(p piece) bool {
 	for i := range p.blocks {
 		b := p.position(i)
-		if b.x < 0 || b.x >= cols || b.y < 0 || b.y >= rows || g.board[b.y][b.x] != 0 {
+		if b.x < 0 || b.x >= cols || b.y < 0 || b.y >= rows || g.board[b.y][b.x] != empty {
 			return false
 		}
 	}
@@ -139,7 +96,7 @@ func (g *game) lock() {
 	visible := false
 	for i := range g.active.blocks {
 		b := g.active.position(i)
-		g.board[b.y][b.x] = g.active.color
+		g.board[b.y][b.x] = g.active.kind
 		visible = visible || b.y >= hiddenRows
 	}
 	if !visible {
@@ -163,7 +120,8 @@ func (g *game) spawn() {
 	g.holdUsed = false
 }
 
-func (g *game) enter(p piece) {
+func (g *game) enter(kind shape) {
+	p := kind.piece()
 	// Check the spawn cells above the skyline before the free entry step.
 	g.active = p.shifted((cols-p.size)/2, spawnY)
 	g.lastKick = 0
@@ -178,8 +136,8 @@ func (g *game) enter(p piece) {
 func (g *game) hold() {
 	// Store the original orientation, regardless of how the piece was rotated.
 	incoming := g.held
-	g.held = pieces[g.active.color-1]
-	if incoming.color == 0 {
+	g.held = g.active.kind
+	if incoming == empty {
 		g.spawn()
 	} else {
 		g.enter(incoming)
@@ -293,26 +251,34 @@ func (g *game) update(c controls, dt time.Duration) {
 		}
 		lockTime = 0
 	}
-	if c.drop {
-		landing := g.landing()
-		if distance := landing.origin.y - g.active.origin.y; distance > 0 {
-			g.score += 2 * distance
-			g.lastKick = 0
-			g.active = landing
-		}
-		g.lock()
-		return
-	}
-	if g.grounded() {
+	switch {
+	case c.drop:
+		g.hardDrop()
+	case g.grounded():
 		g.advanceLock(lockTime)
-		return
+	default:
+		g.advanceFall(dt, c.down)
 	}
+}
+
+func (g *game) hardDrop() {
+	landing := g.landing()
+	if distance := landing.origin.y - g.active.origin.y; distance > 0 {
+		g.score += hardDropPoints * distance
+		g.lastKick = 0
+		g.active = landing
+	}
+	g.lock()
+}
+
+// advanceFall handles gravity and soft drops while the piece is airborne.
+func (g *game) advanceFall(dt time.Duration, softDrop bool) {
 	interval := g.fallInterval()
 	g.fall += dt
-	if c.down {
+	if softDrop {
 		// One manual step, even if gravity is also due this frame.
 		g.fall = max(g.fall, interval)
-		g.score++
+		g.score += softDropPoints
 	}
 	// Faster levels can cross several rows in one frame.
 	for g.fall >= interval {

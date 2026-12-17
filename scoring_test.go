@@ -49,7 +49,7 @@ func TestPerfectClear(t *testing.T) {
 		if n == 0 {
 			continue
 		}
-		g := game{next: pieces[0]}
+		g := game{next: shapeT}
 		for y := rows - n; y < rows; y++ {
 			g.board[y] = row{1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
 		}

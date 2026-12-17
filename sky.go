@@ -25,7 +25,7 @@ func landscape(s *graphics.Canvas) {
 	s.FillCircle(178, 463, 38, 0xffaa84)
 	s.FillCircle(178, 463, 32, 0xffde98)
 	for _, p := range []point{{-14, 474}, {118, 513}, {240, 452}, {680, 501}, {808, 486}, {920, 437}} {
-		for i := 0; i < 68; i++ {
+		for i := range 68 {
 			y := p.y + 3*i
 			x := p.x + 3*(rng.IntN(3)-1)
 			s.FillRectangle(x-3*i, y, x, y+2, 0x66518d)

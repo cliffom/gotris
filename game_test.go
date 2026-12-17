@@ -6,12 +6,17 @@ import (
 	"time"
 )
 
+func expectedEntry(kind shape) piece {
+	p := kind.piece()
+	return p.shifted((cols-p.size)/2, hiddenRows-1)
+}
+
 func TestSevenBagAndPreview(t *testing.T) {
 	g := newGame()
 	for range 2 {
 		for bag := range 100 {
-			unseen := pieces
-			for i := range pieces {
+			unseen := [...]shape{shapeI, shapeJ, shapeL, shapeO, shapeS, shapeT, shapeZ}
+			for i := range unseen {
 				preview := g.next
 				if g.ready {
 					g.update(controls{start: true}, 0)
@@ -20,14 +25,14 @@ func TestSevenBagAndPreview(t *testing.T) {
 					g.board = [rows]row{}
 					g.update(controls{drop: true}, 0)
 				}
-				if g.active != preview.shifted((cols-preview.size)/2, hiddenRows-1) {
+				if g.active != expectedEntry(preview) {
 					t.Fatalf("bag %d, draw %d did not match the preview", bag, i)
 				}
 				index := slices.Index(unseen[:], preview)
-				if index < 0 || preview == (piece{}) {
+				if index < 0 || preview == empty {
 					t.Fatalf("bag %d, draw %d repeated or invalid shape: %+v", bag, i, preview)
 				}
-				unseen[index] = piece{}
+				unseen[index] = empty
 			}
 		}
 		g.update(controls{drop: true}, 0)
@@ -38,7 +43,7 @@ func TestSevenBagAndPreview(t *testing.T) {
 
 func assertReset(t *testing.T, g game) {
 	t.Helper()
-	if !g.ready || g.bag.remaining != len(pieces)-1 || !slices.Contains(pieces[:], g.next) {
+	if !g.ready || g.bag.remaining != len(allShapes)-1 || !slices.Contains(allShapes[:], g.next) {
 		t.Fatal("expected a fresh bag with its first piece in the preview")
 	}
 	if g != (game{ready: true, bag: g.bag, next: g.next}) {
@@ -48,7 +53,7 @@ func assertReset(t *testing.T, g game) {
 
 // Use fixed shapes for tests that depend on a specific board layout.
 func gameWithT() game {
-	return game{active: pieces[0].shifted(3, hiddenRows), next: pieces[1]}
+	return game{active: shapeT.piece().shifted(3, hiddenRows), next: shapeS}
 }
 
 func TestHoldAndSwap(t *testing.T) {
@@ -59,7 +64,7 @@ func TestHoldAndSwap(t *testing.T) {
 	third := bag.draw()
 	g.update(controls{rotate: clockwise, dx: 1}, 500*time.Millisecond)
 	g.update(controls{hold: true}, 0)
-	if g.held != first || g.active != second.shifted((cols-second.size)/2, hiddenRows-1) ||
+	if g.held != first || g.active != expectedEntry(second) ||
 		g.next != third || g.bag != bag || g.fall != 0 {
 		t.Fatal("first hold should store the original shape and advance the queue once")
 	}
@@ -71,7 +76,7 @@ func TestHoldAndSwap(t *testing.T) {
 	g.update(controls{drop: true}, 0)
 	next, bag := g.next, g.bag
 	g.update(controls{hold: true}, 0)
-	if g.held != third || g.active != first.shifted((cols-first.size)/2, hiddenRows-1) ||
+	if g.held != third || g.active != expectedEntry(first) ||
 		g.next != next || g.bag != bag || !g.holdUsed {
 		t.Fatal("swap should restore the held piece without advancing the queue")
 	}
@@ -81,7 +86,7 @@ func TestHoldAndSwap(t *testing.T) {
 
 func TestBlockedHold(t *testing.T) {
 	g := gameWithT()
-	g.held = pieces[2]
+	g.held = shapeO
 	g.active = g.active.shifted(0, 5)
 	g.board[spawnY][4] = 1
 	g.update(controls{hold: true}, 0)
@@ -184,7 +189,7 @@ func TestStartRequiresEnter(t *testing.T) {
 		t.Fatal("game advanced before Enter")
 	}
 	g.update(controls{start: true, drop: true}, time.Second)
-	if g.ready || g.active != initial.next.shifted((cols-initial.next.size)/2, hiddenRows-1) || g.board != [rows]row{} || g.fall != 0 {
+	if g.ready || g.active != expectedEntry(initial.next) || g.board != [rows]row{} || g.fall != 0 {
 		t.Fatal("Enter should spawn the first piece at the top without dropping it")
 	}
 }
@@ -212,7 +217,7 @@ func TestDoubleClear(t *testing.T) {
 	}
 	var want [rows]row
 	want[rows-1] = wantRow
-	if g.board != want || g.active != next.shifted(3, hiddenRows-1) || g.over || g.ready {
+	if g.board != want || g.active != expectedEntry(next) || g.over || g.ready {
 		t.Fatal("expected surviving row at the bottom and preview piece in play")
 	}
 }
@@ -260,7 +265,7 @@ func TestRotationDirections(t *testing.T) {
 			t.Fatal("a blocked turn should leave the piece in place")
 		}
 
-		g = game{active: pieces[4]}
+		g = game{active: shapeI.piece()}
 		g.rotate(clockwise)
 		g.active = g.active.shifted(-2, 0) // Vertical bar against the left wall.
 		g.update(controls{rotate: tc.turn}, 0)
@@ -276,17 +281,17 @@ func TestSRSFloorKicks(t *testing.T) {
 		turn  rotation
 		shift point
 	}{
-		{pieces[0], clockwise, point{-1, -1}},
-		{pieces[0], counterclockwise, point{1, -1}},
-		{pieces[4], clockwise, point{1, -2}},
-		{pieces[4], counterclockwise, point{-1, -2}},
+		{shapeT.piece(), clockwise, point{-1, -1}},
+		{shapeT.piece(), counterclockwise, point{1, -1}},
+		{shapeI.piece(), clockwise, point{1, -2}},
+		{shapeI.piece(), counterclockwise, point{-1, -2}},
 	} {
 		g := game{active: tc.shape.shifted(3, 0)}
 		g.active = g.landing()
 		want := g.active.shifted(tc.shift.x, tc.shift.y).origin
 		g.rotate(tc.turn)
 		if g.active.origin != want || !g.fits(g.active) {
-			t.Errorf("shape %d turn %d: got origin %v, want %v", tc.shape.color, tc.turn, g.active.origin, want)
+			t.Errorf("shape %d turn %d: got origin %v, want %v", tc.shape.kind, tc.turn, g.active.origin, want)
 		}
 	}
 }
@@ -313,7 +318,7 @@ func TestSRSKickOrder(t *testing.T) {
 }
 
 func TestSRSSquareStaysInPlace(t *testing.T) {
-	start := pieces[2].shifted(0, rows-2)
+	start := shapeO.piece().shifted(0, rows-2)
 	g := game{active: start}
 	for _, turn := range []rotation{clockwise, counterclockwise} {
 		g.rotate(turn)
@@ -324,15 +329,16 @@ func TestSRSSquareStaysInPlace(t *testing.T) {
 }
 
 func TestPieces(t *testing.T) {
-	for _, p := range pieces {
-		g := game{active: p.shifted(3, 3), next: pieces[0]}
+	for _, kind := range allShapes {
+		p := kind.piece()
+		g := game{active: p.shifted(3, 3), next: shapeT}
 		start := g.active
 		for _, turn := range []rotation{clockwise, counterclockwise} {
 			for range 4 {
 				g.rotate(turn)
 			}
 			if g.active != start {
-				t.Errorf("piece %d did not rotate back to its starting position", p.color)
+				t.Errorf("piece %d did not rotate back to its starting position", p.kind)
 			}
 		}
 		for range 4 {
@@ -340,17 +346,17 @@ func TestPieces(t *testing.T) {
 			for trial.move(-1, 0) {
 			}
 			if !trial.fits(trial.active) || trial.move(-1, 0) {
-				t.Fatalf("piece %d crossed the wall", p.color)
+				t.Fatalf("piece %d crossed the wall", p.kind)
 			}
 			landing := trial.landing()
 			if !trial.fits(landing) || trial.fits(landing.shifted(0, 1)) {
-				t.Fatalf("invalid landing for piece %d", p.color)
+				t.Fatalf("invalid landing for piece %d", p.kind)
 			}
 			trial.update(controls{drop: true}, 0)
 			for i := range landing.blocks {
 				b := landing.position(i)
-				if trial.board[b.y][b.x] != p.color {
-					t.Fatalf("piece %d did not lock at its preview", p.color)
+				if trial.board[b.y][b.x] != p.kind {
+					t.Fatalf("piece %d did not lock at its preview", p.kind)
 				}
 			}
 			g.rotate(clockwise)
@@ -397,4 +403,15 @@ func TestGameOverAndRestart(t *testing.T) {
 	}
 	g.update(controls{restart: true}, 0)
 	assertReset(t, g)
+}
+
+func TestBagRefillAllocations(t *testing.T) {
+	var bag pieceBag
+	if got := testing.AllocsPerRun(100, func() {
+		for range allShapes {
+			bag.draw()
+		}
+	}); got != 0 {
+		t.Fatalf("drawing a full bag allocated %g objects", got)
+	}
 }

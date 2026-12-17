@@ -1,3 +1,4 @@
+// Command gotris runs a falling-block game with Turbo Graphics.
 package main
 
 import (
@@ -7,7 +8,13 @@ import (
 	"github.com/cliffom/turbo-go/graphics"
 )
 
-const frameStep = time.Second / 60
+const (
+	frameStep        = time.Second / 60
+	maxFrameDelta    = 100 * time.Millisecond
+	horizontalDelay  = 175 * time.Millisecond
+	horizontalRepeat = 75 * time.Millisecond
+	softDropRepeat   = 55 * time.Millisecond
+)
 
 // Use absolute deadlines so rendering and display sync count toward the
 // budget. After a missed frame (including focus loss), don't replay a burst.
@@ -53,11 +60,17 @@ func (k *repeatKey) pressed(in graphics.Input, key graphics.Key, dt, delay, inte
 	if !in.KeyDown(key) {
 		return false
 	}
+	return k.repeat(dt, interval)
+}
+
+func (k *repeatKey) repeat(dt, interval time.Duration) bool {
 	k.wait -= dt
 	if k.wait > 0 {
 		return false
 	}
-	k.wait = interval
+	// Keep fractional frames so a 75 ms interval stays 75 ms on average.
+	// Skip any missed repeats after a stall.
+	k.wait = interval + k.wait%interval
 	return true
 }
 
@@ -75,12 +88,11 @@ func main() {
 	err = screen.Animate(func(in graphics.Input) bool {
 		now := clock.wait()
 		// Animate skips frames while the window is unfocused.
-		dt := min(now.Sub(previous), 100*time.Millisecond)
+		dt := min(now.Sub(previous), maxFrameDelta)
 		previous = now
-		const ms = time.Millisecond
 		c := controls{
 			start:   in.KeyPressed(graphics.KeyEnter),
-			down:    down.pressed(in, graphics.KeyDown, dt, 55*ms, 55*ms),
+			down:    down.pressed(in, graphics.KeyDown, dt, softDropRepeat, softDropRepeat),
 			drop:    in.KeyPressed(graphics.KeySpace),
 			hold:    in.KeyPressed(graphics.KeyC),
 			pause:   in.KeyPressed(graphics.KeyP),
@@ -92,10 +104,10 @@ func main() {
 		if in.KeyPressed(graphics.KeyZ) {
 			c.rotate += counterclockwise
 		}
-		if left.pressed(in, graphics.KeyLeft, dt, 175*ms, 75*ms) {
+		if left.pressed(in, graphics.KeyLeft, dt, horizontalDelay, horizontalRepeat) {
 			c.dx--
 		}
-		if right.pressed(in, graphics.KeyRight, dt, 175*ms, 75*ms) {
+		if right.pressed(in, graphics.KeyRight, dt, horizontalDelay, horizontalRepeat) {
 			c.dx++
 		}
 		g.frame(screen, c, dt)

@@ -78,3 +78,20 @@ func TestScoreFormattingAllocations(t *testing.T) {
 		t.Fatalf("score panel allocated %.0f objects, its three background fills account for %.0f", panel, 3*fill)
 	}
 }
+
+func TestScorePanelClearsLongLabels(t *testing.T) {
+	screen, want := benchmarkCanvas(), benchmarkCanvas()
+	prev := game{score: 1234567, lines: 150, clearStreak: 101,
+		lastAward: award{lines: 4, points: 141000, perfect: true}}
+	drawScore(screen, &prev, nil)
+	g := game{}
+	drawScore(screen, &g, &prev)
+	drawScore(want, &g, nil)
+	for y := range height {
+		for x := range width {
+			if screen.GetPixel(x, y) != want.GetPixel(x, y) {
+				t.Fatalf("stale score panel pixel at (%d,%d)", x, y)
+			}
+		}
+	}
+}
