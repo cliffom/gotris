@@ -81,3 +81,15 @@ func BenchmarkDraw(b *testing.B) {
 		})
 	}
 }
+
+// One operation includes an initial full repaint and all subsequent
+// incremental frames in the same two-second replay as the window test.
+func BenchmarkGameplay(b *testing.B) {
+	s := benchmarkCanvas()
+	var g game
+	for b.Loop() {
+		for i := range cycle {
+			replay(s, &g, i, false)
+		}
+	}
+}

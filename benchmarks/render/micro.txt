@@ -1,0 +1,41 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris
+cpu: Apple M4 Max
+BenchmarkUpdate/Gravity-16         	10000850	       117.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Gravity-16         	10372905	       115.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Gravity-16         	10517373	       115.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Gravity-16         	10508202	       115.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Gravity-16         	10446454	       115.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Rotate-16          	 7900204	       152.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Rotate-16          	 7824106	       152.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Rotate-16          	 7877212	       152.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Rotate-16          	 7834387	       154.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Rotate-16          	 7881442	       153.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/HardDrop-16        	 2888350	       420.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/HardDrop-16        	 2838886	       419.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/HardDrop-16        	 2881198	       416.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/HardDrop-16        	 2857544	       419.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/HardDrop-16        	 2872269	       416.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Empty-16             	   26463	     45529 ns/op	    1462 B/op	     148 allocs/op
+BenchmarkDraw/Empty-16             	   26259	     45455 ns/op	    1462 B/op	     148 allocs/op
+BenchmarkDraw/Empty-16             	   26444	     45330 ns/op	    1462 B/op	     148 allocs/op
+BenchmarkDraw/Empty-16             	   26154	     45763 ns/op	    1462 B/op	     148 allocs/op
+BenchmarkDraw/Empty-16             	   26420	     45388 ns/op	    1462 B/op	     148 allocs/op
+BenchmarkDraw/Stack-16             	   10000	    100566 ns/op	   10108 B/op	    1012 allocs/op
+BenchmarkDraw/Stack-16             	   10000	    102071 ns/op	   10108 B/op	    1012 allocs/op
+BenchmarkDraw/Stack-16             	   10000	    101722 ns/op	   10108 B/op	    1012 allocs/op
+BenchmarkDraw/Stack-16             	   10000	    101615 ns/op	   10108 B/op	    1012 allocs/op
+BenchmarkDraw/Stack-16             	   10000	    101548 ns/op	   10108 B/op	    1012 allocs/op
+BenchmarkDraw/FourRowClear-16      	   13015	     92095 ns/op	    9307 B/op	     932 allocs/op
+BenchmarkDraw/FourRowClear-16      	   13166	     91257 ns/op	    9307 B/op	     932 allocs/op
+BenchmarkDraw/FourRowClear-16      	   13152	     91325 ns/op	    9307 B/op	     932 allocs/op
+BenchmarkDraw/FourRowClear-16      	   13111	     91625 ns/op	    9307 B/op	     932 allocs/op
+BenchmarkDraw/FourRowClear-16      	   13155	     91343 ns/op	    9307 B/op	     932 allocs/op
+BenchmarkGameplay-16               	    3874	    306879 ns/op	   28500 B/op	    2851 allocs/op
+BenchmarkGameplay-16               	    3865	    312833 ns/op	   28500 B/op	    2851 allocs/op
+BenchmarkGameplay-16               	    3832	    310534 ns/op	   28500 B/op	    2851 allocs/op
+BenchmarkGameplay-16               	    3842	    305933 ns/op	   28501 B/op	    2851 allocs/op
+BenchmarkGameplay-16               	    3868	    306908 ns/op	   28500 B/op	    2851 allocs/op
+PASS
+ok  	github.com/cliffom/gotris	41.258s

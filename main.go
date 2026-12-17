@@ -35,7 +35,7 @@ func (g *game) frame(screen *graphics.Canvas, input controls, dt time.Duration) 
 	if before == *g {
 		return false
 	}
-	draw(screen, g)
+	drawChanges(screen, g, &before)
 	return true
 }
 

@@ -1,0 +1,17 @@
+frame=0 heap_B=6191152 objects=7017 goroutines=4 total_B=16207408 gc=5
+frame=3600 heap_B=6200280 objects=7053 goroutines=4 total_B=126040936 gc=25
+frames=3600 redraws=990
+cadence n=600 mean=4.1643 p50=4.1682 p95=4.9543 p99=5.2201 max=5.3600 ms >16.67ms=0 >25ms=0
+work n=600 mean=0.0116 p50=0.0016 p95=0.0397 p99=0.2053 max=0.4228 ms >16.67ms=0 >25ms=0
+cadence n=600 mean=4.1726 p50=4.1635 p95=4.9887 p99=5.6637 max=8.8936 ms >16.67ms=0 >25ms=0
+work n=600 mean=0.0109 p50=0.0018 p95=0.0428 p99=0.1765 max=0.4508 ms >16.67ms=0 >25ms=0
+cadence n=600 mean=4.1669 p50=4.1684 p95=4.8377 p99=5.1738 max=5.3387 ms >16.67ms=0 >25ms=0
+work n=600 mean=0.0112 p50=0.0018 p95=0.0409 p99=0.1781 max=0.4153 ms >16.67ms=0 >25ms=0
+cadence n=600 mean=4.1663 p50=4.1609 p95=4.9497 p99=5.2336 max=5.4817 ms >16.67ms=0 >25ms=0
+work n=600 mean=0.0116 p50=0.0017 p95=0.0351 p99=0.2314 max=0.4319 ms >16.67ms=0 >25ms=0
+cadence n=600 mean=4.1876 p50=4.1609 p95=5.0110 p99=5.3355 max=10.4646 ms >16.67ms=0 >25ms=0
+work n=600 mean=0.0112 p50=0.0018 p95=0.0396 p99=0.1797 max=0.4173 ms >16.67ms=0 >25ms=0
+cadence n=600 mean=4.1661 p50=4.1742 p95=4.8884 p99=5.2512 max=5.4949 ms >16.67ms=0 >25ms=0
+work n=600 mean=0.0116 p50=0.0017 p95=0.0386 p99=0.1919 max=0.4919 ms >16.67ms=0 >25ms=0
+all cadence n=3600 mean=4.1706 p50=4.1643 p95=4.9346 p99=5.2478 max=10.4646 ms >16.67ms=0 >25ms=0
+all work n=3600 mean=0.0113 p50=0.0017 p95=0.0386 p99=0.1797 max=0.4919 ms >16.67ms=0 >25ms=0

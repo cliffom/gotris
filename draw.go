@@ -29,32 +29,58 @@ var colors = [...]struct{ light, face, shade graphics.Color }{
 	{0xe4ffae, 0x99e86a, 0x459856},
 }
 
+// Pixel avoids the uniform image that Turbo allocates for each FillRectangle.
+// Use it for tiny details and keep the faster bulk fill for large areas.
+func pixels(s *graphics.Canvas, x, y, w, h int, ink graphics.Color) {
+	for dy := range h {
+		for dx := range w {
+			s.Pixel(x+dx, y+dy, ink)
+		}
+	}
+}
+
 func block(s *graphics.Canvas, x, y, size, color int) {
 	c := colors[color]
 	right, bottom := x+size, y+size
-	s.FillRectangle(x+2, y+4, right-3, bottom-5, c.shade)
-	s.FillRectangle(x+4, y+2, right-5, bottom-3, c.shade)
-	s.FillRectangle(x+2, y+4, right-3, bottom-10, c.light)
+	s.FillRectangle(x+4, bottom-7, right-5, bottom-3, c.shade)
 	s.FillRectangle(x+4, y+2, right-5, bottom-8, c.light)
 	s.FillRectangle(x+5, y+6, right-6, bottom-8, c.face)
-	s.FillRectangle(x+7, y+6, x+12, y+8, ivory)
+	for py := y + 4; py <= bottom-5; py++ {
+		ink := c.light
+		if py >= bottom-9 {
+			ink = c.shade
+		}
+		s.Pixel(x+2, py, ink)
+		s.Pixel(x+3, py, ink)
+		s.Pixel(right-4, py, ink)
+		s.Pixel(right-3, py, ink)
+	}
+	pixels(s, x+7, y+6, 6, 3, ivory)
+}
+
+func outline(s *graphics.Canvas, x, y int, ink graphics.Color) {
+	pixels(s, x+3, y+3, cell-6, 2, ink)
+	pixels(s, x+3, y+cell-5, cell-6, 2, ink)
+	pixels(s, x+3, y+5, 2, cell-10, ink)
+	pixels(s, x+cell-5, y+5, 2, cell-10, ink)
 }
 
 // Flash together, then collapse each pair of tiles from the center out.
-func clearTile(s *graphics.Canvas, x, y int, elapsed time.Duration) {
+func flashHalfHeight(x int, elapsed time.Duration) int {
 	const flash = 80 * time.Millisecond
 	const shrink = 100 * time.Millisecond
 	const radius = (cols - 1) / 2
 	distance := radius - min(x, cols-1-x)
 	delay := (clearDuration - flash - shrink) * time.Duration(distance) / radius
 	progress := max(0, elapsed-flash-delay)
-	if progress >= shrink {
-		return
-	}
-	px, py := left+x*cell, top+y*cell
-	inset := int(progress * (cell/2 - 2) / shrink)
-	s.FillRectangle(px+2, py+2+inset, px+cell-3, py+cell-3-inset, gold)
-	s.FillRectangle(px+4, py+3+inset, px+cell-5, py+cell-4-inset, ivory)
+	const half = cell/2 - 2
+	return half - int(min(progress, shrink)*half/shrink)
+}
+
+func clearTile(s *graphics.Canvas, px, py, halfHeight int) {
+	mid := py + cell/2
+	s.FillRectangle(px+2, mid-halfHeight, px+cell-3, mid+halfHeight-1, gold)
+	s.FillRectangle(px+4, mid-halfHeight+1, px+cell-5, mid+halfHeight-2, ivory)
 }
 
 func panel(s *graphics.Canvas, x, y, w, h int) {
@@ -109,13 +135,20 @@ func preview(s *graphics.Canvas, y int, p piece) {
 	}
 }
 
-func drawScore(s *graphics.Canvas, g *game) {
-	s.FillRectangle(52, 206, 236, 236, night)
-	label(s, 144, 211, 3, fmt.Sprintf("%06d", g.score), ivory)
-	s.FillRectangle(48, 278, 240, 310, night)
-	label(s, 98, 285, 3, fmt.Sprintf("%02d", g.lines), ivory)
-	label(s, 190, 285, 3, fmt.Sprintf("%02d", g.level()), gold)
-
+func drawScore(s *graphics.Canvas, g, prev *game) {
+	if prev == nil || g.score != prev.score {
+		s.FillRectangle(52, 206, 236, 236, night)
+		label(s, 144, 211, 3, fmt.Sprintf("%06d", g.score), ivory)
+	}
+	if prev == nil || g.lines != prev.lines {
+		s.FillRectangle(48, 278, 240, 310, night)
+		label(s, 98, 285, 3, fmt.Sprintf("%02d", g.lines), ivory)
+		label(s, 190, 285, 3, fmt.Sprintf("%02d", g.level()), gold)
+	}
+	if prev != nil && g.clearStreak == prev.clearStreak &&
+		g.backToBack == prev.backToBack && g.lastAward == prev.lastAward {
+		return
+	}
 	s.FillRectangle(46, 327, 241, 387, night)
 	label(s, 96, 335, 2, fmt.Sprintf("COMBO %d", max(0, g.clearStreak-1)), lilac)
 	if g.backToBack {
@@ -141,52 +174,99 @@ func drawScore(s *graphics.Canvas, g *game) {
 	}
 }
 
-func draw(s *graphics.Canvas, g *game) {
-	drawScore(s, g)
-	holdInk := lilac
-	if g.holdUsed {
-		holdInk = 0x7376a4
-	}
-	label(s, 756, 208, 2, "HOLD", holdInk)
-	preview(s, 36, g.next)
-	preview(s, 188, g.held)
+// Keep the ghost and the solid block separate. They can overlap at touchdown.
+type tile struct {
+	color, ghost, flash int
+}
 
-	s.FillRectangle(left, top, width-left-1, height-top-1, 0x1b2040)
+func (g *game) visibleTiles() [visibleRows][cols]tile {
+	var tiles [visibleRows][cols]tile
 	for y, r := range g.board[hiddenRows:] {
 		clearing := g.clearLeft > 0 && r.full()
 		for x, color := range r {
-			px, py := left+x*cell, top+y*cell
-			s.FillRectangle(px+1, py+1, px+cell-1, py+cell-1, night)
 			if clearing {
-				clearTile(s, x, y, clearDuration-g.clearLeft)
-			} else if color != 0 {
-				block(s, px, py, cell, color)
+				tiles[y][x].flash = flashHalfHeight(x, clearDuration-g.clearLeft)
+			} else {
+				tiles[y][x].color = color
 			}
 		}
 	}
-	if g.ready {
-		message(s, "PRESS ENTER", "TO START")
-		return
-	}
-	if !g.over && g.clearLeft == 0 {
+	if !g.ready && !g.over && g.clearLeft == 0 {
 		ghost := g.landing()
-		for i := range ghost.blocks {
-			b := ghost.position(i)
-			if b.y < hiddenRows {
+		for i := range g.active.blocks {
+			if b := ghost.position(i); b.y >= hiddenRows {
+				tiles[b.y-hiddenRows][b.x].ghost = ghost.color
+			}
+			if b := g.active.position(i); b.y >= hiddenRows {
+				tiles[b.y-hiddenRows][b.x].color = g.active.color
+			}
+		}
+	}
+	return tiles
+}
+
+func grid(s *graphics.Canvas) {
+	const line = 0x1b2040
+	s.FillRectangle(left, top, width-left-1, height-top-1, night)
+	for x := left; x < width-left; x += cell {
+		s.FillRectangle(x, top, x, height-top-1, line)
+	}
+	for y := top; y < height-top; y += cell {
+		s.FillRectangle(left, y, width-left-1, y, line)
+	}
+}
+
+func draw(s *graphics.Canvas, g *game) {
+	drawChanges(s, g, nil)
+}
+
+// The canvas retains pixels. A nil previous state requests a full repaint.
+func drawChanges(s *graphics.Canvas, g, prev *game) {
+	drawScore(s, g, prev)
+	if prev == nil || g.holdUsed != prev.holdUsed {
+		holdInk := lilac
+		if g.holdUsed {
+			holdInk = 0x7376a4
+		}
+		label(s, 756, 208, 2, "HOLD", holdInk)
+	}
+	if prev == nil || g.next != prev.next {
+		preview(s, 36, g.next)
+	}
+	if prev == nil || g.held != prev.held {
+		preview(s, 188, g.held)
+	}
+
+	// A message covers both the tiles and the grid lines underneath it.
+	var old [visibleRows][cols]tile
+	if prev == nil || prev.ready || prev.paused || prev.over {
+		grid(s)
+	} else {
+		old = prev.visibleTiles()
+	}
+	for y, row := range g.visibleTiles() {
+		for x, t := range row {
+			if t == old[y][x] {
 				continue
 			}
-			x, y := left+b.x*cell, top+(b.y-hiddenRows)*cell
-			s.Rectangle(x+3, y+3, x+cell-4, y+cell-4, colors[ghost.color].shade)
-			s.Rectangle(x+4, y+4, x+cell-5, y+cell-5, colors[ghost.color].shade)
-		}
-		for i := range g.active.blocks {
-			b := g.active.position(i)
-			if b.y >= hiddenRows {
-				block(s, left+b.x*cell, top+(b.y-hiddenRows)*cell, cell, g.active.color)
+			px, py := left+x*cell, top+y*cell
+			if old[y][x] != (tile{}) {
+				s.FillRectangle(px+1, py+1, px+cell-1, py+cell-1, night)
+			}
+			if t.flash > 0 {
+				clearTile(s, px, py, t.flash)
+			}
+			if t.ghost != 0 {
+				outline(s, px, py, colors[t.ghost].shade)
+			}
+			if t.color != 0 {
+				block(s, px, py, cell, t.color)
 			}
 		}
 	}
 	switch {
+	case g.ready:
+		message(s, "PRESS ENTER", "TO START")
 	case g.paused:
 		message(s, "PAUSED", "P TO RESUME")
 	case g.over:

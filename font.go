@@ -51,8 +51,7 @@ func label(s *graphics.Canvas, center, top, scale int, str string, ink graphics.
 		for j, bits := range glyphs[ch] {
 			for i := range 5 {
 				if bits&(16>>i) != 0 {
-					px, py := x+i*scale, top+j*scale
-					s.FillRectangle(px, py, px+scale-1, py+scale-1, ink)
+					pixels(s, x+i*scale, top+j*scale, scale, scale, ink)
 				}
 			}
 		}
