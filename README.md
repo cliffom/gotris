@@ -62,3 +62,7 @@ Gotris follows the [modern scoring table](https://tetris.wiki/Scoring#Recent_gui
 [main.go](main.go) connects keyboard input to the Turbo Graphics animation loop. [game.go](game.go) handles movement and collisions. [rotation.go](rotation.go) handles rotations and wall kicks. [scoring.go](scoring.go) detects T-spins and scores placements. [draw.go](draw.go), [sky.go](sky.go), and [font.go](font.go) draw the entire scene with canvas primitives.
 
 Run `go test ./...` to check the game rules.
+
+## Performance
+
+Gotris targets 60 FPS, with a frame budget of about 16.67 ms. See the [performance baseline](benchmarks/README.md) for measurements and instructions to rerun the gameplay, drawing, memory and frame pacing benchmarks.

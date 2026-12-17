@@ -1,0 +1,83 @@
+package main
+
+import (
+	"testing"
+
+	"github.com/cliffom/turbo-go/graphics"
+)
+
+// A vertical I fits the open column. Fix the bag so the same pieces appear
+// after the clear on every replay, without seeding the game's randomizer.
+func benchmarkGame(stackHeight int) game {
+	g := game{next: pieces[0], held: pieces[2]}
+	g.bag = pieceBag{order: [7]int{1, 2, 3, 4, 5, 6, 0}, remaining: 6}
+	g.enter(pieces[4])
+	for y := rows - stackHeight; y < rows; y++ {
+		for x := range cols {
+			if x != 5 {
+				g.board[y][x] = 1 + (x/3+y/2)%len(pieces)
+			}
+		}
+	}
+	return g
+}
+
+func benchmarkCanvas() *graphics.Canvas {
+	screen, err := graphics.New(width, height)
+	if err != nil {
+		panic(err)
+	}
+	backdrop(screen)
+	return screen
+}
+
+func BenchmarkUpdate(b *testing.B) {
+	start := benchmarkGame(8)
+	for _, tc := range []struct {
+		name  string
+		input controls
+	}{
+		{"Gravity", controls{}},
+		{"Rotate", controls{rotate: clockwise}},
+		{"HardDrop", controls{drop: true}},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			g := start
+			if tc.input.drop {
+				g.rotate(clockwise)
+			}
+			g.fall = g.fallInterval() - frameStep
+			for b.Loop() {
+				frame := g
+				frame.update(tc.input, frameStep)
+			}
+		})
+	}
+}
+
+func BenchmarkDraw(b *testing.B) {
+	screen := benchmarkCanvas()
+	for _, tc := range []struct {
+		name     string
+		height   int
+		clearing bool
+	}{
+		{"Empty", 0, false},
+		{"Stack", 16, false},
+		{"FourRowClear", 16, true},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			g := benchmarkGame(tc.height)
+			if tc.clearing {
+				g.update(controls{rotate: clockwise, drop: true}, frameStep)
+				g.update(controls{}, clearDuration/2)
+				if g.clearLeft == 0 {
+					b.Fatal("expected clear animation")
+				}
+			}
+			for b.Loop() {
+				draw(screen, &g)
+			}
+		})
+	}
+}

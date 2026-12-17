@@ -1,0 +1,53 @@
+# Gotris performance baseline
+
+Measured December 17, 2026 on an Apple M4 Max with 16 logical CPUs and 48 GiB RAM. Go 1.27.5 on macOS arm64, Turbo Graphics v0.1.0, 900 × 612 canvas. The starting point was `1f25f57`. The uncapped measurements precede the 60 FPS limiter.
+
+## Repeat the measurements
+
+From the repository root, close other busy applications and use the same display settings. Run one benchmark at a time. The native tests open a window. Keep it focused and avoid resizing it until it closes automatically.
+
+```sh
+go test -run '^$' -bench . -benchmem -benchtime=1s -count=5 > /tmp/gotris-micro.txt
+go test -c -o /tmp/gotris.test
+GOTRIS_PERF=soak /tmp/gotris.test
+GOTRIS_PERF=paced /tmp/gotris.test
+GOTRIS_PERF=uncapped /tmp/gotris.test
+GOTRIS_PERF=native /tmp/gotris.test
+```
+
+Compare medians against [micro.txt](micro.txt), or use `benchstat benchmarks/micro.txt /tmp/gotris-micro.txt` if installed. Reported durations include a game-state copy for each update. The draw tests reuse a canvas with the background already painted. They exclude the window and GPU.
+
+| Operation | Median time | Bytes per operation | Allocations |
+| --- | ---: | ---: | ---: |
+| Gravity step | 116.3 ns | 0 | 0 |
+| Clockwise turn and gravity | 152.7 ns | 0 | 0 |
+| Hard drop into a four-row clear | 417.8 ns | 0 | 0 |
+| Redraw with no settled blocks | 62.19 µs | 15,098 | 1,510 |
+| Redraw with 16 filled rows and an open column | 120.90 µs | 32,389 | 3,238 |
+| Redraw halfway through a four-row clear | 108.62 µs | 28,362 | 2,836 |
+
+## Stress run
+
+The [offscreen run](soak.txt) replayed 216,000 fixed steps, equivalent to one hour of game time, as fast as possible. Each 120-step cycle moves and rotates a piece, drops it, clears four rows and uses Hold. Every step forces a redraw. After 1,200 warm-up steps, the runner collects twelve batches of 18,000 frames. It samples retained memory after forced garbage collection between batches, outside frame timing.
+
+- Average work was 0.087 ms per frame. The first and last batch medians were both 0.0847 ms. Batch p99 ranged from 0.134 to 0.165 ms. The slowest frame took 6.42 ms. None exceeded 16.67 ms.
+- Live Go heap rose from 3,952,488 to 3,985,024 bytes, about 32 KiB, while total allocations rose by 4.79 GB. Goroutines stayed at one. A separate sampled heap comparison attributed the observed retained growth to Go garbage collector workers. Rectangle drawing and its uniform colors accounted for over 99% of sampled allocation volume.
+- This test stresses Go allocations and game logic. It does not exercise native texture uploads, physical display timing or hours of real-time platform activity.
+
+## Frame pacing
+
+The limiter schedules frames 1/60 second apart using a monotonic clock. Drawing and display synchronization use part of that interval. If an entire frame is missed, the clock schedules the next frame from the current time. Gameplay uses elapsed time, capped at 100 ms after a stall.
+
+The replay uses fixed simulation steps for comparable work across runs. After 240 warm-up frames, it measures intervals in groups of 600 and redraws only when needed. The `paced` run measures the limiter offscreen. The `native` and `uncapped` runs use Turbo's window loop with and without the limiter. Only those two need window focus.
+
+Cadence measures elapsed time between starts of game updates, including any waiting. Work measures the replay, update and any canvas drawing. It excludes window processing, input polling and GPU presentation. These measurements cannot tell exactly when pixels reached the display.
+
+| Run | Intervals | Mean FPS | Mean interval | p95 | p99 | Longest | p99 work |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Uncapped window](uncapped.txt) | 3,600 | 239.23 | 4.180 ms | 4.956 ms | 5.334 ms | 11.769 ms | 0.454 ms |
+| [Paced offscreen](paced.txt) | 3,600 | 60.00 | 16.667 ms | 17.346 ms | 17.610 ms | 19.235 ms | 0.948 ms |
+| [Paced window](native.txt) | 1,200 | 60.00 | 16.667 ms | 17.459 ms | 17.654 ms | 18.393 ms | 0.909 ms |
+
+The paced window ran for 20 measured seconds after two longer attempts timed out. It redrew 330 times. Live Go heap grew by 6,160 bytes after collection and the goroutine count stayed at four. Once per second after warm-up, `ps -p PID -o rss=` reported 124.1–126.7 MiB of resident memory. This short sample is insufficient to rule out slow native or GPU leaks.
+
+For future comparisons, check each group for increasing p99 work, growing post-collection heap or extra goroutines. Small scheduling variations put 597 of the 1,200 window intervals above 1/60 second. No interval exceeded 25 ms (1.5 frame budgets). Track that count alongside p99 cadence to distinguish larger stalls from ordinary timer jitter. Discard runs interrupted by loss of focus.

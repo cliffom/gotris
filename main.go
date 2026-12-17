@@ -7,6 +7,38 @@ import (
 	"github.com/cliffom/turbo-go/graphics"
 )
 
+const frameStep = time.Second / 60
+
+// Use absolute deadlines so rendering and display sync count toward the
+// budget. After a missed frame (including focus loss), don't replay a burst.
+type frameClock struct{ next time.Time }
+
+func (c *frameClock) wait() time.Time {
+	time.Sleep(time.Until(c.next))
+	now := time.Now()
+	c.advance(now)
+	return now
+}
+
+func (c *frameClock) advance(now time.Time) {
+	c.next = c.next.Add(frameStep)
+	if !c.next.After(now) {
+		c.next = now.Add(frameStep)
+	}
+}
+
+func (g *game) frame(screen *graphics.Canvas, input controls, dt time.Duration) bool {
+	before := *g
+	g.update(input, dt)
+	// The canvas retains the last frame between moves.
+	before.fall, before.placement = g.fall, g.placement
+	if before == *g {
+		return false
+	}
+	draw(screen, g)
+	return true
+}
+
 // Turbo Graphics reports physical key states. Repeat held arrows on a timer
 // so movement feels the same on different displays.
 type repeatKey struct {
@@ -38,9 +70,10 @@ func main() {
 	backdrop(screen)
 	draw(screen, &g)
 	previous := time.Now()
+	var clock frameClock
 	var left, right, down repeatKey
 	err = screen.Animate(func(in graphics.Input) bool {
-		now := time.Now()
+		now := clock.wait()
 		// Animate skips frames while the window is unfocused.
 		dt := min(now.Sub(previous), 100*time.Millisecond)
 		previous = now
@@ -65,14 +98,7 @@ func main() {
 		if right.pressed(in, graphics.KeyRight, dt, 175*ms, 75*ms) {
 			c.dx++
 		}
-		before := g
-		g.update(c, dt)
-		// The canvas retains the last frame between moves.
-		before.fall = g.fall
-		before.placement = g.placement
-		if before != g {
-			draw(screen, &g)
-		}
+		g.frame(screen, c, dt)
 		return true
 	})
 	if err != nil {
