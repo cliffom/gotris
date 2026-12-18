@@ -103,8 +103,8 @@ func TestMarathonSpeed(t *testing.T) {
 	}
 	for lines := 0; lines <= 160; lines++ {
 		g := game{lines: lines}
-		level := min(1+lines/10, len(micros))
-		want := time.Duration(micros[level-1]) * time.Microsecond
+		level := 1 + lines/10
+		want := time.Duration(micros[min(level, len(micros))-1]) * time.Microsecond
 		if g.level() != level || g.fallInterval().Round(time.Microsecond) != want {
 			t.Fatalf("%d rows: got level %d at %v, want level %d at %v", lines, g.level(), g.fallInterval(), level, want)
 		}
@@ -200,6 +200,38 @@ func TestHelpPreservesGame(t *testing.T) {
 				t.Fatal("closing help should restore the original game and timers")
 			}
 		})
+	}
+}
+
+func TestCycleSky(t *testing.T) {
+	g := newGame()
+	initial := g
+	for i, want := range []scenery{moonlight, aurora, sunrise, glitch, sunset} {
+		g.update(controls{cycleSky: true}, frameStep)
+		if got := g.scenery(); got != want {
+			t.Fatalf("press %d: got scene %d, want %d", i+1, got, want)
+		}
+	}
+	if g != initial {
+		t.Fatal("cycling through all skies changed the starting game")
+	}
+
+	g = benchmarkGame(8)
+	g.lines = 99
+	normal := g
+	g.update(controls{cycleSky: true, rotate: clockwise, drop: true}, frameStep)
+	normal.update(controls{rotate: clockwise, drop: true}, frameStep)
+	normal.sceneOffset = 1
+	if g != normal || g.scenery() != moonlight {
+		t.Fatal("cycling the sky interfered with the drop")
+	}
+	g.update(controls{}, clearDuration)
+	if g.level() != 11 || g.scenery() != aurora {
+		t.Fatal("automatic scenery did not advance from the selected sky")
+	}
+	g.update(controls{restart: true}, frameStep)
+	if g.scenery() != sunset {
+		t.Fatal("restart should restore the original sunset")
 	}
 }
 

@@ -48,13 +48,20 @@ var keyHints = [...]struct{ key, action string }{
 	{"C", holdLabel}, {"P", "PAUSE"}, {"R", "RESET"}, {"ESC", "QUIT"},
 }
 
-func backdrop(s *graphics.Canvas) {
-	landscape(s)
-	panel(s, left-10, top-10, cols*cell+20, visibleRows*cell+20)
+func backdrop(s *graphics.Canvas, scene scenery) {
+	landscape(s, scene)
+	if scene == glitch {
+		label(s, 139, 73, 6, gameTitle, 0x28f4ff)
+		label(s, 149, 73, 6, gameTitle, 0xff165e)
+	}
 	label(s, 144, 81, 6, gameTitle, night)
 	label(s, 144, 77, 6, gameTitle, 0xd66556)
 	label(s, 72, 73, 6, titleStart, ivory)
 	label(s, 180, 73, 6, titleEnd, gold)
+	if scene == glitch {
+		corruptSky(s)
+	}
+	panel(s, left-10, top-10, cols*cell+20, visibleRows*cell+20)
 	panel(s, 38, 166, 212, 232)
 	label(s, 144, 185, 2, scoreLabel, lilac)
 	s.Line(60, 245, 227, 245, 0x38375f)
@@ -148,7 +155,7 @@ func drawScore(s *graphics.Canvas, g, prev *game) {
 	if prev == nil || g.lines != prev.lines {
 		s.FillRectangle(statsLeft, 278, statsRight, 310, night)
 		scoreField(s, 98, 285, 3, (statsRight-statsLeft)/2, string(buf.number(g.lines, 2)), ivory)
-		label(s, 190, 285, 3, string(buf.number(g.level(), 2)), gold)
+		scoreField(s, 190, 285, 3, (statsRight-statsLeft)/2, string(buf.number(g.level(), 2)), gold)
 	}
 	if prev != nil && g.clearStreak == prev.clearStreak &&
 		g.backToBack == prev.backToBack && g.lastAward == prev.lastAward {

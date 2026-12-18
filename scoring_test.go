@@ -2,6 +2,14 @@ package main
 
 import "testing"
 
+func TestScoreMultiplierCap(t *testing.T) {
+	g := game{lines: 200}
+	g.scoreLock(1, noSpin, false)
+	if g.score != 1500 {
+		t.Fatalf("single at level %d scored %d, want 1500", g.level(), g.score)
+	}
+}
+
 func TestScoreTable(t *testing.T) {
 	for spin, scores := range map[spinType][]int{
 		noSpin:   {0, 100, 300, 500, 800},

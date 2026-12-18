@@ -152,6 +152,14 @@ func draw(s *graphics.Canvas, g *game) {
 
 // The canvas retains pixels. A nil previous state requests a full repaint.
 func drawChanges(s *graphics.Canvas, g, prev *game) {
+	if prev == nil || g.scenery() != prev.scenery() {
+		backdrop(s, g.scenery())
+		prev = nil // The new backdrop also covered every tile and panel.
+	}
+	drawForeground(s, g, prev)
+}
+
+func drawForeground(s *graphics.Canvas, g, prev *game) {
 	drawPanels(s, g, prev)
 
 	// A message covers both the tiles and the grid lines underneath it.

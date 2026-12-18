@@ -33,7 +33,9 @@ Gotris uses [extended placement](https://www.tetris.wiki/Tetris_Guideline#Lock_D
 
 The **15th adjustment** locks the piece if it is resting on a surface. If a move or kick lifts it, it locks on the next contact unless it descends below its previous lowest position. Reaching a new low restores all 15 adjustments.
 
-Gotris uses the [Marathon speed curve](https://tetris.wiki/Marathon#Speed_curve). Level 1 starts at one second per row. Every 10 cleared rows advances one level, up to level 15 at 140 rows. Play continues at that speed.
+Gotris uses the [Marathon speed curve](https://tetris.wiki/Marathon#Speed_curve). Level 1 starts at one second per row. Every 10 cleared rows advances one level. Speed stops increasing at level 15, but the level counter keeps going.
+
+The sky changes every 10 levels. The opening sunset gives way to moonlight at level 11, northern lights at level 21 and sunrise at level 31. At level 41, the title and scenery glitch like an old arcade machine. The board and controls still work as usual. The cycle starts over at level 51.
 
 ## Playfield
 
@@ -43,7 +45,7 @@ The game ends if a new piece overlaps an occupied cell at spawn or if a piece lo
 
 ## Scoring
 
-Gotris follows the [modern scoring table](https://tetris.wiki/Scoring#Recent_guideline_compatible_games). Multiply the points below by your level **before** the clear.
+Gotris follows the [modern scoring table](https://tetris.wiki/Scoring#Recent_guideline_compatible_games). Multiply the points below by your level **before** the clear, up to a maximum multiplier of 15.
 
 | Action | No rows | 1 row | 2 rows | 3 rows | 4 rows |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -66,13 +68,14 @@ Run `go test ./...` to check the game rules and rendering.
 
 ### Checking a Turbo Graphics upgrade
 
-Run `go test -count=1 -run '^TestRenderHashes$' .` before and after upgrading. The test runs without a window and compares 212 offscreen frames against the [saved SHA-256 hashes](testdata/render_hashes.txt). Each hash covers the full canvas in row-major RGB order.
+Run `go test -count=1 -run '^TestRenderHashes$' .` before and after upgrading. The test runs without a window and compares 215 offscreen frames against the [saved SHA-256 hashes](testdata/render_hashes.txt). Each hash covers the full canvas in row-major RGB order.
 
 | Frame indices | Coverage |
 | --- | --- |
 | 0–119 | Gameplay replay, including idle steps that retain the previous picture |
 | 120–147 | Playing, paused, game-over and ready screens for each of the seven pieces |
 | 148–211 | Four-row clear animation sampled every 5 ms |
+| 212–214 | Northern lights, sunrise and arcade glitch at levels 21, 31 and 41 |
 
 The first mismatch reports the frame, scene and both hashes. Investigate unexpected differences before changing the baseline. For an intentional visual change, inspect the new rendering, then regenerate and review the affected entries.
 

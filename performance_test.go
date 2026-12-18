@@ -61,7 +61,7 @@ func replay(s *graphics.Canvas, g *game, frame int, force bool) bool {
 	}
 	if force || i == 0 {
 		g.update(input, frameStep)
-		draw(s, g)
+		drawForeground(s, g, nil)
 		return true
 	}
 	return g.frame(s, input, frameStep)

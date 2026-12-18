@@ -33,7 +33,7 @@ func benchmarkCanvas() *graphics.Canvas {
 	if err != nil {
 		panic(err)
 	}
-	backdrop(screen)
+	backdrop(screen, sunset)
 	return screen
 }
 
@@ -82,7 +82,7 @@ func BenchmarkDraw(b *testing.B) {
 				}
 			}
 			for b.Loop() {
-				draw(screen, &g)
+				drawForeground(screen, &g, nil)
 			}
 		})
 	}

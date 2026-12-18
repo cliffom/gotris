@@ -81,7 +81,6 @@ func main() {
 		log.Fatal(err)
 	}
 	g := newGame()
-	backdrop(screen)
 	draw(screen, &g)
 	previous := time.Now()
 	var clock frameClock
@@ -92,13 +91,14 @@ func main() {
 		dt := min(now.Sub(previous), maxFrameDelta)
 		previous = now
 		c := controls{
-			help:    in.KeyPressed(graphics.KeyH),
-			start:   in.KeyPressed(graphics.KeyEnter),
-			down:    down.pressed(in, dt, softDropRepeat, softDropRepeat, graphics.KeyS, graphics.KeyDown),
-			drop:    in.KeyPressed(graphics.KeySpace),
-			hold:    in.KeyPressed(graphics.KeyC),
-			pause:   in.KeyPressed(graphics.KeyP),
-			restart: in.KeyPressed(graphics.KeyR),
+			cycleSky: in.KeyPressed(graphics.KeyB),
+			help:     in.KeyPressed(graphics.KeyH),
+			start:    in.KeyPressed(graphics.KeyEnter),
+			down:     down.pressed(in, dt, softDropRepeat, softDropRepeat, graphics.KeyS, graphics.KeyDown),
+			drop:     in.KeyPressed(graphics.KeySpace),
+			hold:     in.KeyPressed(graphics.KeyC),
+			pause:    in.KeyPressed(graphics.KeyP),
+			restart:  in.KeyPressed(graphics.KeyR),
 		}
 		if in.KeyPressed(graphics.KeyW) || in.KeyPressed(graphics.KeyUp) || in.KeyPressed(graphics.KeyRight) {
 			c.rotate = clockwise

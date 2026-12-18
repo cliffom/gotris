@@ -77,7 +77,7 @@ func (g *game) scoreLock(lines int, spin spinType, perfect bool) {
 		base += comboStep * g.clearStreak
 		g.clearStreak++
 	}
-	points := base * g.level()
+	points := base * g.marathonLevel()
 	g.score += points
 	g.lines += lines
 	g.lastAward = award{lines: lines, points: points, spin: spin, perfect: perfect}

@@ -7,17 +7,17 @@ import (
 )
 
 const (
-	cols          = 10
-	visibleRows   = 20
-	hiddenRows    = 20
-	rows          = hiddenRows + visibleRows
-	spawnY        = hiddenRows - 2
-	clearDuration = 320 * time.Millisecond
-	lockDelay     = 500 * time.Millisecond
-	moveLimit     = 15
-	linesPerLevel = 10
-	maxLevel      = 15
-	previewCount  = 6
+	cols             = 10
+	visibleRows      = 20
+	hiddenRows       = 20
+	rows             = hiddenRows + visibleRows
+	spawnY           = hiddenRows - 2
+	clearDuration    = 320 * time.Millisecond
+	lockDelay        = 500 * time.Millisecond
+	moveLimit        = 15
+	linesPerLevel    = 10
+	maxMarathonLevel = 15
+	previewCount     = 6
 )
 
 type row [cols]shape
@@ -41,6 +41,7 @@ type game struct {
 	lastAward           award
 	ready, paused, over bool
 	help                bool
+	sceneOffset         int
 	fall                time.Duration
 	placement           placement
 	clearLeft           time.Duration
@@ -61,12 +62,17 @@ func newGame() game {
 }
 
 func (g *game) level() int {
-	return min(1+g.lines/linesPerLevel, maxLevel)
+	return 1 + g.lines/linesPerLevel
+}
+
+// The level counter and scenery keep advancing after speed and scoring cap.
+func (g *game) marathonLevel() int {
+	return min(g.level(), maxMarathonLevel)
 }
 
 func (g *game) fallInterval() time.Duration {
 	// Fixed-goal Marathon gravity, in seconds per row.
-	n := float64(g.level() - 1)
+	n := float64(g.marathonLevel() - 1)
 	return time.Duration(math.Round(math.Pow(0.8-0.007*n, n) * float64(time.Second)))
 }
 
@@ -171,6 +177,7 @@ type controls struct {
 	rotate                      rotation
 	down, drop, hold            bool
 	start, pause, restart, help bool
+	cycleSky                    bool
 }
 
 func (g *game) grounded() bool {
@@ -208,6 +215,9 @@ func (g *game) advanceLock(dt time.Duration) {
 }
 
 func (g *game) update(c controls, dt time.Duration) {
+	if c.cycleSky {
+		g.sceneOffset = (g.sceneOffset + 1) % len(landscapes)
+	}
 	if c.help {
 		g.help = !g.help
 		return

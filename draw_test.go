@@ -27,12 +27,35 @@ func TestIncrementalDraw(t *testing.T) {
 			check(i)
 		}
 	}
-	for i, input := range []controls{
+	frame := cycle
+	for _, input := range []controls{
 		{help: true}, {help: true}, {pause: true}, {help: true}, {help: true}, {pause: true},
 		{drop: true}, {restart: true}, {help: true}, {help: true}, {start: true}, {hold: true},
+		{cycleSky: true}, {pause: true}, {cycleSky: true}, {restart: true}, {cycleSky: true},
 	} {
 		g.frame(screen, input, frameStep)
-		check(cycle + i)
+		check(frame)
+		frame++
+	}
+
+	// Cross each scenery boundary with a four-row clear. The held piece,
+	// score panel and remaining stack must survive the full repaint.
+	for i, scene := range []scenery{moonlight, aurora, sunrise, glitch, sunset} {
+		g = benchmarkGame(8)
+		g.lines = (i+1)*100 - 1
+		draw(screen, &g)
+		g.frame(screen, controls{rotate: clockwise, drop: true}, frameStep)
+		if g.scenery() != scenery(i) || g.clearLeft == 0 {
+			t.Fatalf("unexpected scene or missing clear at level %d", g.level())
+		}
+		g.frame(screen, controls{}, clearDuration)
+		if g.scenery() != scene || g.level() != 11+i*10 {
+			t.Fatalf("got scene %d at level %d after clear", g.scenery(), g.level())
+		}
+		check(frame)
+		g.frame(screen, controls{restart: true}, frameStep)
+		check(frame + 1)
+		frame += 2
 	}
 }
 

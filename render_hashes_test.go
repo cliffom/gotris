@@ -19,7 +19,7 @@ var updateRenderHashes = flag.Bool("update-render-hashes", false, "replace the e
 func TestRenderHashes(t *testing.T) {
 	const (
 		path       = "testdata/render_hashes.txt"
-		frameCount = 212
+		frameCount = 215
 	)
 	var want []string
 	if !*updateRenderHashes {
@@ -114,5 +114,13 @@ func renderHashFrames(t *testing.T, screen *graphics.Canvas, record func(string)
 		g.clearLeft = clearDuration - elapsed
 		draw(screen, &g)
 		record(fmt.Sprintf("four-row clear at %s", elapsed))
+	}
+
+	// The piece cases above already cover sunset and moonlight.
+	g = benchmarkGame(4)
+	for _, lines := range []int{200, 300, 400} {
+		g.lines = lines
+		draw(screen, &g)
+		record(fmt.Sprintf("scenery at level %d", g.level()))
 	}
 }
