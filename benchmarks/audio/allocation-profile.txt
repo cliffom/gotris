@@ -1,0 +1,35 @@
+Go heap profiles, macOS arm64, ff6c23d, 20 ms output buffer
+Two consecutive 20 s replays per process, 32 muted play calls per replay.
+Pass 1 uses the idle profile as its base. Pass 2 uses pass 1 as its base.
+The temporary test binary ran with -test.memprofilerate=1 -test.run '^TestAllocProbe$'.
+go tool pprof -top -nodefraction=0 -nodecount=1000 -ignore='runtime/pprof|TestAllocProbe' -base <previous> <binary> <current>
+Totals sum the filtered flat samples. The tables show the eight largest sites by combined value.
+
+Process HeapAlloc in bytes after two forced collections at each checkpoint
+Read-ahead       Idle     Pass 1     Pass 2
+Default       2111584    2121144    2121432
+4 KiB         2112816    2122992    2120096
+
+alloc_space (bytes)
+ Default 1  Default 2    4 KiB 1    4 KiB 2  Function
+   2196864    2348928    1676168    1836336  All sites
+    618120     773760     617416     773760  github.com/ebitengine/oto/v3/internal/mux.(*Mux).appendPlayers
+    387072     386880     386880     386880  github.com/ebitengine/oto/v3.(*context).step
+    322560     322400     322400     322400  github.com/ebitengine/purego.callbackWrap
+    393216     393216      32768      32768  github.com/ebitengine/oto/v3/internal/mux.getBufferFromPool
+    193552     193472     193488     193456  reflect.unsafe_New
+    253952     253952      75776      75776  github.com/ebitengine/oto/v3/internal/mux.(*playerImpl).finishSourceRead
+      8952      12480      30552      40896  github.com/ebitengine/oto/v3/internal/mux.(*playerImpl).returnBufferToPool (inline)
+      9264       9264       6952       6944  sync.(*Pool).pinSlow
+
+alloc_objects (count)
+ Default 1  Default 2    4 KiB 1    4 KiB 2  Function
+     25567      26766      26458      27950  All sites
+     10081      10077      10078      10076  reflect.unsafe_New
+      6981       8060       6975       8060  github.com/ebitengine/oto/v3/internal/mux.(*Mux).appendPlayers
+      4032       4030       4030       4030  github.com/ebitengine/purego.callbackWrap
+      4032       4030       4030       4030  github.com/ebitengine/oto/v3.(*context).step
+       373        520       1273       1704  github.com/ebitengine/oto/v3/internal/mux.(*playerImpl).returnBufferToPool (inline)
+        10         10         10         10  sync.(*poolChain).pushHead
+         8          8          8          8  github.com/ebitengine/oto/v3/internal/mux.init.func1
+         8          8          8          8  github.com/ebitengine/oto/v3/internal/mux.getBufferFromPool

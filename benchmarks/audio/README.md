@@ -35,6 +35,21 @@ The [sound benchmarks](sound.txt) used six 300 ms samples. Generating all 11 cli
 
 The idle event check took 2.91 ns, a rotation took 19.69 ns and a hard drop plus clear took 38.20 ns. All three reported zero heap allocations. The [queue benchmark](../../effects_test.go) drains the queue synchronously, so these values include the drain and exclude concurrent playback.
 
+## Audio memory and buffer choice
+
+**Keep the 20 ms output buffer and Oto's default read-ahead buffer for each player.** The game already generates the clips once and reuses its players. All four windowed replays sustained 60 FPS and recorded six garbage collections each, including the forced collection at the end.
+
+The extra 2.52 MiB allocated over 20 seconds averages **129 KiB/s**. Some of that memory was reclaimed during playback. After the final collection, the full-audio build averaged **0.79 MiB more live Go heap** than the chime-only build. This compares the two builds at the end of the replay. It includes the clips prepared at startup and does not represent growth every 20 seconds.
+
+To isolate playback, a temporary copy of `ff6c23d` ran the same 32 sound requests twice per setting with the players muted and no rendering. Only the per-player read-ahead setting changed. Both processes used 20 ms of output buffering. The [allocation profiles](allocation-profile.txt) exclude the test harness and profiler. Most allocations came from Oto's mixer and the macOS audio callback path.
+
+| Per-player read-ahead | Bytes allocated over two replays | Objects allocated over two replays |
+| --- | ---: | ---: |
+| Oto default | 4,545,792 | 52,333 |
+| 4 KiB | 3,512,504 | 54,408 |
+
+Smaller buffers saved **22.7% of allocated bytes** in the audio-only test, about 0.49 MiB per replay, while increasing the allocation count by **4.0%**. With the default buffers, live Go heap after collection rose by only 288 bytes between the first and second replays. These short runs cannot establish long-term memory use. Revisit the settings if longer sessions show sustained heap growth, frame drops or audio glitches.
+
 ## Offscreen gameplay
 
 Medians of six 300 ms samples per workload, alternating which revision ran first in each pair. The [baseline](micro-before.txt) and [new build](micro-current.txt) both recorded **zero heap allocations** in the update, foreground drawing and replay benchmarks. These tests exercise the game logic that reports sound events. They skip the audio worker and device.
