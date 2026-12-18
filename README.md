@@ -8,23 +8,28 @@ A small falling-block game written in Go with [Turbo Graphics](https://github.co
 
 With Go 1.27.5 or newer, run `go run .` in this directory. In Turbo Go, open `tgo main.go` and press **Ctrl+R**.
 
-Press **Enter** to start on an empty board. The outline shows where the falling piece will land. Press **H** at any time to see the controls. Play freezes until you press **H** again. If the game was already paused, it stays paused.
+Press **Enter** or the controller's **Start** button to start on an empty board. The outline shows where the falling piece will land. Press **H** at any time to see the keyboard controls. Play freezes until you close Help. If the game was already paused, it stays paused.
 
 The **Next** panel below **Hold** shows the next six pieces in order, with the first one enlarged. Gotris shuffles one of each shape into a bag and deals all seven before shuffling again. The same shape can appear twice in a row when one bag ends and the next begins.
 
-| Key | Action |
-| --- | --- |
-| A / D | Move left / right |
-| W, ↑ or → | Rotate clockwise |
-| Z or ← | Rotate counterclockwise |
-| S or ↓ | Lower one row or hold to fall faster |
-| Space | Drop to the outline and lock |
-| C | Hold the falling piece or swap it with the held piece |
-| H | Show or close the controls |
-| M | Mute or unmute all sound effects |
-| P | Pause or resume |
-| R | Reset to the start screen |
-| Esc | Quit |
+| Keyboard | Xbox layout | PlayStation layout | Action |
+| --- | --- | --- | --- |
+| Enter | Menu | Options | Start |
+| A / D | D-pad ← / → | D-pad ← / → | Move left / right |
+| W, ↑ or → | A | ✕ | Rotate clockwise |
+| Z or ← | B | ○ | Rotate counterclockwise |
+| S or ↓ | D-pad ↓ | D-pad ↓ | Lower one row or hold to fall faster |
+| Space | D-pad ↑ | D-pad ↑ | Drop to the outline and lock |
+| C | LB or RB | L1 or R1 | Hold or swap pieces |
+| H | View | Share / Create | Show or close Help |
+| M | X | □ | Mute or unmute all sound effects |
+| P | Menu | Options | Pause or resume |
+| R | Y | △ | Reset to the start screen |
+| Esc | — | — | Quit |
+
+Gotris uses the first controller with a standard Ebitengine layout. Connect it before launch or during play. Release any buttons held while connecting, then use the D-pad for movement. The keyboard stays available. If the controller disconnects while you're using it, the game pauses. Press **P** or reconnect and press **Start** to resume.
+
+On macOS, Gotris turns off VSync while a controller is connected and the window is focused. This reduces the delay between a tap and the visible move, but you may see occasional screen tearing.
 
 Both directions use the [Super Rotation System](https://www.tetris.wiki/Super_Rotation_System). If a turn is obstructed, Gotris tries the prescribed offsets in order and takes the first one that fits. The I piece has its own offsets. The O piece stays in place.
 
@@ -67,7 +72,7 @@ Gotris follows the [modern scoring table](https://tetris.wiki/Scoring#Recent_gui
 
 ## Code
 
-[main.go](main.go) connects keyboard input to the Turbo Graphics animation loop. [game.go](game.go) handles movement, collisions and locking. [piece.go](piece.go) defines the shapes and shuffles each bag. [rotation.go](rotation.go) handles rotations and wall kicks. [scoring.go](scoring.go) detects T-spins and scores placements. [draw.go](draw.go) renders the playfield. [hud.go](hud.go) holds the labels, score panel and prompts. [sky.go](sky.go) and [font.go](font.go) draw the scenery and lettering.
+[main.go](main.go) runs the Turbo Graphics animation loop. [controller.go](controller.go) reads standard gamepads directly through Ebitengine. [input.go](input.go) combines keyboard and controller actions and handles movement repeats. [game.go](game.go) handles movement, collisions and locking. [piece.go](piece.go) defines the shapes and shuffles each bag. [rotation.go](rotation.go) handles rotations and wall kicks. [scoring.go](scoring.go) detects T-spins and scores placements. [draw.go](draw.go) renders the playfield. [hud.go](hud.go) holds the labels, score panel and prompts. [sky.go](sky.go) and [font.go](font.go) draw the scenery and lettering.
 
 Run `go test ./...` to check the game rules and rendering.
 

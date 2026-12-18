@@ -8,11 +8,25 @@ import (
 	"github.com/cliffom/turbo-go/graphics"
 )
 
+func TestKeyboardDirectionChange(t *testing.T) {
+	g := benchmarkGame(0)
+	var input playerInput
+	left := func(k graphics.Key) bool { return k == graphics.KeyA }
+	right := func(k graphics.Key) bool { return k == graphics.KeyD }
+	both := func(k graphics.Key) bool { return left(k) || right(k) }
+	if input.read(&g, frameStep, left, left, padInput{}).dx != -1 {
+		t.Fatal("missing initial left step")
+	}
+	if input.read(&g, frameStep, right, both, padInput{}).dx != 1 {
+		t.Fatal("pressing D before releasing A should step right immediately")
+	}
+}
+
 func TestSkyShortcut(t *testing.T) {
 	chimes := 0
 	shortcut := skyShortcut{onUnlock: func() { chimes++ }}
 	press := func(keys ...graphics.Key) bool {
-		return shortcut.cycle(func(k graphics.Key) bool { return slices.Contains(keys, k) })
+		return shortcut.cycle(func(k graphics.Key) bool { return slices.Contains(keys, k) }, 0, true)
 	}
 	if press(graphics.KeyB) {
 		t.Fatal("B cycled the sky before unlocking")
@@ -45,9 +59,9 @@ func TestSkyShortcutRejectsInterruptedCode(t *testing.T) {
 		shortcut := skyShortcut{onUnlock: func() { t.Fatal("interrupted code played the chime") }}
 		for i, key := range contraCode {
 			if i == 4 {
-				shortcut.cycle(func(k graphics.Key) bool { return slices.Contains(extra, k) })
+				shortcut.cycle(func(k graphics.Key) bool { return slices.Contains(extra, k) }, 0, true)
 			}
-			shortcut.cycle(func(k graphics.Key) bool { return k == key })
+			shortcut.cycle(func(k graphics.Key) bool { return k == key }, 0, true)
 		}
 		if shortcut.unlocked {
 			t.Fatalf("unlocked after extra keys %v", extra)

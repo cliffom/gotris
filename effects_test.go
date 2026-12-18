@@ -65,7 +65,7 @@ func BenchmarkShortcut(b *testing.B) {
 		b.Run(name, func(b *testing.B) {
 			s := skyShortcut{unlocked: name == "Unlocked"}
 			for b.Loop() {
-				s.cycle(in.KeyPressed)
+				s.cycle(in.KeyPressed, 0, true)
 			}
 		})
 	}
