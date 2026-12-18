@@ -75,6 +75,24 @@ After 240 warm-up steps, both capped windows averaged 60.00 updates per second a
 
 The upgraded build recorded higher p99 game work in all three modes. In the capped window it rose by 0.190 ms while the p99 interval rose by 0.035 ms. One run per mode cannot establish the cause. These measurements do not capture input-to-display latency.
 
+### Follow-up on p99 game work
+
+**Keep the current renderer.** The follow-up found no consistent increase in p99 game work attributable to v0.4.0. The original capped result of 0.4045 ms used 2.4% of the 16.67 ms frame budget. The two uninterrupted repeats of the upgraded build measured 0.1257 and 0.1295 ms. An [earlier v0.3.0 run](../graphics-v0.3.0/native-2.txt) reached 0.5483 ms.
+
+The table shows the 99th percentile of game work in microseconds per update. The middle row isolates the dependency upgrade by running the previous renderer with v0.4.0.
+
+| Gotris build | Continuous offscreen | Offscreen 60 Hz | Windowed 60 Hz, run 1 | Windowed 60 Hz, run 2 |
+| --- | ---: | ---: | ---: | ---: |
+| v0.3.0 (`5fdca33`) | 37.333 | 134.500 | 319.125 | 70.084 |
+| v0.4.0 with the `5fdca33` renderer | 36.834 | 134.084 | 82.833 | 76.250 |
+| v0.4.0 with `DrawCanvas` (`9b658ec`) | 37.125 | 129.500 | 125.666 | 129.458 |
+
+The offscreen tests ran all three versions of the [same replay](../../../cmd/gotris/performance_test.go) in one process. Each build had its own canvas and game state. The harness timed each build separately and changed the execution order after each 120-step cycle, using all six orders equally. After 240 warm-up steps, it measured 72,000 updates per build continuously and 3,600 per build on a shared 60 Hz clock.
+
+Each focused windowed run measured 1,200 updates. Taking the slowest 1% from each run yielded 72 updates. **Two replay steps accounted for 69 of those 72 updates.** The full repaint at step 0 accounted for 53 and the four-row collapse at step 80 for 16. The longest game update took 0.866 ms. The replay stays on sunset, so it never calls `DrawCanvas` for glitch tiles. The [glitch transition benchmark](#offscreen-rendering) measures that cost separately.
+
+One additional v0.4.0 windowed run had a 5.732 s gap between updates. macOS recorded 5.730 s of lost focus, so the table excludes that run and includes its replacement. The uncapped follow-up and shorter retry timed out, leaving the original uncapped result inconclusive. The cause of the variation between runs remains uncertain.
+
 ## Reproduction
 
 Both builds ran on December 18, 2026 on an Apple M4 Max with macOS arm64, Go 1.27.5 and a 900 × 612 canvas. The [baseline](before.txt) used clean commit `5fdca33`. The [upgraded run](after.txt) used that commit with the dependency, renderer and benchmark changes applied locally. This accounts for the `-dirty` suffix. The comparison measures the combined effect of the library upgrade and renderer changes.
