@@ -24,7 +24,9 @@ After two successful `make bench-all` runs, compare the latest pair from the rep
 make bench-compare
 ```
 
-The command selects the two newest reports by the UTC timestamps in their filenames. It only reads saved results, so it runs without opening a window. The table shows each Go benchmark's time per operation and any changes in bytes or allocations per operation. It also compares mean redraw time in the stress test, frame intervals and work times in each replay, and memory use. Allocated bytes count from the first memory checkpoint after warm-up to the last.
+The command selects the two newest completed reports by the UTC timestamps in their filenames. It prints the comparison table, saves it to `benchmark-results/compare-<previous>-<latest>.log`, and prints the path. Each name includes both runs' timestamps and process IDs. Comparing the same pair again updates its log. Comparisons of other pairs stay intact.
+
+The table shows each Go benchmark's time per operation and any changes in bytes or allocations per operation. It also compares mean redraw time in the stress test, frame intervals and work times in each replay, and memory use. Allocated bytes count from the first memory checkpoint after warm-up to the last.
 
 Change is relative to the previous run. A negative percentage means the value fell. `=` means unchanged, and `~0%` means a change smaller than 0.01%. When the previous value was zero, the table shows the absolute increase. Repeat runs under the same conditions before drawing conclusions from small differences.
 

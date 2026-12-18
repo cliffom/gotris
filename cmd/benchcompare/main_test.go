@@ -54,6 +54,37 @@ BenchmarkOld-16 10 20 ns/op 0 B/op 0 allocs/op
 	}
 }
 
+func TestSaveComparisonPerPair(t *testing.T) {
+	dir := t.TempDir()
+	const row = "BenchmarkGame 10 100 ns/op 0 B/op 0 allocs/op"
+	writeReport(t, dir, "2026-12-18T110000Z-1.txt", row)
+	writeReport(t, dir, "2026-12-18T120000Z-2.txt", row)
+	path := filepath.Join(dir, "compare-2026-12-18T110000Z-1-2026-12-18T120000Z-2.log")
+	var out strings.Builder
+	for range 2 {
+		out.Reset()
+		if err := compare(dir, &out); err != nil {
+			t.Fatal(err)
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if out.String() != string(data)+"Saved comparison to "+path+"\n" {
+			t.Fatal("saved comparison differs from terminal output")
+		}
+	}
+
+	writeReport(t, dir, "2026-12-18T130000Z-3.txt", row)
+	if err := compare(dir, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	logs, err := filepath.Glob(filepath.Join(dir, "compare-*.log"))
+	if err != nil || len(logs) != 2 || logs[0] != path {
+		t.Fatalf("expected one log per pair, got %v, %v", logs, err)
+	}
+}
+
 func TestReadReplayMetrics(t *testing.T) {
 	path := writeReport(t, t.TempDir(), "run.txt", `== soak ==
 frame=0 heap_B=50 objects=4 goroutines=1 total_B=100 gc=3
@@ -98,5 +129,8 @@ func TestInsufficientOrMalformedReports(t *testing.T) {
 	writeReport(t, dir, bad, "BenchmarkGame invalid")
 	if err := compare(dir, io.Discard); err == nil || !strings.Contains(err.Error(), bad) {
 		t.Fatalf("expected error naming invalid report, got %v", err)
+	}
+	if files, err := filepath.Glob(filepath.Join(dir, "compare-*")); err != nil || len(files) != 0 {
+		t.Fatalf("failed comparison left files %v, %v", files, err)
 	}
 }

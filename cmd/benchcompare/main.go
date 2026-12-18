@@ -3,6 +3,7 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"fmt"
 	"io"
 	"math"
@@ -36,15 +37,45 @@ func compare(dir string, out io.Writer) error {
 		return fmt.Errorf("found %d completed runs in %s. Run 'make bench-all' until you have two", len(files), dir)
 	}
 
+	files = files[len(files)-2:]
 	var runs [2]report
-	for i, name := range files[len(files)-2:] {
+	for i, name := range files {
 		runs[i], err = readReport(filepath.Join(dir, name))
 		if err != nil {
 			return fmt.Errorf("%s: %w", name, err)
 		}
 	}
-	printComparison(out, runs[0], runs[1])
-	return nil
+	var table bytes.Buffer
+	printComparison(&table, runs[0], runs[1])
+	if _, err := out.Write(table.Bytes()); err != nil {
+		return err
+	}
+
+	name := "compare-" + strings.TrimSuffix(files[0], ".txt") + "-" + strings.TrimSuffix(files[1], ".txt") + ".log"
+	path := filepath.Join(dir, name)
+	if err := saveComparison(path, table.Bytes()); err != nil {
+		return fmt.Errorf("save comparison: %w", err)
+	}
+	_, err = fmt.Fprintln(out, "Saved comparison to", path)
+	return err
+}
+
+func saveComparison(path string, data []byte) error {
+	// Keep the previous comparison intact until its replacement is complete.
+	f, err := os.CreateTemp(filepath.Dir(path), "compare-*.partial")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(f.Name())
+	_, writeErr := f.Write(data)
+	closeErr := f.Close()
+	if writeErr != nil {
+		return writeErr
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	return os.Rename(f.Name(), path)
 }
 
 func printComparison(out io.Writer, before, after report) {
