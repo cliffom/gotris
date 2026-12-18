@@ -4,7 +4,7 @@ Start with [controller support and input latency](controller/README.md) for the 
 
 ## Run the full suite
 
-Run `make bench-all` from the repository root. Allow a few minutes and keep each window focused without resizing it until it closes automatically.
+Run `make bench-all` from the repository root with Bash installed. Allow a few minutes and keep each window focused without resizing it until it closes automatically.
 
 | Stage | Workload |
 | --- | --- |
@@ -15,6 +15,22 @@ Run `make bench-all` from the repository root. Allow a few minutes and keep each
 | `native` | Measure 1,200 windowed intervals with the 60 Hz limiter enabled |
 
 The stages run sequentially and print results to the terminal. The four replay modes share a temporary test binary and each runs in a fresh process. Make stops on the first failure and removes the binary on exit. The [historical comparison scripts](controller/README.md#reproduction) run separately against specific revisions.
+
+## Compare saved runs
+
+`make bench-all` saves a copy of the output in `benchmark-results/` and prints its path when the suite finishes. Each filename includes the UTC start time and process ID. The report records the Git revision and Go version. A `-dirty` suffix on the revision means tracked files had local changes.
+
+Completed reports end in `.txt`. Incomplete runs keep the `.txt.partial` suffix and include any errors printed by the benchmark commands. Git ignores this directory, and `make clean` leaves it intact.
+
+From the repository root, compare the gameplay benchmark, final stress-test memory counters and replay timings across completed runs.
+
+```sh
+grep -H '^BenchmarkGameplay' benchmark-results/*.txt
+grep -H '^frame=216000 ' benchmark-results/*.txt
+awk '/^== / { mode = $2 } /^all cadence / { print FILENAME, mode, $0 }' benchmark-results/*.txt
+```
+
+For a closer look at two runs, pass their paths to `diff -u` or use `benchstat` for the Go benchmark rows. Repeat measurements with the same display settings before drawing conclusions from small differences.
 
 ## Original baseline
 

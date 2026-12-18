@@ -6,6 +6,7 @@
 /cmd/gotris/gotris.exe
 
 # Tests, coverage and profiling
+/benchmark-results/
 *.test
 *.test.exe
 *.prof
