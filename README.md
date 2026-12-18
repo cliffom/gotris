@@ -12,12 +12,16 @@ go run ./cmd/gotris
 
 Press **Enter** or **Start** on a controller to begin. Use **A** and **D** to move, **W** and **Z** to rotate, **S** to soft drop, and **Space** to hard drop. Press **C** to hold a piece or **H** for help.
 
-## Build and test
+## Make commands
 
-```sh
-go build -o bin/ ./cmd/gotris
-go test ./...
-```
+If you have Make installed, run these commands from the repository root.
+
+| Command | Action |
+| --- | --- |
+| `make` or `make build` | Build Gotris in `bin/` |
+| `make run` | Launch the game from source |
+| `make test` | Run all Go tests |
+| `make clean` | Remove the Gotris binaries from `bin/` |
 
 ## Documentation
 
