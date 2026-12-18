@@ -34,16 +34,16 @@ func (c *frameClock) advance(now time.Time) {
 	}
 }
 
-func (g *game) frame(screen *graphics.Canvas, input controls, dt time.Duration) bool {
+func (g *game) frame(screen *graphics.Canvas, input controls, dt time.Duration) (bool, gameEvents) {
 	before := *g
-	g.update(input, dt)
+	events := g.update(input, dt)
 	// The canvas retains the last frame between moves.
 	before.fall, before.placement = g.fall, g.placement
 	if before == *g {
-		return false
+		return false, events
 	}
 	drawChanges(screen, g, &before)
-	return true
+	return true, events
 }
 
 // Repeat held movement keys on a timer so movement feels the same on
@@ -128,7 +128,10 @@ func main() {
 	previous := time.Now()
 	var clock frameClock
 	var left, right, down repeatKey
-	shortcut := skyShortcut{onUnlock: func() { go playUnlockChime() }}
+	sounds := make(soundQueue, 8)
+	go sounds.run()
+	defer close(sounds)
+	shortcut := skyShortcut{onUnlock: func() { sounds.play(unlockSound) }}
 	err = screen.Animate(func(in graphics.Input) bool {
 		now := clock.wait()
 		// Animate skips frames while the window is unfocused.
@@ -156,7 +159,8 @@ func main() {
 		if right.pressed(in, dt, horizontalDelay, horizontalRepeat, graphics.KeyD) {
 			c.dx++
 		}
-		g.frame(screen, c, dt)
+		_, events := g.frame(screen, c, dt)
+		sounds.playEvents(events)
 		return true
 	})
 	if err != nil {

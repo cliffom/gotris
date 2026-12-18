@@ -64,7 +64,8 @@ func replay(s *graphics.Canvas, g *game, frame int, force bool) bool {
 		drawForeground(s, g, nil)
 		return true
 	}
-	return g.frame(s, input, frameStep)
+	redrawn, _ := g.frame(s, input, frameStep)
+	return redrawn
 }
 
 func TestReplay(t *testing.T) {
@@ -100,7 +101,7 @@ func TestIdleFrameDoesNotRedraw(t *testing.T) {
 	screen := benchmarkCanvas()
 	g := benchmarkGame(8)
 	allocs := testing.AllocsPerRun(100, func() {
-		if g.frame(screen, controls{}, time.Millisecond) {
+		if redrawn, _ := g.frame(screen, controls{}, time.Millisecond); redrawn {
 			t.Fatal("unchanged frame redrew the canvas")
 		}
 	})

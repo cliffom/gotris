@@ -214,7 +214,20 @@ func (g *game) advanceLock(dt time.Duration) {
 	}
 }
 
-func (g *game) update(c controls, dt time.Duration) {
+// Report actions that actually happened, including turns that lock a piece
+// or leave a square in place. These events last for just one update.
+type gameEvents struct {
+	started, paused, resumed bool
+	gameOver, restarted      bool
+	rotated, hardDropped     bool
+	clearing                 int
+}
+
+func (g *game) update(c controls, dt time.Duration) (events gameEvents) {
+	// Either a lock or a blocked entry (including Hold) can end the game.
+	wasOver := g.over
+	defer func() { events.gameOver = !wasOver && g.over }()
+
 	if c.cycleSky {
 		g.sceneOffset = (g.sceneOffset + 1) % len(landscapes)
 	}
@@ -227,12 +240,14 @@ func (g *game) update(c controls, dt time.Duration) {
 	}
 	if c.restart {
 		*g = newGame()
+		events.restarted = true
 		return
 	}
 	if g.ready {
 		if c.start {
 			g.ready = false
 			g.spawn()
+			events.started = true
 		}
 		return
 	}
@@ -241,6 +256,8 @@ func (g *game) update(c controls, dt time.Duration) {
 	}
 	if c.pause {
 		g.paused = !g.paused
+		events.paused = g.paused
+		events.resumed = !g.paused
 		return
 	}
 	if g.paused {
@@ -258,6 +275,21 @@ func (g *game) update(c controls, dt time.Duration) {
 		g.hold()
 		return
 	}
+
+	events = g.updatePiece(c, dt)
+	// Signal a clear on the first flash. Scoring and collapse still wait
+	// for the animation, and subsequent updates take the clearLeft path.
+	if g.clearLeft > 0 {
+		for _, r := range g.board {
+			if r.full() {
+				events.clearing++
+			}
+		}
+	}
+	return events
+}
+
+func (g *game) updatePiece(c controls, dt time.Duration) (events gameEvents) {
 	// Process each action separately: move 15 must lock before a second
 	// input in the same frame can change the placement.
 	if g.checkPlacement(false) {
@@ -271,6 +303,7 @@ func (g *game) update(c controls, dt time.Duration) {
 		lockTime = 0
 	}
 	if c.rotate != 0 && g.rotate(c.rotate) {
+		events.rotated = true
 		if g.checkPlacement(true) {
 			return
 		}
@@ -279,11 +312,13 @@ func (g *game) update(c controls, dt time.Duration) {
 	switch {
 	case c.drop:
 		g.hardDrop()
+		events.hardDropped = true
 	case g.grounded():
 		g.advanceLock(lockTime)
 	default:
 		g.advanceFall(dt, c.down)
 	}
+	return events
 }
 
 func (g *game) hardDrop() {

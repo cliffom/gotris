@@ -1,0 +1,150 @@
+package main
+
+import (
+	"bytes"
+	"testing"
+)
+
+func TestStartPauseAndResumeSounds(t *testing.T) {
+	g := newGame()
+	q := make(soundQueue, 8)
+	silent := func(c controls) {
+		t.Helper()
+		q.playEvents(g.update(c, frameStep))
+		if len(q) != 0 {
+			t.Fatalf("unexpected sound for %+v", c)
+		}
+	}
+	cue := func(c controls, want sound) {
+		t.Helper()
+		q.playEvents(g.update(c, frameStep))
+		if len(q) != 1 || <-q != want {
+			t.Fatalf("expected sound %d once for %+v", want, c)
+		}
+	}
+	silent(controls{pause: true})
+	cue(controls{start: true}, startSound)
+	silent(controls{start: true})
+	silent(controls{help: true})
+	silent(controls{pause: true})
+	silent(controls{help: true})
+	cue(controls{pause: true}, pauseSound)
+	silent(controls{})
+	silent(controls{help: true})
+	silent(controls{help: true})
+	cue(controls{pause: true}, resumeSound)
+	silent(controls{})
+	cue(controls{pause: true}, pauseSound)
+	cue(controls{restart: true}, stopSounds)
+	cue(controls{start: true}, startSound)
+}
+
+func TestGameOverSound(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		input controls
+	}{
+		{"blocked hold", controls{hold: true}},
+		{"blocked spawn", controls{drop: true}},
+		{"hidden lock", controls{}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := benchmarkGame(0)
+			g.held, g.next[0] = shapeO, shapeO
+			if tc.input.hold || tc.input.drop {
+				g.board[spawnY][4] = shapeT
+			} else {
+				g.board[hiddenRows][3] = shapeT
+				g.enter(shapeT)
+			}
+			q := make(soundQueue, 8)
+			q.playEvents(g.update(tc.input, lockDelay))
+			if !g.over || len(q) != 1 || <-q != gameOverSound {
+				t.Fatal("expected only the game-over fanfare on the losing update")
+			}
+			q.playEvents(g.update(controls{}, frameStep))
+			q.playEvents(g.update(controls{drop: true}, frameStep))
+			if len(q) != 0 {
+				t.Fatal("game-over fanfare repeated")
+			}
+			q.playEvents(g.update(controls{restart: true}, frameStep))
+			if len(q) != 1 || <-q != stopSounds {
+				t.Fatal("reset did not stop the fanfare")
+			}
+		})
+	}
+}
+
+func TestClearSounds(t *testing.T) {
+	for i, want := range []sound{singleSound, doubleSound, tripleSound, quadSound} {
+		g := benchmarkGame(i + 1)
+		q := make(soundQueue, 8)
+		q.playEvents(g.update(controls{rotate: clockwise, drop: true}, 0))
+		if len(q) != 3 || <-q != turnSound || <-q != dropSound || <-q != want {
+			t.Fatalf("%d rows: expected turn, impact and clear on the same update", i+1)
+		}
+		q.playEvents(g.update(controls{rotate: clockwise, drop: true}, clearDuration/2))
+		if len(q) != 0 {
+			t.Fatal("ignored inputs during the clear made a sound")
+		}
+		q.playEvents(g.update(controls{}, clearDuration/2))
+		q.playEvents(g.update(controls{}, frameStep))
+		if len(q) != 0 {
+			t.Fatalf("%d rows: clear replayed when the animation ended", i+1)
+		}
+	}
+}
+
+func TestTimedLockClearSound(t *testing.T) {
+	g := benchmarkGame(2)
+	g.rotate(clockwise)
+	g.active = g.landing()
+	events := g.update(controls{}, lockDelay)
+	if events != (gameEvents{clearing: 2}) || g.clearLeft != clearDuration || g.lines != 0 {
+		t.Fatalf("expected only a double clear at the first flash, got %+v", events)
+	}
+}
+
+func TestActionSounds(t *testing.T) {
+	q := make(soundQueue, 8)
+	g := gameWithT()
+	g.board[hiddenRows-1][3], g.board[hiddenRows-1][5] = 2, 2
+	g.board[hiddenRows+2] = row{0, 2, 2, 2, 2, 2, 2, 2, 2, 1}
+	q.playEvents(g.update(controls{rotate: counterclockwise}, 0))
+	g.update(controls{pause: true}, 0)
+	q.playEvents(g.update(controls{rotate: clockwise, drop: true}, frameStep))
+	if len(q) != 0 {
+		t.Fatal("a blocked turn or paused input made a sound")
+	}
+
+	// An O rotation can succeed without changing any visible pixels.
+	g = benchmarkGame(0)
+	g.enter(shapeO)
+	_, events := g.frame(benchmarkCanvas(), controls{rotate: counterclockwise}, 0)
+	q.playEvents(events)
+	if len(q) != 1 || <-q != turnSound {
+		t.Fatal("missing in-place rotation sound")
+	}
+	g.active = g.landing()
+	q.playEvents(g.update(controls{}, lockDelay))
+	if len(q) != 0 {
+		t.Fatal("ordinary lock played a hard drop sound")
+	}
+}
+
+func TestSoundClips(t *testing.T) {
+	clips := soundClips()
+	for id, pcm := range clips {
+		if len(pcm) < 4 || len(pcm)%2 != 0 || len(bytes.Trim(pcm, "\x00")) == 0 {
+			t.Fatalf("sound %d has missing or invalid 16-bit samples", id)
+		}
+		if pcm[0] != 0 || pcm[1] != 0 || pcm[len(pcm)-2] != 0 || pcm[len(pcm)-1] != 0 {
+			t.Fatalf("sound %d must start and end at zero", id)
+		}
+		for other := range id {
+			if bytes.Equal(pcm, clips[other]) {
+				t.Fatalf("sounds %d and %d are identical", id, other)
+			}
+		}
+	}
+}

@@ -27,6 +27,8 @@ The **Next** panel below **Hold** shows the next six pieces in order, with the f
 
 Both directions use the [Super Rotation System](https://www.tetris.wiki/Super_Rotation_System). If a turn is obstructed, Gotris tries the prescribed offsets in order and takes the first one that fits. The I piece has its own offsets. The O piece stays in place.
 
+Starting a game plays a short jingle. Two notes descend when you pause and rise when you resume. A successful rotation makes a short chirp and a hard drop lands with a thump. When completed rows flash, the game plays one note per row, with a longer final note for a four-row clear.
+
 Press **C** to store a piece and bring in the next one. Once the Hold panel has a piece, **C** swaps it back in at the top in its original orientation. The Hold label dims until you lock a piece and can swap again.
 
 Gotris uses [extended placement](https://www.tetris.wiki/Tetris_Guideline#Lock_Down). A piece locks after **500 ms** on the floor or stack at any level. After first contact, each successful sideways move or turn restarts the timer. Blocked inputs and soft drops do not reset it. Press **Space** to drop and lock immediately.
@@ -41,7 +43,7 @@ The sky changes every 10 levels. The opening sunset gives way to moonlight at le
 
 The [playfield](https://www.tetris.wiki/Tetris_Guideline) has 10 columns, 20 visible rows and 20 hidden rows above them. Each piece starts in the bottom two hidden rows and immediately steps down one row if there is room. Hidden blocks participate in collisions and can move into view when you clear rows.
 
-The game ends if a new piece overlaps an occupied cell at spawn or if a piece locks entirely above the visible field. If the stack blocks only the first downward step, you can still move or rotate before the lock timer expires.
+The game ends with a descending fanfare if a new piece overlaps an occupied cell at spawn or if a piece locks entirely above the visible field. If the stack blocks only the first downward step, you can still move or rotate before the lock timer expires.
 
 ## Scoring
 
