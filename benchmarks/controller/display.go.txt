@@ -1,0 +1,94 @@
+// Temporary macOS test binary only. Keep the game clock and polling identical
+// for both modes, varying the controller display policy in ABBA order.
+package main
+
+/*
+#cgo LDFLAGS: -framework QuartzCore
+double CACurrentMediaTime(void);
+*/
+import "C"
+
+import (
+	"fmt"
+	"os"
+	"time"
+
+	"github.com/cliffom/turbo-go/graphics"
+	"github.com/hajimehoshi/ebiten/v2"
+)
+
+func runDisplayProbe() {
+	s := benchmarkCanvas()
+	g := benchmarkGame(0)
+	draw(s, &g)
+	var pad controller
+	var display controllerDisplay
+	defer display.update(false)
+	var input playerInput
+	var clock frameClock
+	var prev, start time.Time
+	var n, block int
+	const period = 5 * time.Second
+	buttons := [...]padButtons{padLeft, padRight, padA, padUp}
+	next := 500 * time.Millisecond
+	reset := false
+	timeout := time.AfterFunc(35*time.Second, func() { os.Exit(2) })
+	defer timeout.Stop()
+	err := s.Animate(func(in graphics.Input) bool {
+		now := time.Now()
+		media := float64(C.CACurrentMediaTime())
+		if start.IsZero() {
+			start = now
+			prev = now
+		}
+		elapsed := now.Sub(start)
+		if elapsed >= period*4 {
+			return false
+		}
+		if elapsed >= time.Duration(block+1)*period {
+			if n != 40 {
+				panic("incomplete block")
+			}
+			block++
+			n = 0
+			next = time.Duration(block)*period + 500*time.Millisecond
+		}
+		pad.poll(false)
+		display.update(block == 1 || block == 2)
+		var p padInput
+		if n < 40 && elapsed >= next {
+			p.pressed = buttons[n%4]
+			p.held = p.pressed
+		}
+		if delay := clock.pollDelay(now, p, in.KeyPressed); delay > 0 {
+			time.Sleep(delay)
+			return true
+		}
+		tick := clock.controllerFrame(now, p)
+		dt := min(tick.Sub(prev), maxFrameDelta)
+		prev = tick
+		if reset && elapsed >= next-50*time.Millisecond {
+			g = benchmarkGame(0)
+			drawForeground(s, &g, nil)
+			reset = false
+		}
+		c := input.read(&g, dt, in.KeyPressed, in.KeyDown, p)
+		changed, _ := g.frame(s, c, dt)
+		if p.pressed != 0 {
+			if !changed || reset || ebiten.IsVsyncEnabled() != (block == 0 || block == 3) {
+				panic("invalid tap")
+			}
+			fmt.Printf("tap %d %d %d %.9f %d %v\n", block, n, now.UnixNano(), media, elapsed-next, pad.connected)
+			next += time.Duration(99+n%7) * time.Millisecond
+			n++
+			reset = n%4 == 0
+		}
+		return true
+	})
+	if err != nil {
+		panic(err)
+	}
+	if block != 3 || n != 40 {
+		panic("incomplete display replay")
+	}
+}

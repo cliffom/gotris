@@ -1,0 +1,30 @@
+frame=0 heap_B=6722936 objects=7440 goroutines=7 total_B=24911520 gc=7
+frame=1200 heap_B=6766528 objects=7545 goroutines=7 total_B=106664200 gc=21
+plays by sound ID [1 1 1 1 9 9 3 2 2 2 1] stops 0
+controllerMode=true callbacks=2400 mappedDeviceCallbacks=2400
+callback interval n=2399 mean=8.3328 p50=8.3255 p95=9.2515 p99=10.0160 max=20.7782 ms >16.67ms=3 >25ms=0
+poll and pacing setup n=2400 mean=0.0044 p50=0.0035 p95=0.0059 p99=0.0303 max=0.2540 ms >16.67ms=0 >25ms=0
+frames=1200 redraws=225
+step=5 work=354.333µs interval=16.169542ms
+step=45 work=48.083µs interval=16.64275ms
+step=80 work=168.292µs interval=17.195375ms
+step=128 work=188.834µs interval=16.42775ms
+step=154 work=374.25µs interval=16.669958ms
+step=200 work=149.208µs interval=17.442542ms
+step=269 work=7.125µs interval=16.702583ms
+step=320 work=103.708µs interval=16.635542ms
+step=440 work=96.708µs interval=16.4165ms
+step=370 work=2.257709ms interval=16.604834ms
+step=490 work=2.904ms interval=16.799291ms
+step=610 work=2.323167ms interval=17.3525ms
+step=730 work=3.940333ms interval=15.882ms
+step=850 work=3.629334ms interval=16.848917ms
+step=1085 work=233.916µs interval=16.524916ms
+step=60 work=33.041µs interval=17.169416ms
+step=300 work=31.584µs interval=16.188167ms
+step=540 work=19.625µs interval=15.9865ms
+step=900 work=28.916µs interval=16.167083ms
+step=1095 work=1.792µs interval=16.46475ms
+step=1155 work=4.458µs interval=15.943708ms
+all cadence n=1200 mean=16.6666 p50=16.6751 p95=17.4322 p99=17.6212 max=23.3636 ms >16.67ms=614 >25ms=0
+all work n=1200 mean=0.0341 p50=0.0075 p95=0.0709 p99=0.5822 max=3.9403 ms >16.67ms=0 >25ms=0
