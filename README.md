@@ -1,6 +1,6 @@
 # Gotris
 
-Gotris is a falling-block game written in Go with [Turbo Graphics](https://github.com/cliffom/turbo-go#first-drawing). Clear rows on a 10 × 20 board, hold a piece for later, and plan ahead with a six-piece preview. The scenery changes every ten levels.
+Yet another implementation of Tetris in Go, written as a proof of concept and demo for [Turbo Graphics](https://github.com/cliffom/turbo-go#first-drawing).
 
 ![Gotris start screen with a sunset over the mountains](docs/images/gotris.png)
 
