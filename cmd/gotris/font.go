@@ -6,8 +6,10 @@ import (
 	"github.com/cliffom/turbo-go/graphics"
 )
 
+const glyphWidth, glyphHeight = 5, 7
+
 // Five pixels per row, most significant pixel on the left.
-var glyphs = map[rune][7]byte{
+var glyphs = map[rune][glyphHeight]byte{
 	'A': {14, 17, 17, 31, 17, 17, 17},
 	'B': {30, 17, 17, 30, 17, 17, 30},
 	'C': {15, 16, 16, 16, 16, 16, 15},
@@ -49,9 +51,6 @@ var glyphs = map[rune][7]byte{
 	'v': {0, 4, 4, 21, 14, 4, 0},
 }
 
-// Labels use a five-column ASCII font with one column between glyphs.
-const glyphWidth = 5
-
 type spriteFont struct {
 	ink     graphics.Color
 	sprites [128]*graphics.Sprite
@@ -60,22 +59,20 @@ type spriteFont struct {
 // Build each color once. An empty subset includes the whole alphabet.
 func newFont(ink graphics.Color, subset string) *spriteFont {
 	font := spriteFont{ink: ink}
+	canvas := newSpriteCanvas(glyphWidth, glyphHeight)
 	for ch, glyph := range glyphs {
 		if subset != "" && !strings.ContainsRune(subset, ch) {
 			continue
 		}
-		var rows [7]string
+		canvas.ClearTransparent()
 		for y, bits := range glyph {
-			var row [glyphWidth]byte
-			for x := range row {
-				row[x] = ' '
+			for x := range glyphWidth {
 				if bits&(1<<(glyphWidth-1-x)) != 0 {
-					row[x] = '#'
+					canvas.Pixel(x, y, ink)
 				}
 			}
-			rows[y] = string(row[:])
 		}
-		font.sprites[ch] = monochromeSprite(rows[:], ink)
+		font.sprites[ch] = canvas.Sprite()
 	}
 	return &font
 }

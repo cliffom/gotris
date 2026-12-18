@@ -1,7 +1,6 @@
 package main
 
 import (
-	"strings"
 	"time"
 
 	"github.com/cliffom/turbo-go/graphics"
@@ -55,32 +54,30 @@ func block(s *graphics.Canvas, x, y, size int, kind shape) {
 	pixels(s, x+7, y+6, 6, 3, ivory)
 }
 
-// The artwork is fixed at build time, so a malformed sprite is a programming error.
-func monochromeSprite(rows []string, ink graphics.Color) *graphics.Sprite {
-	sprite, err := graphics.NewSprite(rows, map[rune]graphics.Color{'#': ink})
+// Sprite dimensions are fixed by the artwork. Invalid sizes are programming errors.
+func newSpriteCanvas(w, h int) *graphics.Canvas {
+	canvas, err := graphics.New(w, h)
 	if err != nil {
 		panic(err)
 	}
-	return sprite
+	return canvas
 }
 
 const ghostInset, ghostScale = 3, 2
 
-var ghostSprites = func() [len(colors)]*graphics.Sprite {
+var ghostSprites = newGhostSprites()
+
+func newGhostSprites() [len(colors)]*graphics.Sprite {
 	const side = (cell - 2*ghostInset) / ghostScale
-	var rows [side]string
-	edge := strings.Repeat("#", side)
-	middle := "#" + strings.Repeat(" ", side-2) + "#"
-	for i := range rows {
-		rows[i] = middle
-	}
-	rows[0], rows[side-1] = edge, edge
+	canvas := newSpriteCanvas(side, side)
 	var sprites [len(colors)]*graphics.Sprite
 	for _, kind := range allShapes {
-		sprites[kind] = monochromeSprite(rows[:], colors[kind].shade)
+		canvas.ClearTransparent()
+		canvas.Rectangle(0, 0, side-1, side-1, colors[kind].shade)
+		sprites[kind] = canvas.Sprite()
 	}
 	return sprites
-}()
+}
 
 // Flash together, then collapse each pair of tiles from the center out.
 func flashHalfHeight(x int, elapsed time.Duration) int {

@@ -32,7 +32,9 @@ The game is a single Go command in [cmd/gotris](../cmd/gotris/). Tests live besi
 
 Gotris uses Turbo Graphics for drawing and keyboard input. It reads gamepads directly through Ebitengine and plays synthesized sound effects through Oto.
 
-The renderer builds reusable Turbo Graphics sprites at startup. Each font color has its own set of 5×7 glyphs. The title, dimmed Hold label and glitch effects use only the characters they need. The ghost uses one transparent outline per piece color at 2× scale. Solid blocks and previews still use rectangles and individual pixels. See the [sprite benchmarks](benchmarks/graphics-v0.2.1/README.md) for timing and memory measurements.
+At startup the renderer draws each 5×7 glyph and 11×11 ghost outline on a small Turbo Graphics canvas. It calls `ClearTransparent` before each drawing and `Sprite` to save an independent copy for reuse. The title, dimmed Hold label and glitch effects use only the characters they need. The ghost uses one outline per piece color at 2× scale. Solid blocks and previews still use rectangles and individual pixels.
+
+`BenchmarkSpriteCache` measures construction of all 12 fonts and seven outlines. Keep its font subsets in sync with the initializers in `font.go`, `hud.go` and `sky.go`. See the [procedural sprite benchmarks](benchmarks/graphics-v0.3.0/README.md) for startup costs and gameplay timings.
 
 ## Checking a Turbo Graphics upgrade
 
