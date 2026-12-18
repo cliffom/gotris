@@ -1,0 +1,59 @@
+Previous  2026-12-18T203230Z-56738.txt  d95ba62  go1.27.5 darwin/arm64
+Latest    2026-12-18T203511Z-58310.txt  d95ba62-dirty  go1.27.5 darwin/arm64
+
+Metric                                          Previous       Latest     Change
+Update/Gravity-16 ns/op                            90.72        88.38     -2.58%
+Update/Rotate-16 ns/op                               126        125.2     -0.63%
+Update/HardDrop-16 ns/op                             373        370.9     -0.56%
+Draw/Empty-16 ns/op                                53164        46161    -13.17%
+Draw/Stack-16 ns/op                               101432        94221     -7.11%
+Draw/FourRowClear-16 ns/op                         92737        86459     -6.77%
+Gameplay-16 ns/op                                 276498       233455    -15.57%
+DrawScore-16 ns/op                                  9773         3494    -64.25%
+ControllerInput/Disconnected-16 ns/op              116.2        115.3     -0.77%
+ControllerInput/Idle-16 ns/op                      116.4        115.9     -0.43%
+ControllerInput/Moving-16 ns/op                      121        119.7     -1.07%
+SkyChange/Sunset-16 ns/op                         590781       559047     -5.37%
+SkyChange/Moonlight-16 ns/op                      594681       555372     -6.61%
+SkyChange/Aurora-16 ns/op                         848669       811099     -4.43%
+SkyChange/Sunrise-16 ns/op                        594647       561838     -5.52%
+SkyChange/Glitch-16 ns/op                         965341       841386    -12.84%
+ChimePCM-16 ns/op                                 297675       296190     -0.50%
+SoundClips-16 ns/op                              5103886      5048070     -1.09%
+SoundClips-16 B/op                                486713       486711        ~0%
+SoundQueue/Idle-16 ns/op                           3.485        3.371     -3.27%
+SoundQueue/Rotation-16 ns/op                       20.41        20.13     -1.37%
+SoundQueue/DropAndClear-16 ns/op                   39.02           37     -5.18%
+Shortcut/Locked-16 ns/op                           91.49        90.98     -0.56%
+Shortcut/Unlocked-16 ns/op                         2.294        2.283     -0.48%
+soak mean redraw (ms)                           0.072392     0.065492     -9.53%
+soak final heap (B)                              3959368      4033384     +1.87%
+soak allocated (B)                                 41832        36352    -13.10%
+soak final objects                                  6010         6616    +10.08%
+paced final heap (B)                             3866496      3944520     +2.02%
+paced allocated (B)                                 2936         2824     -3.81%
+paced final objects                                 6001         6603    +10.03%
+paced mean interval (ms)                         16.6667      16.6665        ~0%
+paced p99 interval (ms)                          17.6257      18.8308     +6.84%
+paced longest interval (ms)                      21.8792      24.2563    +10.86%
+paced intervals >25 ms                                 0            0          =
+paced p99 work (ms)                               0.1517       0.3834   +152.74%
+uncapped final heap (B)                          6189920      6263456     +1.19%
+uncapped allocated (B)                          95659304     95735648     +0.08%
+uncapped final objects                              7051         7649     +8.48%
+uncapped mean interval (ms)                       4.1926       4.1822     -0.25%
+uncapped p99 interval (ms)                        6.5576       5.2046    -20.63%
+uncapped longest interval (ms)                   12.9163      15.4859    +19.89%
+uncapped intervals >25 ms                              0            0          =
+uncapped p99 work (ms)                             0.161       0.1316    -18.26%
+native final heap (B)                            6146528      6218448     +1.17%
+native allocated (B)                            31795024     31714408     -0.25%
+native final objects                                7082         7662     +8.19%
+native mean interval (ms)                        16.6665      16.6659        ~0%
+native p99 interval (ms)                          17.736      17.5589     -1.00%
+native longest interval (ms)                     21.0033      19.1743     -8.71%
+native intervals >25 ms                                0            0          =
+native p99 work (ms)                              0.3912       0.1304    -66.67%
+Move-16 ns/op                                          -         3702      added
+Move-16 B/op                                           -            0      added
+Move-16 allocs/op                                      -            0      added

@@ -166,11 +166,23 @@ func morningSky(s *graphics.Canvas) {
 	}
 }
 
+const glitchTiles = "0123456789ABCDEF<>+-"
+
+var (
+	glitchCyanFont = newFont(0x28f4ff, glitchTiles+gameTitle)
+	glitchRedFont  = newFont(0xff165e, glitchTiles+gameTitle)
+	glitchFonts    = [...]*spriteFont{
+		glitchCyanFont, glitchRedFont,
+		newFont(0x975bff, glitchTiles),
+		newFont(0x3c4eff, glitchTiles),
+		newFont(0xffd636, glitchTiles),
+		newFont(0x37f79f, glitchTiles),
+	}
+)
+
 // Corrupt the title and landscape before any gameplay UI is drawn.
 func corruptSky(s *graphics.Canvas) {
 	rng := rand.New(rand.NewPCG(0xff, 0))
-	const tiles = "0123456789ABCDEF<>+-"
-	inks := [...]graphics.Color{0x28f4ff, 0xff165e, 0x975bff, 0x3c4eff, 0xffd636, 0x37f79f}
 	// Keep a clear margin around the playfield and leave the logo legible.
 	for y := 0; y < height; y += 16 {
 		for x := 0; x < width; x += 16 {
@@ -183,13 +195,13 @@ func corruptSky(s *graphics.Canvas) {
 			if rng.IntN(3) == 0 {
 				continue
 			}
-			ink := inks[rng.IntN(len(inks))]
+			font := glitchFonts[rng.IntN(len(glitchFonts))]
 			if rng.IntN(5) == 0 {
-				s.FillRectangle(x, y, x+15, y+15, ink)
-				ink = night
+				s.FillRectangle(x, y, x+15, y+15, font.ink)
+				font = nightFont
 			}
-			i := rng.IntN(len(tiles))
-			label(s, x+8, y+1, 2, tiles[i:i+1], ink)
+			i := rng.IntN(len(glitchTiles))
+			label(s, x+8, y+1, 2, glitchTiles[i:i+1], font)
 		}
 	}
 

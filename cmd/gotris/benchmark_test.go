@@ -88,6 +88,21 @@ func BenchmarkDraw(b *testing.B) {
 	}
 }
 
+// Shift a vertical I back and forth over the well. Every move redraws all
+// four ghost tiles and the active piece without advancing the fall timer.
+func BenchmarkMove(b *testing.B) {
+	s := benchmarkCanvas()
+	g := benchmarkGame(8)
+	g.rotate(clockwise)
+	g.move(0, 6)
+	draw(s, &g)
+	dx := -1
+	for b.Loop() {
+		g.frame(s, controls{dx: dx}, 0)
+		dx = -dx
+	}
+}
+
 // One operation includes an initial full repaint and all subsequent
 // incremental frames in the same two-second replay as the window test.
 func BenchmarkGameplay(b *testing.B) {

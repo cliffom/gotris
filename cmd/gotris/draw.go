@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"time"
 
 	"github.com/cliffom/turbo-go/graphics"
@@ -54,12 +55,32 @@ func block(s *graphics.Canvas, x, y, size int, kind shape) {
 	pixels(s, x+7, y+6, 6, 3, ivory)
 }
 
-func outline(s *graphics.Canvas, x, y int, ink graphics.Color) {
-	pixels(s, x+3, y+3, cell-6, 2, ink)
-	pixels(s, x+3, y+cell-5, cell-6, 2, ink)
-	pixels(s, x+3, y+5, 2, cell-10, ink)
-	pixels(s, x+cell-5, y+5, 2, cell-10, ink)
+// The artwork is fixed at build time, so a malformed sprite is a programming error.
+func monochromeSprite(rows []string, ink graphics.Color) *graphics.Sprite {
+	sprite, err := graphics.NewSprite(rows, map[rune]graphics.Color{'#': ink})
+	if err != nil {
+		panic(err)
+	}
+	return sprite
 }
+
+const ghostInset, ghostScale = 3, 2
+
+var ghostSprites = func() [len(colors)]*graphics.Sprite {
+	const side = (cell - 2*ghostInset) / ghostScale
+	var rows [side]string
+	edge := strings.Repeat("#", side)
+	middle := "#" + strings.Repeat(" ", side-2) + "#"
+	for i := range rows {
+		rows[i] = middle
+	}
+	rows[0], rows[side-1] = edge, edge
+	var sprites [len(colors)]*graphics.Sprite
+	for _, kind := range allShapes {
+		sprites[kind] = monochromeSprite(rows[:], colors[kind].shade)
+	}
+	return sprites
+}()
 
 // Flash together, then collapse each pair of tiles from the center out.
 func flashHalfHeight(x int, elapsed time.Duration) int {
@@ -182,7 +203,7 @@ func drawForeground(s *graphics.Canvas, g, prev *game) {
 				clearTile(s, px, py, t.flash)
 			}
 			if t.ghost != empty {
-				outline(s, px, py, colors[t.ghost].shade)
+				s.DrawSprite(px+ghostInset, py+ghostInset, ghostSprites[t.ghost], ghostScale)
 			}
 			if t.kind != empty {
 				block(s, px, py, cell, t.kind)

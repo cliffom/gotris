@@ -1,6 +1,6 @@
 # Gotris benchmarks
 
-Start with [controller support and input latency](controller/README.md) for the most recent measurements. For a quick local check, see [offscreen benchmarks](../development.md#performance).
+Start with [Turbo Graphics v0.2.1 and sprites](graphics-v0.2.1/README.md) for the most recent measurements. For a quick local check, see [offscreen benchmarks](../development.md#performance).
 
 ## Run the full suite
 

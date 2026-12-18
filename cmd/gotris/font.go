@@ -1,6 +1,10 @@
 package main
 
-import "github.com/cliffom/turbo-go/graphics"
+import (
+	"strings"
+
+	"github.com/cliffom/turbo-go/graphics"
+)
 
 // Five pixels per row, most significant pixel on the left.
 var glyphs = map[rune][7]byte{
@@ -48,19 +52,50 @@ var glyphs = map[rune][7]byte{
 // Labels use a five-column ASCII font with one column between glyphs.
 const glyphWidth = 5
 
+type spriteFont struct {
+	ink     graphics.Color
+	sprites [128]*graphics.Sprite
+}
+
+// Build each color once. An empty subset includes the whole alphabet.
+func newFont(ink graphics.Color, subset string) *spriteFont {
+	font := spriteFont{ink: ink}
+	for ch, glyph := range glyphs {
+		if subset != "" && !strings.ContainsRune(subset, ch) {
+			continue
+		}
+		var rows [7]string
+		for y, bits := range glyph {
+			var row [glyphWidth]byte
+			for x := range row {
+				row[x] = ' '
+				if bits&(1<<(glyphWidth-1-x)) != 0 {
+					row[x] = '#'
+				}
+			}
+			rows[y] = string(row[:])
+		}
+		font.sprites[ch] = monochromeSprite(rows[:], ink)
+	}
+	return &font
+}
+
+var (
+	ivoryFont = newFont(ivory, "")
+	goldFont  = newFont(gold, "")
+	lilacFont = newFont(lilac, "")
+)
+
 func textWidth(text string) int {
 	return (glyphWidth+1)*len(text) - 1
 }
 
-func label(s *graphics.Canvas, center, top, scale int, str string, ink graphics.Color) {
+func label(s *graphics.Canvas, center, top, scale int, str string, font *spriteFont) {
 	x := center - textWidth(str)*scale/2
 	for _, ch := range str {
-		for j, bits := range glyphs[ch] {
-			for i := range glyphWidth {
-				if bits&(1<<(glyphWidth-1-i)) != 0 {
-					pixels(s, x+i*scale, top+j*scale, scale, scale, ink)
-				}
-			}
+		// DrawSprite skips nil entries, including spaces.
+		if ch < rune(len(font.sprites)) {
+			s.DrawSprite(x, top, font.sprites[ch], scale)
 		}
 		x += (glyphWidth + 1) * scale
 	}
