@@ -2,7 +2,7 @@
 
 Measured December 17, 2026 on an Apple M4 Max with 16 logical CPUs and 48 GiB RAM. Go 1.27.5 on macOS arm64, Turbo Graphics v0.1.0, 900 × 612 canvas. The starting point was `1f25f57`. The uncapped measurements precede the 60 FPS limiter.
 
-The measurements below preserve the original baseline. Later comparisons cover [incremental rendering](render/README.md), [score formatting](score/README.md), [the code review refactor](refactor/README.md), [Turbo Graphics v0.1.1](graphics-v0.1.1/README.md), [Turbo Graphics v0.1.2](graphics-v0.1.2/README.md), the [six-piece preview queue](preview-queue/README.md), [background changes and the unlock chime](scenery/README.md), and [gameplay sound effects and audio latency](audio/README.md).
+The measurements below preserve the original baseline. Later comparisons cover [incremental rendering](render/README.md), [score formatting](score/README.md), [the code review refactor](refactor/README.md), [Turbo Graphics v0.1.1](graphics-v0.1.1/README.md), [Turbo Graphics v0.1.2](graphics-v0.1.2/README.md), the [six-piece preview queue](preview-queue/README.md), [background changes and the unlock chime](scenery/README.md), [gameplay sound effects and audio latency](audio/README.md), and the [mute shortcut and button](mute/README.md).
 
 ## Repeat the measurements
 

@@ -1,0 +1,26 @@
+package main
+
+import "testing"
+
+// Alternate mute and unmute on a stationary board. Drain the stop request
+// synchronously so the test includes the queue but needs no audio device.
+func BenchmarkMuteToggle(b *testing.B) {
+	screen := benchmarkCanvas()
+	g := benchmarkGame(8)
+	draw(screen, &g)
+	sounds := make(soundQueue, 8)
+	for b.Loop() {
+		drawn, events := g.frame(screen, controls{mute: true}, 0)
+		if !drawn {
+			b.Fatal("missing prompt update")
+		}
+		if g.muted {
+			sounds.stop()
+			if len(sounds) != 1 || <-sounds != stopSounds {
+				b.Fatal("missing stop")
+			}
+		} else {
+			sounds.playEvents(events)
+		}
+	}
+}

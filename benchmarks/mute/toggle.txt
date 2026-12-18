@@ -1,0 +1,12 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris
+cpu: Apple M4 Max
+BenchmarkMuteToggle-16    	   67228	      5081 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMuteToggle-16    	   71396	      5040 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMuteToggle-16    	   71485	      5090 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMuteToggle-16    	   71318	      5098 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMuteToggle-16    	   70238	      5108 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMuteToggle-16    	   71522	      5056 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/cliffom/gotris	2.437s

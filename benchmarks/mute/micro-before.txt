@@ -1,0 +1,150 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris
+cpu: Apple M4 Max
+BenchmarkUpdate/Gravity-16         	 4230884	        86.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Rotate-16          	 2951385	       122.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/HardDrop-16        	  998774	       368.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Empty-16             	    7884	     47254 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16             	    3945	     94687 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16      	    4233	     85765 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16               	    1274	    287205 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16              	   37029	      9711 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSkyChange/Sunset-16       	     634	    566358 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Moonlight-16    	     630	    572108 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Aurora-16       	     423	    832321 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunrise-16      	     614	    582892 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Glitch-16       	     385	    940122 ns/op	      32 B/op	       2 allocs/op
+BenchmarkChimePCM-16               	    1237	    285608 ns/op	   57344 B/op	       1 allocs/op
+BenchmarkSoundClips-16             	      72	   5066546 ns/op	  476448 B/op	      13 allocs/op
+BenchmarkSoundQueue/Idle-16        	100000000	         3.267 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/Rotation-16    	18492675	        19.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/DropAndClear-16         	10036870	        35.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Locked-16                 	 4162641	        86.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Unlocked-16               	180219303	         2.001 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris
+cpu: Apple M4 Max
+BenchmarkUpdate/Gravity-16         	 4197790	        86.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Rotate-16          	 2918562	       123.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/HardDrop-16        	  988772	       372.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Empty-16             	    7587	     48517 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16             	    3816	     95883 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16      	    4220	     86398 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16               	    1384	    262912 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16              	   37292	      9609 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSkyChange/Sunset-16       	     639	    571086 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Moonlight-16    	     636	    570442 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Aurora-16       	     435	    833788 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunrise-16      	     625	    582451 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Glitch-16       	     374	    955311 ns/op	      32 B/op	       2 allocs/op
+BenchmarkChimePCM-16               	    1224	    285799 ns/op	   57348 B/op	       1 allocs/op
+BenchmarkSoundClips-16             	      69	   5076025 ns/op	  476448 B/op	      13 allocs/op
+BenchmarkSoundQueue/Idle-16        	100000000	         3.071 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/Rotation-16    	18702715	        19.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/DropAndClear-16         	10204237	        35.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Locked-16                 	 4102173	        87.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Unlocked-16               	179015265	         2.027 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris
+cpu: Apple M4 Max
+BenchmarkUpdate/Gravity-16         	 4148546	        87.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Rotate-16          	 2913972	       124.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/HardDrop-16        	  988580	       376.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Empty-16             	    7777	     47610 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16             	    3806	     94492 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16      	    4252	     85477 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16               	    1359	    263858 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16              	   37426	      9677 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSkyChange/Sunset-16       	     618	    578956 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Moonlight-16    	     630	    575715 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Aurora-16       	     432	    826282 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunrise-16      	     626	    579057 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Glitch-16       	     384	    935619 ns/op	      32 B/op	       2 allocs/op
+BenchmarkChimePCM-16               	    1267	    277279 ns/op	   57348 B/op	       1 allocs/op
+BenchmarkSoundClips-16             	      70	   5019808 ns/op	  476448 B/op	      13 allocs/op
+BenchmarkSoundQueue/Idle-16        	125424049	         2.847 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/Rotation-16    	18615673	        19.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/DropAndClear-16         	 9499411	        36.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Locked-16                 	 4085683	        88.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Unlocked-16               	180643429	         1.989 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris
+cpu: Apple M4 Max
+BenchmarkUpdate/Gravity-16         	 3999438	        89.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Rotate-16          	 2816341	       128.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/HardDrop-16        	  971058	       378.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Empty-16             	    7663	     47689 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16             	    3712	     94964 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16      	    4333	     87314 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16               	    1356	    263863 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16              	   37354	      9709 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSkyChange/Sunset-16       	     627	    577857 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Moonlight-16    	     618	    574448 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Aurora-16       	     436	    823619 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunrise-16      	     624	    579175 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Glitch-16       	     384	    932963 ns/op	      32 B/op	       2 allocs/op
+BenchmarkChimePCM-16               	    1230	    287827 ns/op	   57344 B/op	       1 allocs/op
+BenchmarkSoundClips-16             	      74	   4937673 ns/op	  476449 B/op	      13 allocs/op
+BenchmarkSoundQueue/Idle-16        	120693114	         2.962 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/Rotation-16    	18192001	        19.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/DropAndClear-16         	 9765006	        36.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Locked-16                 	 4072036	        88.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Unlocked-16               	180489690	         1.994 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris
+cpu: Apple M4 Max
+BenchmarkUpdate/Gravity-16         	 4209760	        85.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Rotate-16          	 2959827	       121.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/HardDrop-16        	 1000000	       368.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Empty-16             	    7672	     48552 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16             	    3638	     95983 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16      	    4122	     86836 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16               	    1370	    262111 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16              	   37388	      9598 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSkyChange/Sunset-16       	     638	    563750 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Moonlight-16    	     638	    564342 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Aurora-16       	     438	    827044 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunrise-16      	     627	    584696 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Glitch-16       	     381	    940208 ns/op	      32 B/op	       2 allocs/op
+BenchmarkChimePCM-16               	    1228	    296299 ns/op	   57344 B/op	       1 allocs/op
+BenchmarkSoundClips-16             	      72	   5027416 ns/op	  476448 B/op	      13 allocs/op
+BenchmarkSoundQueue/Idle-16        	100000000	         3.050 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/Rotation-16    	18085870	        19.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/DropAndClear-16         	10244151	        35.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Locked-16                 	 4113750	        87.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Unlocked-16               	180815856	         1.988 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris
+cpu: Apple M4 Max
+BenchmarkUpdate/Gravity-16         	 4174543	        86.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Rotate-16          	 2946459	       122.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/HardDrop-16        	 1000000	       368.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Empty-16             	    7581	     47596 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16             	    3870	     95789 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16      	    4257	     86578 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16               	    1357	    265669 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16              	   37544	      9596 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSkyChange/Sunset-16       	     631	    575815 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Moonlight-16    	     621	    578119 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Aurora-16       	     432	    843310 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunrise-16      	     616	    586542 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Glitch-16       	     376	    953148 ns/op	      32 B/op	       2 allocs/op
+BenchmarkChimePCM-16               	    1218	    296381 ns/op	   57344 B/op	       1 allocs/op
+BenchmarkSoundClips-16             	      73	   5080292 ns/op	  476524 B/op	      13 allocs/op
+BenchmarkSoundQueue/Idle-16        	121143289	         2.941 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/Rotation-16    	18986257	        19.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/DropAndClear-16         	 9932438	        35.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Locked-16                 	 4112252	        87.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Unlocked-16               	180524535	         2.010 ns/op	       0 B/op	       0 allocs/op
+PASS

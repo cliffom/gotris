@@ -1,0 +1,27 @@
+frame=0 heap_B=6639616 objects=7267 goroutines=7 total_B=15514624 gc=5
+frame=1200 heap_B=6927056 objects=7369 goroutines=7 total_B=49886952 gc=11
+plays by sound ID [1 1 1 1 9 9 3 2 2 2 1] stops 0
+frames=1200 redraws=225
+step=5 work=320.292µs interval=16.422417ms
+step=45 work=115.541µs interval=16.033125ms
+step=80 work=172.583µs interval=16.6625ms
+step=128 work=129.375µs interval=16.779125ms
+step=154 work=299.5µs interval=17.563167ms
+step=200 work=125µs interval=16.195875ms
+step=269 work=5.709µs interval=17.415417ms
+step=320 work=153.042µs interval=16.48ms
+step=440 work=132.541µs interval=17.33225ms
+step=370 work=3.398833ms interval=16.663583ms
+step=490 work=4.0795ms interval=17.533209ms
+step=610 work=4.015083ms interval=17.229ms
+step=730 work=3.636834ms interval=17.018042ms
+step=850 work=3.535792ms interval=16.642542ms
+step=1085 work=52.167µs interval=16.472125ms
+step=60 work=5.625µs interval=16.677208ms
+step=300 work=20.708µs interval=16.43475ms
+step=540 work=8.292µs interval=16.678292ms
+step=900 work=6.625µs interval=16.673375ms
+step=1095 work=1.292µs interval=16.670375ms
+step=1155 work=3.791µs interval=16.657791ms
+all cadence n=1200 mean=16.6667 p50=16.6666 p95=17.5332 p99=17.6417 max=21.0367 ms >16.67ms=599 >25ms=0
+all work n=1200 mean=0.0305 p50=0.0043 p95=0.0622 p99=0.3203 max=4.0795 ms >16.67ms=0 >25ms=0
