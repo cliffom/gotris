@@ -74,6 +74,24 @@ func TestStartPauseAndResumeSounds(t *testing.T) {
 	cue(controls{start: true}, startSound)
 }
 
+func TestHoldSound(t *testing.T) {
+	g := newGame()
+	g.update(controls{start: true}, frameStep)
+	q := make(soundQueue, 8)
+	hold := controls{hold: true}
+	for _, action := range []string{"store", "swap"} {
+		q.playEvents(g.update(hold, frameStep))
+		if len(q) != 1 || <-q != holdSound {
+			t.Fatalf("expected one hold sound on %s", action)
+		}
+		q.playEvents(g.update(hold, frameStep))
+		if len(q) != 0 {
+			t.Fatalf("ignored hold after %s made a sound", action)
+		}
+		g.update(controls{drop: true}, frameStep)
+	}
+}
+
 func TestGameOverSound(t *testing.T) {
 	for _, tc := range []struct {
 		name  string

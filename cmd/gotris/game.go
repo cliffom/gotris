@@ -217,10 +217,10 @@ func (g *game) advanceLock(dt time.Duration) {
 // Report actions that actually happened, including turns that lock a piece
 // or leave a square in place. These events last for just one update.
 type gameEvents struct {
-	started, paused, resumed bool
-	gameOver, restarted      bool
-	rotated, hardDropped     bool
-	clearing                 int
+	started, paused, resumed   bool
+	gameOver, restarted        bool
+	rotated, hardDropped, held bool
+	clearing                   int
 }
 
 func (g *game) update(c controls, dt time.Duration) (events gameEvents) {
@@ -278,6 +278,7 @@ func (g *game) update(c controls, dt time.Duration) (events gameEvents) {
 	}
 	if c.hold && !g.holdUsed {
 		g.hold()
+		events.held = true
 		return
 	}
 

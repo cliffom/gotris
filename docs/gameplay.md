@@ -29,7 +29,9 @@ Press **H** to see the keyboard controls. Opening Help freezes play. If the game
 
 ## Preview and hold
 
-The **Next** panel below **Hold** shows the next six pieces in order, with the first one enlarged. Gotris shuffles one of each shape into a bag and deals all seven before shuffling again. The same shape can appear twice in a row when one bag ends and the next begins.
+The **Next** panel at the top right shows the next six pieces in order. The large piece above the divider comes first. The smaller **Hold** panel sits below the queue.
+
+Gotris shuffles one of each shape into a bag and deals all seven before shuffling again. The same shape can appear twice in a row when one bag ends and the next begins.
 
 Press **C** to store a piece and bring in the next one. Once the Hold panel has a piece, **C** swaps it back in at the top in its original orientation. The Hold label dims until you lock a piece and can swap again.
 
@@ -57,7 +59,7 @@ The game ends with a descending fanfare if a new piece overlaps an occupied cell
 
 The **M** prompt above Help shows the action available on every screen. Press **M** to mute all effects, then press it again to unmute. Resetting with **R** keeps your choice. Sound starts on whenever you open the game.
 
-Starting a game plays a short jingle. Two notes descend when you pause and rise when you resume. A successful rotation makes a short chirp and a hard drop lands with a thump. When completed rows flash, the game plays one note per row, with a longer final note for a four-row clear.
+Starting a game plays a short jingle. Two notes descend when you pause and rise when you resume. A successful rotation makes a short chirp and a hard drop lands with a thump. Storing or swapping a piece plays a quick two-note blip. When completed rows flash, the game plays one note per row, with a longer final note for a four-row clear.
 
 ## Scoring
 

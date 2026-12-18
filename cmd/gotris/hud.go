@@ -17,8 +17,9 @@ const (
 	nextLabel      = "NEXT"
 	holdLabel      = "HOLD"
 	previewX       = 756
-	largePreview   = 32
+	largePreview   = 40
 	smallPreview   = 24
+	holdPreview    = 26
 	previewSpacing = 54
 
 	helpKey   = "H"
@@ -70,10 +71,10 @@ func backdrop(s *graphics.Canvas, scene scenery) {
 	label(s, 190, 260, 2, levelLabel, lilac)
 	s.Line(60, 319, 227, 319, 0x38375f)
 
-	panel(s, 650, 36, 212, 124)
-	panel(s, 650, 176, 212, 400)
-	label(s, previewX, 194, 2, nextLabel, lilac)
-	s.Line(672, 287, 839, 287, 0x38375f)
+	panel(s, 650, 36, 212, 416)
+	label(s, previewX, 54, 3, nextLabel, gold)
+	s.Line(672, 170, 839, 170, 0x38375f)
+	panel(s, 650, 468, 212, 108)
 
 	panel(s, 82, 532, 124, 44)
 	label(s, 107, 547, 2, helpKey, gold)
@@ -215,19 +216,19 @@ func drawPanels(s *graphics.Canvas, g, prev *game) {
 		if g.holdUsed {
 			holdInk = 0x7376a4
 		}
-		label(s, previewX, 54, 2, holdLabel, holdInk)
+		label(s, previewX, 486, 2, holdLabel, holdInk)
 	}
 	if prev == nil || g.held != prev.held {
-		preview(s, 110, largePreview, g.held)
+		preview(s, 534, holdPreview, g.held)
 	}
 	for i, kind := range g.next {
 		if prev != nil && kind == prev.next[i] {
 			continue
 		}
 		if i == 0 {
-			preview(s, 248, largePreview, kind)
+			preview(s, 122, largePreview, kind)
 		} else {
-			preview(s, 320+(i-1)*previewSpacing, smallPreview, kind)
+			preview(s, 202+(i-1)*previewSpacing, smallPreview, kind)
 		}
 	}
 }
