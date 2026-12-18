@@ -1,0 +1,112 @@
+Gotris benchmark run: 2026-12-18T222532Z
+Revision: 5fdca33
+go version go1.27.5 darwin/arm64
+
+== bench ==
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkUpdate/Gravity-16     	13640748	        87.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/Rotate-16      	 9664159	       124.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdate/HardDrop-16    	 3269187	       364.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSpriteCache-16        	   32223	     37126 ns/op	   76317 B/op	     674 allocs/op
+BenchmarkDraw/Empty-16         	   26300	     45547 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16         	   12656	     94850 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16  	   13844	     86311 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16               	  324019	      3696 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16           	    4587	    261439 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16          	  348966	      3485 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Disconnected-16         	10307576	       114.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Idle-16                 	10489929	       115.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Moving-16               	10103925	       119.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSkyChange/Sunset-16                     	    2149	    553889 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Moonlight-16                  	    2174	    559411 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Aurora-16                     	    1486	    816178 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunrise-16                    	    2068	    563785 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Glitch-16                     	    1437	    836711 ns/op	      32 B/op	       2 allocs/op
+BenchmarkChimePCM-16                             	    4078	    286683 ns/op	   57344 B/op	       1 allocs/op
+BenchmarkSoundClips-16                           	     237	   5009273 ns/op	  486689 B/op	      14 allocs/op
+BenchmarkSoundQueue/Idle-16                      	391289035	         3.082 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/Rotation-16                  	57460599	        20.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/DropAndClear-16              	31364109	        38.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Locked-16                      	13134928	        90.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Unlocked-16                    	525395098	         2.297 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/cliffom/gotris/cmd/gotris	30.170s
+
+== soak ==
+frame=0 heap_B=4023656 objects=6591 goroutines=1 total_B=5788848 gc=3
+forced n=18000 mean=0.0646 p50=0.0674 p95=0.0761 p99=0.0847 max=0.2179 ms >16.67ms=0 >25ms=0
+frame=18000 heap_B=4026608 objects=6599 goroutines=1 total_B=5792104 gc=4
+forced n=18000 mean=0.0649 p50=0.0671 p95=0.0766 p99=0.0862 max=0.1703 ms >16.67ms=0 >25ms=0
+frame=36000 heap_B=4032200 objects=6607 goroutines=1 total_B=5800968 gc=5
+forced n=18000 mean=0.0663 p50=0.0671 p95=0.0785 p99=0.1014 max=2.5895 ms >16.67ms=0 >25ms=0
+frame=54000 heap_B=4032200 objects=6607 goroutines=1 total_B=5804240 gc=6
+forced n=18000 mean=0.0656 p50=0.0678 p95=0.0790 p99=0.0902 max=0.2457 ms >16.67ms=0 >25ms=0
+frame=72000 heap_B=4032200 objects=6607 goroutines=1 total_B=5807512 gc=7
+forced n=18000 mean=0.0648 p50=0.0671 p95=0.0765 p99=0.0869 max=0.3054 ms >16.67ms=0 >25ms=0
+frame=90000 heap_B=4032200 objects=6607 goroutines=1 total_B=5810784 gc=8
+forced n=18000 mean=0.0661 p50=0.0664 p95=0.0810 p99=0.1017 max=0.2305 ms >16.67ms=0 >25ms=0
+frame=108000 heap_B=4032200 objects=6607 goroutines=1 total_B=5814056 gc=9
+forced n=18000 mean=0.0657 p50=0.0677 p95=0.0790 p99=0.1004 max=0.3832 ms >16.67ms=0 >25ms=0
+frame=126000 heap_B=4032200 objects=6607 goroutines=1 total_B=5816464 gc=10
+forced n=18000 mean=0.0645 p50=0.0667 p95=0.0753 p99=0.0862 max=0.8598 ms >16.67ms=0 >25ms=0
+frame=144000 heap_B=4031880 objects=6604 goroutines=1 total_B=5818872 gc=11
+forced n=18000 mean=0.0650 p50=0.0659 p95=0.0762 p99=0.0929 max=0.4163 ms >16.67ms=0 >25ms=0
+frame=162000 heap_B=4032200 objects=6607 goroutines=1 total_B=5822144 gc=12
+forced n=18000 mean=0.0654 p50=0.0661 p95=0.0791 p99=0.1045 max=0.2566 ms >16.67ms=0 >25ms=0
+frame=180000 heap_B=4031880 objects=6604 goroutines=1 total_B=5824552 gc=13
+forced n=18000 mean=0.0660 p50=0.0675 p95=0.0803 p99=0.0993 max=0.2612 ms >16.67ms=0 >25ms=0
+frame=198000 heap_B=4032200 objects=6607 goroutines=1 total_B=5827824 gc=14
+forced n=18000 mean=0.0657 p50=0.0677 p95=0.0774 p99=0.0967 max=0.4103 ms >16.67ms=0 >25ms=0
+frame=216000 heap_B=4032200 objects=6607 goroutines=1 total_B=5831096 gc=15
+
+== paced ==
+frame=0 heap_B=3941776 objects=6594 goroutines=1 total_B=5705048 gc=3
+frame=3600 heap_B=3950144 objects=6609 goroutines=1 total_B=5713560 gc=4
+frames=3600 redraws=990
+cadence n=600 mean=16.6667 p50=16.6663 p95=17.4144 p99=17.6157 max=18.1517 ms >16.67ms=298 >25ms=0
+work n=600 mean=0.0145 p50=0.0030 p95=0.0505 p99=0.2287 max=0.6066 ms >16.67ms=0 >25ms=0
+cadence n=600 mean=16.6669 p50=16.6666 p95=17.4234 p99=17.6311 max=17.7333 ms >16.67ms=299 >25ms=0
+work n=600 mean=0.0131 p50=0.0027 p95=0.0457 p99=0.1667 max=0.7579 ms >16.67ms=0 >25ms=0
+cadence n=600 mean=16.6663 p50=16.6653 p95=17.2065 p99=17.5705 max=17.7180 ms >16.67ms=291 >25ms=0
+work n=600 mean=0.0131 p50=0.0029 p95=0.0540 p99=0.1490 max=0.7672 ms >16.67ms=0 >25ms=0
+cadence n=600 mean=16.6661 p50=16.6665 p95=17.4316 p99=17.5995 max=17.6367 ms >16.67ms=298 >25ms=0
+work n=600 mean=0.0090 p50=0.0021 p95=0.0317 p99=0.1292 max=0.5212 ms >16.67ms=0 >25ms=0
+cadence n=600 mean=16.6676 p50=16.6660 p95=17.5172 p99=17.6587 max=18.8381 ms >16.67ms=291 >25ms=0
+work n=600 mean=0.0180 p50=0.0032 p95=0.0613 p99=0.3888 max=0.7651 ms >16.67ms=0 >25ms=0
+cadence n=600 mean=16.6667 p50=16.6666 p95=17.1953 p99=17.6202 max=17.6659 ms >16.67ms=297 >25ms=0
+work n=600 mean=0.0048 p50=0.0009 p95=0.0154 p99=0.0701 max=0.1331 ms >16.67ms=0 >25ms=0
+all cadence n=3600 mean=16.6667 p50=16.6665 p95=17.3980 p99=17.6202 max=18.8381 ms >16.67ms=1774 >25ms=0
+all work n=3600 mean=0.0121 p50=0.0026 p95=0.0478 p99=0.1397 max=0.7672 ms >16.67ms=0 >25ms=0
+
+== uncapped ==
+frame=0 heap_B=6266104 objects=7676 goroutines=4 total_B=17176704 gc=5
+frame=3600 heap_B=6268872 objects=7703 goroutines=4 total_B=140472440 gc=27
+frames=3600 redraws=990
+cadence n=600 mean=4.1726 p50=4.1685 p95=4.2551 p99=4.4530 max=15.5043 ms >16.67ms=0 >25ms=0
+work n=600 mean=0.0045 p50=0.0005 p95=0.0136 p99=0.0833 max=0.1627 ms >16.67ms=0 >25ms=0
+cadence n=600 mean=4.1662 p50=4.1665 p95=4.2322 p99=4.3435 max=5.3516 ms >16.67ms=0 >25ms=0
+work n=600 mean=0.0045 p50=0.0004 p95=0.0149 p99=0.0865 max=0.1487 ms >16.67ms=0 >25ms=0
+cadence n=600 mean=4.1664 p50=4.1651 p95=4.2172 p99=4.2573 max=4.9629 ms >16.67ms=0 >25ms=0
+work n=600 mean=0.0045 p50=0.0004 p95=0.0146 p99=0.0885 max=0.1628 ms >16.67ms=0 >25ms=0
+cadence n=600 mean=4.1664 p50=4.1651 p95=4.2353 p99=4.3962 max=5.0328 ms >16.67ms=0 >25ms=0
+work n=600 mean=0.0048 p50=0.0005 p95=0.0152 p99=0.0856 max=0.1560 ms >16.67ms=0 >25ms=0
+cadence n=600 mean=4.1665 p50=4.1687 p95=4.2195 p99=4.3439 max=4.9513 ms >16.67ms=0 >25ms=0
+work n=600 mean=0.0045 p50=0.0004 p95=0.0137 p99=0.0793 max=0.1557 ms >16.67ms=0 >25ms=0
+cadence n=600 mean=4.1663 p50=4.1667 p95=4.2238 p99=4.3473 max=4.9090 ms >16.67ms=0 >25ms=0
+work n=600 mean=0.0046 p50=0.0005 p95=0.0156 p99=0.0843 max=0.1539 ms >16.67ms=0 >25ms=0
+all cadence n=3600 mean=4.1674 p50=4.1668 p95=4.2278 p99=4.3511 max=15.5043 ms >16.67ms=0 >25ms=0
+all work n=3600 mean=0.0046 p50=0.0005 p95=0.0146 p99=0.0825 max=0.1628 ms >16.67ms=0 >25ms=0
+
+== native ==
+frame=0 heap_B=6219608 objects=7687 goroutines=4 total_B=17049696 gc=5
+frame=1200 heap_B=6228480 objects=7729 goroutines=4 total_B=57919208 gc=13
+frames=1200 redraws=330
+cadence n=600 mean=16.6653 p50=16.6665 p95=17.4804 p99=17.6014 max=17.6599 ms >16.67ms=294 >25ms=0
+work n=600 mean=0.0144 p50=0.0030 p95=0.0504 p99=0.1770 max=0.8056 ms >16.67ms=0 >25ms=0
+cadence n=600 mean=16.6681 p50=16.6663 p95=17.4849 p99=17.6242 max=17.6977 ms >16.67ms=295 >25ms=0
+work n=600 mean=0.0185 p50=0.0037 p95=0.0559 p99=0.3776 max=0.7665 ms >16.67ms=0 >25ms=0
+all cadence n=1200 mean=16.6667 p50=16.6665 p95=17.4804 p99=17.6181 max=17.6977 ms >16.67ms=589 >25ms=0
+all work n=1200 mean=0.0164 p50=0.0032 p95=0.0550 p99=0.2145 max=0.8056 ms >16.67ms=0 >25ms=0

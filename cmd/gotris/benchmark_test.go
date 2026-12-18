@@ -61,23 +61,19 @@ func BenchmarkUpdate(b *testing.B) {
 	}
 }
 
-// Rebuild the startup cache once per operation, including the partial fonts
-// used by the title, Hold label and glitch scene. Gameplay reuses these sprites.
+// Rebuild the startup cache once per operation, including the reusable
+// canvas for glitch lettering. BenchmarkSkyChange measures drawing the tiles.
 func BenchmarkSpriteCache(b *testing.B) {
 	for b.Loop() {
 		newFont(ivory, "")
 		newFont(gold, "")
 		newFont(lilac, "")
-		newFont(night, gameTitle+glitchTiles)
+		newFont(night, gameTitle)
 		newFont(titleEdgeFont.ink, gameTitle)
 		newFont(dimHoldFont.ink, holdLabel)
-		for _, font := range glitchFonts {
-			subset := glitchTiles
-			if font == glitchCyanFont || font == glitchRedFont {
-				subset = glitchTiles + gameTitle
-			}
-			newFont(font.ink, subset)
-		}
+		newFont(glitchCyanFont.ink, gameTitle)
+		newFont(glitchRedFont.ink, gameTitle)
+		newSpriteCanvas(glyphWidth, glyphHeight)
 		newGhostSprites()
 	}
 }

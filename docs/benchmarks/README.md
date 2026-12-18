@@ -1,6 +1,6 @@
 # Gotris benchmarks
 
-Start with [Turbo Graphics v0.3.0 and procedural sprites](graphics-v0.3.0/README.md) for the latest measurements. The [v0.2.1 report](graphics-v0.2.1/README.md) covers the original sprite implementation and cache experiments. For a quick local check, see [offscreen benchmarks](../development.md#performance).
+Start with [Turbo Graphics v0.4.0 and glitch lettering](graphics-v0.4.0/README.md) for the latest measurements. Earlier reports cover [procedural sprites in v0.3.0](graphics-v0.3.0/README.md) and [the original sprite cache in v0.2.1](graphics-v0.2.1/README.md). For a quick local check, see [offscreen benchmarks](../development.md#performance).
 
 ## Run the full suite
 

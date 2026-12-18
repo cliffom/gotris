@@ -42,7 +42,7 @@ const (
 )
 
 var (
-	nightFont     = newFont(night, gameTitle+glitchTiles)
+	nightFont     = newFont(night, gameTitle)
 	titleEdgeFont = newFont(0xd66556, gameTitle)
 	dimHoldFont   = newFont(0x7376a4, holdLabel)
 )

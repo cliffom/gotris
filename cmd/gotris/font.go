@@ -56,6 +56,18 @@ type spriteFont struct {
 	sprites [128]*graphics.Sprite
 }
 
+// Clear the previous character so the gaps show the background underneath.
+func drawGlyph(canvas *graphics.Canvas, glyph [glyphHeight]byte, ink graphics.Color) {
+	canvas.ClearTransparent()
+	for y, bits := range glyph {
+		for x := range glyphWidth {
+			if bits&(1<<(glyphWidth-1-x)) != 0 {
+				canvas.Pixel(x, y, ink)
+			}
+		}
+	}
+}
+
 // Build each color once. An empty subset includes the whole alphabet.
 func newFont(ink graphics.Color, subset string) *spriteFont {
 	font := spriteFont{ink: ink}
@@ -64,14 +76,7 @@ func newFont(ink graphics.Color, subset string) *spriteFont {
 		if subset != "" && !strings.ContainsRune(subset, ch) {
 			continue
 		}
-		canvas.ClearTransparent()
-		for y, bits := range glyph {
-			for x := range glyphWidth {
-				if bits&(1<<(glyphWidth-1-x)) != 0 {
-					canvas.Pixel(x, y, ink)
-				}
-			}
-		}
+		drawGlyph(canvas, glyph, ink)
 		font.sprites[ch] = canvas.Sprite()
 	}
 	return &font
