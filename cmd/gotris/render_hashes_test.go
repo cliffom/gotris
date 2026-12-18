@@ -116,9 +116,9 @@ func renderHashFrames(t *testing.T, screen *graphics.Canvas, record func(string)
 		record(fmt.Sprintf("four-row clear at %s", elapsed))
 	}
 
-	// The piece cases above already cover sunset and moonlight.
+	// Check the first level of each of the three later scenes.
 	g = benchmarkGame(4)
-	for _, lines := range []int{200, 300, 400} {
+	for _, lines := range []int{60, 90, 120} {
 		g.lines = lines
 		draw(screen, &g)
 		record(fmt.Sprintf("scenery at level %d", g.level()))

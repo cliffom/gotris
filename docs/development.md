@@ -41,7 +41,7 @@ Run `go test -count=1 -run '^TestRenderHashes$' ./cmd/gotris` before and after u
 | 0–119 | Gameplay replay, including idle steps that retain the previous picture |
 | 120–147 | Playing, paused, game-over and ready screens for each of the seven pieces |
 | 148–211 | Four-row clear animation sampled every 5 ms |
-| 212–214 | Northern lights, sunrise and arcade glitch at levels 21, 31 and 41 |
+| 212–214 | Northern lights, sunrise and arcade glitch at levels 7, 10 and 13 |
 | 215 | Help screen and unmute prompt with sound muted |
 
 The first mismatch reports the frame, scene and both hashes. Investigate unexpected differences before changing the baseline. For an intentional visual change, inspect the new rendering, then regenerate and review the affected entries.

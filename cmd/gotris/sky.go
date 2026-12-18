@@ -29,7 +29,7 @@ var landscapes = [...]struct {
 }
 
 func (g *game) scenery() scenery {
-	const levelsPerScene = 10
+	const levelsPerScene = 3
 	return scenery(((g.level()-1)/levelsPerScene + g.sceneOffset) % len(landscapes))
 }
 

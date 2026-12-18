@@ -43,14 +43,14 @@ func TestIncrementalDraw(t *testing.T) {
 	// score panel and remaining stack must survive the full repaint.
 	for i, scene := range []scenery{moonlight, aurora, sunrise, glitch, sunset} {
 		g = benchmarkGame(8)
-		g.lines = (i+1)*100 - 1
+		g.lines = (i+1)*30 - 1
 		draw(screen, &g)
 		g.frame(screen, controls{rotate: clockwise, drop: true}, frameStep)
 		if g.scenery() != scenery(i) || g.clearLeft == 0 {
 			t.Fatalf("unexpected scene or missing clear at level %d", g.level())
 		}
 		g.frame(screen, controls{}, clearDuration)
-		if g.scenery() != scene || g.level() != 11+i*10 {
+		if g.scenery() != scene || g.level() != 4+i*3 {
 			t.Fatalf("got scene %d at level %d after clear", g.scenery(), g.level())
 		}
 		check(frame)

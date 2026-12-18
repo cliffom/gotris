@@ -217,7 +217,7 @@ func TestCycleSky(t *testing.T) {
 	}
 
 	g = benchmarkGame(8)
-	g.lines = 99
+	g.lines = 29
 	normal := g
 	g.update(controls{cycleSky: true, rotate: clockwise, drop: true}, frameStep)
 	normal.update(controls{rotate: clockwise, drop: true}, frameStep)
@@ -226,7 +226,7 @@ func TestCycleSky(t *testing.T) {
 		t.Fatal("cycling the sky interfered with the drop")
 	}
 	g.update(controls{}, clearDuration)
-	if g.level() != 11 || g.scenery() != aurora {
+	if g.level() != 4 || g.scenery() != aurora {
 		t.Fatal("automatic scenery did not advance from the selected sky")
 	}
 	g.update(controls{restart: true}, frameStep)

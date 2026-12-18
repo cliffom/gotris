@@ -12,7 +12,7 @@ go run ./cmd/gotris
 
 Press **Enter** or **Start** on a controller to begin. Use **A** and **D** to move, **W** and **Z** to rotate, **S** to soft drop, and **Space** to hard drop. Press **C** to hold a piece or **H** for help.
 
-![Gotris gameplay showing the sunset turn to moonlight at level 11 and a four-row perfect clear](docs/images/gotris-gameplay.gif)
+![Gotris gameplay showing the sunset turn to moonlight at level 4 and a four-row perfect clear](docs/images/gotris-gameplay.gif)
 
 [Watch the 13-second demo with sound (MP4)](docs/videos/gotris-gameplay.mp4)
 

@@ -45,7 +45,7 @@ The **15th adjustment** locks the piece if it is resting on a surface. If a move
 
 Gotris uses the [Marathon speed curve](https://tetris.wiki/Marathon#Speed_curve). Level 1 starts at one second per row. Every 10 cleared rows advances one level. Speed stops increasing at level 15, but the level counter keeps going.
 
-The sky changes every 10 levels. The opening sunset gives way to moonlight at level 11, northern lights at level 21 and sunrise at level 31. At level 41, the title and scenery glitch like an old arcade machine. The board and controls still work as usual. The cycle starts over at level 51.
+The sky changes every 3 levels (30 cleared rows). The opening sunset gives way to moonlight at level 4, northern lights at level 7 and sunrise at level 10. At level 13, the title and scenery glitch like an old arcade machine. The board and controls still work as usual. Sunset returns at level 16 and the cycle repeats.
 
 ## Playfield
 
