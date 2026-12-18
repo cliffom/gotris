@@ -1,0 +1,90 @@
+// Run on the main thread in a temporary copy of either measured revision.
+package main
+
+import (
+	"fmt"
+	"os"
+	"time"
+
+	"github.com/cliffom/turbo-go/graphics"
+)
+
+func runAudioReplay() {
+	const warm, frames = 240, 1200
+	screen := benchmarkCanvas()
+	var g game
+	var clock frameClock
+	var prev time.Time
+	var work, gaps [frames]time.Duration
+	i, redraws := -warm, 0
+	// AUDIO SETUP
+	timeout := time.AfterFunc(time.Minute, func() { fmt.Fprintln(os.Stderr, "native run timed out"); os.Exit(2) })
+	defer timeout.Stop()
+	err := screen.Animate(func(in graphics.Input) bool {
+		if i == 0 {
+			memory(0)
+		}
+		now := clock.wait()
+		if i > 0 {
+			gaps[i-1] = now.Sub(prev)
+		}
+		if i == frames {
+			memory(frames)
+			return false
+		}
+		prev = now
+		step := (i + warm) % cycle
+		if step == 0 {
+			offset := g.sceneOffset
+			g = benchmarkGame(1 + max(0, i/cycle)%4)
+			g.sceneOffset = offset
+			g.ready = i == 0
+			g.next[0] = shapeI
+			g.bag.remaining = len(g.bag.order)
+			drawForeground(screen, &g, nil)
+		}
+		pressed := in.KeyPressed
+		if i >= 260 && i < 260+len(contraCode) {
+			pressed = func(k graphics.Key) bool { return k == contraCode[i-260] }
+		}
+		if i >= 360 && i < 960 && step == 10 {
+			pressed = func(k graphics.Key) bool { return k == graphics.KeyB }
+		}
+		c := controls{start: i == 5, pause: i == 128 || i == 154, cycleSky: shortcut.cycle(pressed)}
+		if i >= 0 && i < 1080 {
+			if step == 45 {
+				c.rotate = clockwise
+			}
+			c.drop = step == 80
+		}
+		if i == 1085 {
+			g.board[spawnY][4] = shapeT
+			c.hold = true
+		}
+		// FRAME
+		if i >= 0 {
+			work[i] = time.Since(now)
+			if drawn || step == 0 {
+				redraws++
+			}
+			if step == 110 && i < 1080 && g.lines != 1+max(0, i/cycle)%4 {
+				panic("unexpected clear")
+			}
+		}
+		i++
+		return true
+	})
+	if err != nil {
+		panic(err)
+	}
+	if i != frames || !shortcut.unlocked || !g.over || g.sceneOffset != 0 {
+		panic("incomplete replay")
+	}
+	// AUDIO CHECK
+	fmt.Printf("frames=%d redraws=%d\n", i, redraws)
+	for _, j := range []int{5, 45, 80, 128, 154, 200, 269, 320, 440, 370, 490, 610, 730, 850, 1085} {
+		fmt.Printf("step=%d work=%s interval=%s\n", j, work[j], gaps[j])
+	}
+	summarize("all cadence", gaps[:])
+	summarize("all work", work[:])
+}

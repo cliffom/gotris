@@ -1,0 +1,33 @@
+=== RUN   TestOutputTiming
+trial=1 mix_us=2905 return_us=24198
+trial=2 mix_us=10079 return_us=20760
+trial=3 mix_us=3271 return_us=24568
+trial=4 mix_us=3566 return_us=24906
+trial=5 mix_us=7637 return_us=28930
+trial=6 mix_us=1350 return_us=22647
+trial=7 mix_us=1368 return_us=22710
+trial=8 mix_us=6272 return_us=16885
+trial=9 mix_us=29 return_us=21356
+trial=10 mix_us=17 return_us=10662
+trial=11 mix_us=3668 return_us=24945
+trial=12 mix_us=8410 return_us=29720
+trial=13 mix_us=8159 return_us=29402
+trial=14 mix_us=1997 return_us=23232
+trial=15 mix_us=6846 return_us=28166
+trial=16 mix_us=5932 return_us=27236
+trial=17 mix_us=16 return_us=21368
+trial=18 mix_us=3828 return_us=25165
+trial=19 mix_us=4281 return_us=25642
+trial=20 mix_us=9232 return_us=30537
+trial=21 mix_us=1961 return_us=23322
+trial=22 mix_us=2883 return_us=24151
+trial=23 mix_us=7279 return_us=28598
+trial=24 mix_us=10682 return_us=31992
+trial=25 mix_us=634 return_us=11341
+trial=26 mix_us=4905 return_us=26201
+trial=27 mix_us=4399 return_us=14980
+trial=28 mix_us=8912 return_us=30216
+trial=29 mix_us=2282 return_us=12953
+trial=30 mix_us=2798 return_us=24109
+--- PASS: TestOutputTiming (4.43s)
+PASS

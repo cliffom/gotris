@@ -29,6 +29,36 @@ func BenchmarkChimePCM(b *testing.B) {
 	}
 }
 
+// The audio worker generates the clips once, before consuming game events.
+func BenchmarkSoundClips(b *testing.B) {
+	for b.Loop() {
+		soundClips()
+	}
+}
+
+// Include a synchronous drain to keep the queue on its successful send path.
+// The native audio replay measures playback with the actual worker.
+func BenchmarkSoundQueue(b *testing.B) {
+	for _, tc := range []struct {
+		name   string
+		events gameEvents
+	}{
+		{"Idle", gameEvents{}},
+		{"Rotation", gameEvents{rotated: true}},
+		{"DropAndClear", gameEvents{hardDropped: true, clearing: 4}},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			q := make(soundQueue, 8)
+			for b.Loop() {
+				q.playEvents(tc.events)
+				for range len(q) {
+					<-q
+				}
+			}
+		})
+	}
+}
+
 func BenchmarkShortcut(b *testing.B) {
 	var in graphics.Input
 	for _, name := range []string{"Locked", "Unlocked"} {

@@ -1,0 +1,25 @@
+--- a/driver_darwin.go
++++ b/driver_darwin.go
+@@ -291,0 +292,11 @@
++	if MeasureNext.Load() {
++		for _, v := range buf32 {
++			if v != 0 {
++				MeasureNext.Store(false)
++				measuredBuffer = buf
++				Mixed <- time.Now()
++				break
++			}
++		}
++	}
++	clear(buf32) // Keep timing probes silent.
+@@ -496,0 +508,4 @@
++	if measuredBuffer == inBuffer {
++		Returned <- time.Now()
++		measuredBuffer = nil
++	}
+@@ -514,0 +530,5 @@
++
++var MeasureNext atomic.Bool
++var measuredBuffer _AudioQueueBufferRef
++var Mixed = make(chan time.Time, 1)
++var Returned = make(chan time.Time, 1)

@@ -1,0 +1,30 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris
+cpu: Apple M4 Max
+BenchmarkSoundClips-16    	      66	   5215552 ns/op	  476535 B/op	      13 allocs/op
+BenchmarkSoundClips-16    	      68	   5194014 ns/op	  476448 B/op	      13 allocs/op
+BenchmarkSoundClips-16    	      72	   5226560 ns/op	  476449 B/op	      13 allocs/op
+BenchmarkSoundClips-16    	      72	   5176968 ns/op	  476528 B/op	      13 allocs/op
+BenchmarkSoundClips-16    	      69	   5096822 ns/op	  476449 B/op	      13 allocs/op
+BenchmarkSoundClips-16    	      70	   5120140 ns/op	  476448 B/op	      13 allocs/op
+BenchmarkSoundQueue/Idle-16         	124028550	         2.906 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/Idle-16         	125454681	         2.922 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/Idle-16         	121083291	         2.943 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/Idle-16         	121674784	         2.958 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/Idle-16         	131378010	         2.734 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/Idle-16         	129848151	         2.777 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/Rotation-16     	17852271	        19.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/Rotation-16     	17766152	        19.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/Rotation-16     	17660622	        19.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/Rotation-16     	18687546	        19.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/Rotation-16     	18488005	        19.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/Rotation-16     	18905824	        19.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/DropAndClear-16 	 9645440	        38.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/DropAndClear-16 	 9620641	        37.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/DropAndClear-16 	 9043227	        38.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/DropAndClear-16 	 8660116	        48.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/DropAndClear-16 	 9549988	        56.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSoundQueue/DropAndClear-16 	 9274893	        37.75 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/cliffom/gotris	9.061s

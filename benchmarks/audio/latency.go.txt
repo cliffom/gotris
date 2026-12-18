@@ -1,0 +1,27 @@
+package main
+
+import (
+	"fmt"
+	"testing"
+	"time"
+
+	"github.com/ebitengine/oto/v3"
+)
+
+// The temporary Oto patch timestamps the first buffer containing a chirp
+// and the corresponding AudioQueue callback. It silences the output.
+func TestOutputTiming(t *testing.T) {
+	q := make(soundQueue, 8)
+	go q.run()
+	defer close(q)
+	time.Sleep(650 * time.Millisecond)
+	for i := range 30 {
+		time.Sleep(time.Duration(79+(i*17)%49) * time.Millisecond)
+		oto.MeasureNext.Store(true)
+		start := time.Now()
+		q.play(turnSound)
+		mixed := <-oto.Mixed
+		returned := <-oto.Returned
+		fmt.Printf("trial=%d mix_us=%d return_us=%d\n", i+1, mixed.Sub(start).Microseconds(), returned.Sub(start).Microseconds())
+	}
+}
