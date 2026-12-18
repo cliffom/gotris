@@ -21,11 +21,14 @@ The **Next** panel below **Hold** shows the next six pieces in order, with the f
 | Space | Drop to the outline and lock |
 | C | Hold the falling piece or swap it with the held piece |
 | H | Show or close the controls |
+| M | Mute or unmute all sound effects |
 | P | Pause or resume |
 | R | Reset to the start screen |
 | Esc | Quit |
 
 Both directions use the [Super Rotation System](https://www.tetris.wiki/Super_Rotation_System). If a turn is obstructed, Gotris tries the prescribed offsets in order and takes the first one that fits. The I piece has its own offsets. The O piece stays in place.
+
+The **M** prompt above Help shows the action available on every screen. Press **M** to mute all effects, then press it again to unmute. Resetting with **R** keeps your choice. Sound starts on whenever you open the game.
 
 Starting a game plays a short jingle. Two notes descend when you pause and rise when you resume. A successful rotation makes a short chirp and a hard drop lands with a thump. When completed rows flash, the game plays one note per row, with a longer final note for a four-row clear.
 
@@ -70,7 +73,7 @@ Run `go test ./...` to check the game rules and rendering.
 
 ### Checking a Turbo Graphics upgrade
 
-Run `go test -count=1 -run '^TestRenderHashes$' .` before and after upgrading. The test runs without a window and compares 215 offscreen frames against the [saved SHA-256 hashes](testdata/render_hashes.txt). Each hash covers the full canvas in row-major RGB order.
+Run `go test -count=1 -run '^TestRenderHashes$' .` before and after upgrading. The test runs without a window and compares 216 offscreen frames against the [saved SHA-256 hashes](testdata/render_hashes.txt). Each hash covers the full canvas in row-major RGB order.
 
 | Frame indices | Coverage |
 | --- | --- |
@@ -78,6 +81,7 @@ Run `go test -count=1 -run '^TestRenderHashes$' .` before and after upgrading. T
 | 120–147 | Playing, paused, game-over and ready screens for each of the seven pieces |
 | 148–211 | Four-row clear animation sampled every 5 ms |
 | 212–214 | Northern lights, sunrise and arcade glitch at levels 21, 31 and 41 |
+| 215 | Help screen and unmute prompt with sound muted |
 
 The first mismatch reports the frame, scene and both hashes. Investigate unexpected differences before changing the baseline. For an intentional visual change, inspect the new rendering, then regenerate and review the affected entries.
 

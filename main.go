@@ -131,7 +131,11 @@ func main() {
 	sounds := make(soundQueue, 8)
 	go sounds.run()
 	defer close(sounds)
-	shortcut := skyShortcut{onUnlock: func() { sounds.play(unlockSound) }}
+	shortcut := skyShortcut{onUnlock: func() {
+		if !g.muted {
+			sounds.play(unlockSound)
+		}
+	}}
 	err = screen.Animate(func(in graphics.Input) bool {
 		now := clock.wait()
 		// Animate skips frames while the window is unfocused.
@@ -140,6 +144,7 @@ func main() {
 		c := controls{
 			cycleSky: shortcut.cycle(in.KeyPressed),
 			help:     in.KeyPressed(graphics.KeyH),
+			mute:     in.KeyPressed(graphics.KeyM),
 			start:    in.KeyPressed(graphics.KeyEnter),
 			down:     down.pressed(in, dt, softDropRepeat, softDropRepeat, graphics.KeyS, graphics.KeyDown),
 			drop:     in.KeyPressed(graphics.KeySpace),
@@ -160,7 +165,11 @@ func main() {
 			c.dx++
 		}
 		_, events := g.frame(screen, c, dt)
-		sounds.playEvents(events)
+		if !g.muted {
+			sounds.playEvents(events)
+		} else if c.mute {
+			sounds.stop()
+		}
 		return true
 	})
 	if err != nil {

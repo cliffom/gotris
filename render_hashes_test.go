@@ -19,7 +19,7 @@ var updateRenderHashes = flag.Bool("update-render-hashes", false, "replace the e
 func TestRenderHashes(t *testing.T) {
 	const (
 		path       = "testdata/render_hashes.txt"
-		frameCount = 215
+		frameCount = 216
 	)
 	var want []string
 	if !*updateRenderHashes {
@@ -123,4 +123,7 @@ func renderHashFrames(t *testing.T, screen *graphics.Canvas, record func(string)
 		draw(screen, &g)
 		record(fmt.Sprintf("scenery at level %d", g.level()))
 	}
+
+	g.frame(screen, controls{mute: true, help: true}, frameStep)
+	record("muted controls and unmute prompt")
 }

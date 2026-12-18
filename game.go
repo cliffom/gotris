@@ -40,7 +40,7 @@ type game struct {
 	backToBack          bool
 	lastAward           award
 	ready, paused, over bool
-	help                bool
+	help, muted         bool
 	sceneOffset         int
 	fall                time.Duration
 	placement           placement
@@ -177,7 +177,7 @@ type controls struct {
 	rotate                      rotation
 	down, drop, hold            bool
 	start, pause, restart, help bool
-	cycleSky                    bool
+	cycleSky, mute              bool
 }
 
 func (g *game) grounded() bool {
@@ -231,6 +231,9 @@ func (g *game) update(c controls, dt time.Duration) (events gameEvents) {
 	if c.cycleSky {
 		g.sceneOffset = (g.sceneOffset + 1) % len(landscapes)
 	}
+	if c.mute {
+		g.muted = !g.muted
+	}
 	if c.help {
 		g.help = !g.help
 		return
@@ -239,7 +242,9 @@ func (g *game) update(c controls, dt time.Duration) (events gameEvents) {
 		return
 	}
 	if c.restart {
+		muted := g.muted
 		*g = newGame()
+		g.muted = muted
 		events.restarted = true
 		return
 	}

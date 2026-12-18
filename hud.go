@@ -23,6 +23,7 @@ const (
 
 	helpKey   = "H"
 	helpTitle = "CONTROLS"
+	muteKey   = "M"
 
 	comboPrefix   = "COMBO "
 	backToBackOn  = "B2B ON"
@@ -45,7 +46,7 @@ var keyHints = [...]struct{ key, action string }{
 	{"ENTER", "START"}, {"A", "MOVE LEFT"}, {"D", "MOVE RIGHT"},
 	{"S v", "SOFT DROP"}, {"SPACE", "HARD DROP"},
 	{"W ^ >", "TURN CW"}, {"Z <", "TURN CCW"},
-	{"C", holdLabel}, {"P", "PAUSE"}, {"R", "RESET"}, {"ESC", "QUIT"},
+	{"C", holdLabel}, {"P", "PAUSE"}, {muteKey, ""}, {"R", "RESET"}, {"ESC", "QUIT"},
 }
 
 func backdrop(s *graphics.Canvas, scene scenery) {
@@ -79,12 +80,22 @@ func backdrop(s *graphics.Canvas, scene scenery) {
 	label(s, 157, 547, 2, "HELP", ivory)
 }
 
-func drawHelp(s *graphics.Canvas) {
+func muteAction(muted bool) string {
+	if muted {
+		return "UNMUTE"
+	}
+	return "MUTE"
+}
+
+func drawHelp(s *graphics.Canvas, muted bool) {
 	panel(s, left, 100, cols*cell, 412)
 	label(s, width/2, 125, 3, helpTitle, gold)
 	s.Line(342, 162, 557, 162, 0x38375f)
 	for i, hint := range keyHints {
-		y := 178 + i*25
+		y := 176 + i*23
+		if hint.key == muteKey {
+			hint.action = muteAction(muted)
+		}
 		label(s, 383, y, 2, hint.key, gold)
 		label(s, 495, y, 2, hint.action, ivory)
 	}
@@ -176,7 +187,7 @@ func drawScore(s *graphics.Canvas, g, prev *game) {
 func drawMessage(s *graphics.Canvas, g *game) {
 	switch {
 	case g.help:
-		drawHelp(s)
+		drawHelp(s, g.muted)
 	case g.ready:
 		message(s, readyTitle, readyHelp)
 	case g.paused:
@@ -194,6 +205,11 @@ func message(s *graphics.Canvas, title, help string) {
 
 func drawPanels(s *graphics.Canvas, g, prev *game) {
 	drawScore(s, g, prev)
+	if prev == nil || g.muted != prev.muted {
+		panel(s, 82, 480, 124, 44)
+		label(s, 107, 495, 2, muteKey, gold)
+		label(s, 157, 495, 2, muteAction(g.muted), ivory)
+	}
 	if prev == nil || g.holdUsed != prev.holdUsed {
 		holdInk := lilac
 		if g.holdUsed {

@@ -42,9 +42,21 @@ func (q soundQueue) play(id sound) {
 	}
 }
 
+// Discard pending effects so even a full queue can accept the stop request.
+// The audio worker may consume a request while we drain the queue.
+func (q soundQueue) stop() {
+	for range len(q) {
+		select {
+		case <-q:
+		default:
+		}
+	}
+	q.play(stopSounds)
+}
+
 func (q soundQueue) playEvents(events gameEvents) {
 	if events.restarted {
-		q.play(stopSounds)
+		q.stop()
 		return
 	}
 	if events.gameOver {

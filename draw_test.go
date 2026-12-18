@@ -32,6 +32,7 @@ func TestIncrementalDraw(t *testing.T) {
 		{help: true}, {help: true}, {pause: true}, {help: true}, {help: true}, {pause: true},
 		{drop: true}, {restart: true}, {help: true}, {help: true}, {start: true}, {hold: true},
 		{cycleSky: true}, {pause: true}, {cycleSky: true}, {restart: true}, {cycleSky: true},
+		{mute: true}, {cycleSky: true}, {help: true}, {mute: true}, {help: true},
 	} {
 		g.frame(screen, input, frameStep)
 		check(frame)

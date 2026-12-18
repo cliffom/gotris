@@ -5,6 +5,41 @@ import (
 	"testing"
 )
 
+func TestMuteToggle(t *testing.T) {
+	g := newGame()
+	if g.muted {
+		t.Fatal("expected sound on at launch")
+	}
+	for _, input := range []controls{{}, {start: true}, {pause: true}, {help: true}, {help: true}, {pause: true}} {
+		g.update(input, frameStep)
+		before := g
+		g.update(controls{mute: true}, 0)
+		if !g.muted {
+			t.Fatalf("mute ignored after %+v", input)
+		}
+		g.update(controls{mute: true}, 0)
+		if g != before {
+			t.Fatalf("toggling mute changed gameplay after %+v", input)
+		}
+	}
+	g.over = true
+	g.update(controls{mute: true}, frameStep)
+	g.update(controls{restart: true}, frameStep)
+	if !g.ready || !g.muted {
+		t.Fatal("muting at game over should carry over to the start screen")
+	}
+}
+
+func TestStopSoundsDiscardsPendingEffects(t *testing.T) {
+	q := make(soundQueue, 2)
+	q.play(dropSound)
+	q.play(quadSound)
+	q.stop()
+	if len(q) != 1 || <-q != stopSounds {
+		t.Fatal("a full queue should be replaced by a single stop request")
+	}
+}
+
 func TestStartPauseAndResumeSounds(t *testing.T) {
 	g := newGame()
 	q := make(soundQueue, 8)
