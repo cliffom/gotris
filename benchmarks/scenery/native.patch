@@ -1,0 +1,30 @@
+--- a/performance_test.go
++++ b/performance_test.go
+@@ -44,0 +45 @@
++		offset := g.sceneOffset
+@@ -45,0 +47 @@
++		g.sceneOffset = offset
+@@ -176 +178,2 @@
+-	next := func(_ graphics.Input) bool {
++	shortcut := skyShortcut{onUnlock: func() { go playUnlockChime() }}
++	next := func(in graphics.Input) bool {
+@@ -191,0 +195,8 @@
++		pressed := in.KeyPressed
++		if i >= 291 && i <= 300 {
++			pressed = func(k graphics.Key) bool { return k == contraCode[i-291] }
++		}
++		if i >= 600 && (i-600)%120 == 35 {
++			pressed = func(k graphics.Key) bool { return k == graphics.KeyB }
++		}
++		cycleSky := shortcut.cycle(pressed)
+@@ -192,0 +204,3 @@
++		if cycleSky {
++			redrawn = g.frame(screen, controls{cycleSky: true}, 0)
++		}
+@@ -219,0 +234,6 @@
++	fmt.Println("unlocked", shortcut.unlocked, "unlock work", work[300], "next interval", gaps[300])
++	for j := 635; j < 1200; j += 120 {
++		fmt.Println("switch", j, "work", work[j], "next interval", gaps[j])
++	}
++	summarize("chime work", slices.Clone(work[300:360]))
++	summarize("chime cadence", slices.Clone(gaps[300:360]))

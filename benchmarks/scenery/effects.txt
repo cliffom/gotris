@@ -1,0 +1,45 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris
+cpu: Apple M4 Max
+BenchmarkSkyChange/Sunset-16         	     603	    563483 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunset-16         	     640	    557045 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunset-16         	     651	    557964 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunset-16         	     645	    571990 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunset-16         	     644	    558000 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Moonlight-16      	     637	    562423 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Moonlight-16      	     621	    571041 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Moonlight-16      	     628	    569501 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Moonlight-16      	     636	    570676 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Moonlight-16      	     607	    592360 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Aurora-16         	     423	    861262 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Aurora-16         	     415	    862204 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Aurora-16         	     428	    821585 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Aurora-16         	     439	    817489 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Aurora-16         	     439	    823686 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunrise-16        	     608	    581649 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunrise-16        	     626	    580048 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunrise-16        	     636	    573537 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunrise-16        	     634	    569862 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunrise-16        	     630	    572420 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Glitch-16         	     390	    928242 ns/op	      32 B/op	       2 allocs/op
+BenchmarkSkyChange/Glitch-16         	     384	    951101 ns/op	      32 B/op	       2 allocs/op
+BenchmarkSkyChange/Glitch-16         	     361	    979299 ns/op	      32 B/op	       2 allocs/op
+BenchmarkSkyChange/Glitch-16         	     376	    952497 ns/op	      32 B/op	       2 allocs/op
+BenchmarkSkyChange/Glitch-16         	     379	    950065 ns/op	      32 B/op	       2 allocs/op
+BenchmarkChimePCM-16                 	    1341	    274097 ns/op	   57344 B/op	       1 allocs/op
+BenchmarkChimePCM-16                 	    1293	    284389 ns/op	   57344 B/op	       1 allocs/op
+BenchmarkChimePCM-16                 	    1262	    283260 ns/op	   57344 B/op	       1 allocs/op
+BenchmarkChimePCM-16                 	    1317	    274971 ns/op	   57344 B/op	       1 allocs/op
+BenchmarkChimePCM-16                 	    1294	    284547 ns/op	   57344 B/op	       1 allocs/op
+BenchmarkShortcut/Locked-16          	 4147620	        87.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Locked-16          	 3981073	        87.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Locked-16          	 4173424	        89.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Locked-16          	 4144123	        87.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Locked-16          	 4120609	        87.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Unlocked-16        	178606459	         2.006 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Unlocked-16        	178271214	         2.048 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Unlocked-16        	178643278	         2.023 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Unlocked-16        	177550140	         2.021 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Unlocked-16        	174639547	         2.059 ns/op	       0 B/op	       0 allocs/op
+PASS

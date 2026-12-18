@@ -1,0 +1,17 @@
+frame=0 heap_B=6136752 objects=7022 goroutines=4 total_B=15099056 gc=5
+frame=1200 heap_B=6175504 objects=7204 goroutines=6 total_B=47061000 gc=11
+frames=1200 redraws=330
+unlocked true unlock work 121.334µs next interval 16.65375ms
+switch 635 work 2.906417ms next interval 16.784167ms
+switch 755 work 4.245292ms next interval 15.658209ms
+switch 875 work 2.401ms next interval 16.659917ms
+switch 995 work 3.799834ms next interval 17.275584ms
+switch 1115 work 2.737208ms next interval 16.658916ms
+chime work n=60 mean=0.0158 p50=0.0040 p95=0.0587 p99=0.2449 max=0.2449 ms >16.67ms=0 >25ms=0
+chime cadence n=60 mean=16.6518 p50=16.6630 p95=17.5376 p99=17.5530 max=17.5530 ms >16.67ms=26 >25ms=0
+cadence n=600 mean=16.6676 p50=16.6662 p95=17.5083 p99=17.6481 max=17.6803 ms >16.67ms=296 >25ms=0
+work n=600 mean=0.0240 p50=0.0044 p95=0.0905 p99=0.4281 max=0.7776 ms >16.67ms=0 >25ms=0
+cadence n=600 mean=16.6666 p50=16.6665 p95=17.5106 p99=17.6659 max=19.2285 ms >16.67ms=297 >25ms=0
+work n=600 mean=0.0525 p50=0.0043 p95=0.0897 p99=0.9051 max=4.2453 ms >16.67ms=0 >25ms=0
+all cadence n=1200 mean=16.6671 p50=16.6664 p95=17.5083 p99=17.6526 max=19.2285 ms >16.67ms=593 >25ms=0
+all work n=1200 mean=0.0383 p50=0.0043 p95=0.0897 p99=0.6908 max=4.2453 ms >16.67ms=0 >25ms=0
