@@ -1,0 +1,65 @@
+# Developing Gotris
+
+Run these commands from the repository root with Go 1.27.5 or newer.
+
+```sh
+go run ./cmd/gotris
+go build -o bin/ ./cmd/gotris
+go test ./...
+go vet ./...
+```
+
+The build creates `bin/gotris` on macOS and Linux or `bin/gotris.exe` on Windows. To use Turbo Go, open `main.go` from the command directory and press **Ctrl+R**.
+
+```sh
+cd cmd/gotris
+tgo main.go
+```
+
+## Source layout
+
+The game is a single Go command in [cmd/gotris](../cmd/gotris/). Tests live beside the files they exercise.
+
+| Area | Files |
+| --- | --- |
+| Animation loop and frame pacing | [main.go](../cmd/gotris/main.go) |
+| Keyboard and controller input, repeat timing and gamepad detection | [input.go](../cmd/gotris/input.go), [controller.go](../cmd/gotris/controller.go) |
+| Movement, collisions, locking and piece selection | [game.go](../cmd/gotris/game.go), [piece.go](../cmd/gotris/piece.go) |
+| Rotation, wall kicks, T-spins and points | [rotation.go](../cmd/gotris/rotation.go), [scoring.go](../cmd/gotris/scoring.go) |
+| Playfield, previews and prompts | [draw.go](../cmd/gotris/draw.go), [hud.go](../cmd/gotris/hud.go) |
+| Backgrounds and lettering | [sky.go](../cmd/gotris/sky.go), [font.go](../cmd/gotris/font.go) |
+| Sound synthesis and playback | [sound.go](../cmd/gotris/sound.go) |
+
+Gotris uses Turbo Graphics for drawing and keyboard input. It reads gamepads directly through Ebitengine and plays synthesized sound effects through Oto.
+
+## Checking a Turbo Graphics upgrade
+
+Run `go test -count=1 -run '^TestRenderHashes$' ./cmd/gotris` before and after upgrading. The test runs without a window and compares 216 offscreen frames against the [saved SHA-256 hashes](../cmd/gotris/testdata/render_hashes.txt). Each hash covers the full canvas in row-major RGB order.
+
+| Frame indices | Coverage |
+| --- | --- |
+| 0–119 | Gameplay replay, including idle steps that retain the previous picture |
+| 120–147 | Playing, paused, game-over and ready screens for each of the seven pieces |
+| 148–211 | Four-row clear animation sampled every 5 ms |
+| 212–214 | Northern lights, sunrise and arcade glitch at levels 21, 31 and 41 |
+| 215 | Help screen and unmute prompt with sound muted |
+
+The first mismatch reports the frame, scene and both hashes. Investigate unexpected differences before changing the baseline. For an intentional visual change, inspect the new rendering, then regenerate and review the affected entries.
+
+```sh
+go test -count=1 -run '^TestRenderHashes$' ./cmd/gotris -args -update-render-hashes
+git diff -- cmd/gotris/testdata/render_hashes.txt
+go test ./...
+```
+
+## Performance
+
+Gotris schedules regular updates at 60 Hz, with about 16.67 ms between updates. When a controller is connected, the game can sample input between updates and act on a fresh press immediately.
+
+To run the offscreen benchmarks without opening a window, use the following command.
+
+```sh
+go test -run '^$' -bench . -benchmem ./cmd/gotris
+```
+
+See the [benchmark guide](benchmarks/README.md) for the stress test, windowed replays and historical results. The [controller measurements](benchmarks/controller/README.md) cover input latency and the allocation cost of extra polling.

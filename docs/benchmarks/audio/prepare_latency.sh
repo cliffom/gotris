@@ -4,10 +4,10 @@ set -eu
 dir=$(cd "$1" && pwd)
 mkdir "$dir/latency"
 cp "$dir/current/"*.go "$dir/current/go.mod" "$dir/current/go.sum" "$dir/latency/"
-cp benchmarks/audio/latency.go.txt "$dir/latency/latency_test.go"
+cp docs/benchmarks/audio/latency.go.txt "$dir/latency/latency_test.go"
 cp -R "$(go env GOMODCACHE)/github.com/ebitengine/oto/v3@v3.5.0" "$dir/oto"
 chmod u+w "$dir/oto" "$dir/oto/driver_darwin.go"
-(cd "$dir/oto" && git apply --unidiff-zero -) < benchmarks/audio/oto.patch
+(cd "$dir/oto" && git apply --unidiff-zero -) < docs/benchmarks/audio/oto.patch
 cd "$dir/latency"
 go mod edit -replace=github.com/ebitengine/oto/v3=../oto
 go test -c -o ../latency-20ms.test .

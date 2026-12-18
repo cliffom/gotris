@@ -20,21 +20,21 @@ done
 GOTRIS_PERF=paced "$dir/current.test" > "$dir/paced.txt"
 
 # Prepare the instrumented builds after the offscreen tests.
-python3 benchmarks/controller/prepare_native.py "$dir"
+python3 docs/benchmarks/controller/prepare_native.py "$dir"
 for v in before current; do
   (cd "$dir/native-$v" && gofmt -w native_test.go performance_test.go sound.go && go test -c -o "../native-$v.test" .)
 done
 cp -R "$dir/current" "$dir/display"
 (cd "$dir/display" && go mod vendor)
-python3 benchmarks/controller/prepare_display.py "$dir/display"
+python3 docs/benchmarks/controller/prepare_display.py "$dir/display"
 (cd "$dir/display" && go test -c -o ../display.test .)
-sh benchmarks/audio/prepare_latency.sh "$dir"
-cp benchmarks/mute/toggle.go.txt "$dir/current/toggle_test.go"
+sh docs/benchmarks/audio/prepare_latency.sh "$dir"
+cp docs/benchmarks/mute/toggle.go.txt "$dir/current/toggle_test.go"
 (cd "$dir/current" && go test -run '^$' -bench '^BenchmarkMuteToggle$' -count=6 -benchtime=300ms -benchmem .) > "$dir/toggle.txt"
 
 # Native runs must stay focused.
 GOTRIS_PERF=display "$dir/display.test" > "$dir/display.log"
-python3 benchmarks/controller/display.py "$dir/display.log" > "$dir/display.csv"
+python3 docs/benchmarks/controller/display.py "$dir/display.log" > "$dir/display.csv"
 for run in before keyboard on muted toggle toggle-repeat muted-repeat on-repeat keyboard-repeat before-repeat; do
   mode=${run%-repeat}
   v=current

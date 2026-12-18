@@ -98,7 +98,7 @@ Medians of six 300 ms samples per workload. Each group ran in the order before, 
 | Queue rotation | 19.13 ns | 18.98 ns |
 | Queue drop and clear | 35.63 ns | 35.72 ns |
 
-The [input benchmark](../../controller_test.go) uses synthetic button snapshots. It includes controller selection, press detection, keyboard merging and repeat timers. It excludes OS polling, presentation and the display timer. All three input cases recorded **zero heap allocations**. Gameplay, foreground drawing and sound dispatch also stayed allocation-free. Startup synthesis used 13 allocations on both builds.
+The [input benchmark](../../../cmd/gotris/controller_test.go) uses synthetic button snapshots. It includes controller selection, press detection, keyboard merging and repeat timers. It excludes OS polling, presentation and the display timer. All three input cases recorded **zero heap allocations**. Gameplay, foreground drawing and sound dispatch also stayed allocation-free. Startup synthesis used 13 allocations on both builds.
 
 The median 120-step replay rose by 4.1%. The ranges overlapped (266–296 µs before and 261–298 µs after). This replay supplies game actions directly, so it cannot attribute that difference to the controller path.
 
@@ -119,7 +119,7 @@ The [previous](soak-before.txt) and [controller](soak-current.txt) builds each f
 
 ## Standard pacing and audio checks
 
-The [stock replay](../../performance_test.go) bypasses the controller and sound worker. The windowed tests here use Ebitengine's default VSync setting. Uncapped removes the Gotris limiter. No interval exceeded 25 ms in these three runs.
+The [stock replay](../../../cmd/gotris/performance_test.go) bypasses the controller and sound worker. The windowed tests here use Ebitengine's default VSync setting. Uncapped removes the Gotris limiter. No interval exceeded 25 ms in these three runs.
 
 | Run | Intervals | Mean updates/s | p99 interval (ms) | Longest (ms) | p99 work (ms) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -136,6 +136,6 @@ The [silent macOS audio test](../audio/latency.go.txt) timed 30 rotation cues pe
 
 ## Reproduction
 
-From the repository root on macOS, run `sh benchmarks/controller/run.sh` with a mapped gamepad connected and the same display settings. The [script](run.sh) prints a temporary results directory. It exports both commits, runs their tests, and builds the probes in disposable copies. The windowed tests open automatically and some play sounds. Leave each window focused and avoid pressing keys or resizing. Check playback counts, device availability and interruptions before comparing runs.
+From the repository root on macOS, run `sh docs/benchmarks/controller/run.sh` with a mapped gamepad connected and the same display settings. The [script](run.sh) prints a temporary results directory. It exports both commits, runs their tests, and builds the probes in disposable copies. The windowed tests open automatically and some play sounds. Leave each window focused and avoid pressing keys or resizing. Check playback counts, device availability and interruptions before comparing runs.
 
 The microbenchmark table uses the middle pair of sorted samples. The simulated-hour mean averages the 12 equal-sized batches. The windowed and display percentiles use the sorted sample at zero-based index ⌊n × p⌋. Total allocated bytes and live heap changes are differences between the two memory checkpoints in each replay.

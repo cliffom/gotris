@@ -1,4 +1,8 @@
-# Gotris performance baseline
+# Gotris benchmarks
+
+Start with [controller support and input latency](controller/README.md) for the most recent measurements. For a quick local check, see [offscreen benchmarks](../development.md#performance).
+
+## Original baseline
 
 Measured December 17, 2026 on an Apple M4 Max with 16 logical CPUs and 48 GiB RAM. Go 1.27.5 on macOS arm64, Turbo Graphics v0.1.0, 900 × 612 canvas. The starting point was `1f25f57`. The uncapped measurements precede the 60 FPS limiter.
 
@@ -6,18 +10,20 @@ The measurements below preserve the original baseline. Later comparisons cover [
 
 ## Repeat the measurements
 
-From the repository root, close other busy applications and use the same display settings. Run one benchmark at a time. The native tests open a window. Keep it focused and avoid resizing it until it closes automatically.
+Run these commands from the repository root with other busy applications closed and the same display settings. Run one benchmark at a time. The native tests open a window. Keep it focused and avoid resizing it until it closes automatically.
 
 ```sh
-go test -run '^$' -bench . -benchmem -benchtime=1s -count=5 > /tmp/gotris-micro.txt
-go test -c -o /tmp/gotris.test
+go test -run '^$' -bench . -benchmem -benchtime=1s -count=5 ./cmd/gotris > /tmp/gotris-micro.txt
+go test -c -o /tmp/gotris.test ./cmd/gotris
 GOTRIS_PERF=soak /tmp/gotris.test
 GOTRIS_PERF=paced /tmp/gotris.test
 GOTRIS_PERF=uncapped /tmp/gotris.test
 GOTRIS_PERF=native /tmp/gotris.test
 ```
 
-Compare medians against [micro.txt](micro.txt), or use `benchstat benchmarks/micro.txt /tmp/gotris-micro.txt` if installed. Reported durations include a game-state copy for each update. The draw tests reuse a canvas with the background already painted. They exclude the window and GPU.
+For revisions that predate the move to `cmd/gotris`, use `.` as the package path. The comparison scripts export the older revisions with their original directory layout and require the referenced commits in the local Git history.
+
+Compare medians against [micro.txt](micro.txt), or use `benchstat docs/benchmarks/micro.txt /tmp/gotris-micro.txt` if installed. Reported durations include a game-state copy for each update. The draw tests reuse a canvas with the background already painted. They exclude the window and GPU.
 
 | Operation | Median time | Bytes per operation | Allocations |
 | --- | ---: | ---: | ---: |

@@ -39,8 +39,8 @@ Compare the [previous panel](prototype-panel-before.txt) and [previous replay an
 All 212 reference frame hashes matched. The regression test compares the cost of rendering a complete score panel with the cost of its three background fills. It covers maximum-size integer labels and runs against either library configuration.
 
 ```sh
-go test -run '^TestScore(Text|FormattingAllocations)$'
-go test -run '^$' -bench 'Draw|Gameplay' -benchmem -benchtime=1s -count=5
+go test -run '^TestScore(Text|FormattingAllocations)$' ./cmd/gotris
+go test -run '^$' -bench 'Draw|Gameplay' -benchmem -benchtime=1s -count=5 ./cmd/gotris
 ```
 
 See the [original measurement instructions](../README.md#repeat-the-measurements) for the stress and window tests.

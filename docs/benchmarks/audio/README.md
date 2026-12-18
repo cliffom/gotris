@@ -33,7 +33,7 @@ These software timestamps exclude input polling and cannot establish when sound 
 
 The [sound benchmarks](sound.txt) used six 300 ms samples. Generating all 11 clips took a median **5.19 ms** and about **465 KiB** in 13 allocations. The audio worker does this once at startup. This excludes opening the device and creating players.
 
-The idle event check took 2.91 ns, a rotation took 19.69 ns and a hard drop plus clear took 38.20 ns. All three reported zero heap allocations. The [queue benchmark](../../effects_test.go) drains the queue synchronously, so these values include the drain and exclude concurrent playback.
+The idle event check took 2.91 ns, a rotation took 19.69 ns and a hard drop plus clear took 38.20 ns. All three reported zero heap allocations. The [queue benchmark](../../../cmd/gotris/effects_test.go) drains the queue synchronously, so these values include the drain and exclude concurrent playback.
 
 ## Audio memory and buffer choice
 
@@ -105,7 +105,7 @@ done
 for v in current before; do
   GOTRIS_PERF=soak "$dir/$v.test" > "$dir/soak-$v.txt"
 done
-go test -count=6 -run '^$' -bench '^BenchmarkSound' -benchmem -benchtime=300ms . > "$dir/sound.txt"
+go test -count=6 -run '^$' -bench '^BenchmarkSound' -benchmem -benchtime=300ms ./cmd/gotris > "$dir/sound.txt"
 ```
 
 ### Native replay
@@ -113,7 +113,7 @@ go test -count=6 -run '^$' -bench '^BenchmarkSound' -benchmem -benchtime=300ms .
 The [setup script](prepare_native.py) adapts the [shared replay](native.go.txt) to each revision's frame and audio functions. It counts calls to the new build's players after each play request. The scripted loss at step 1085 leaves time for the fanfare to finish.
 
 ```sh
-python3 benchmarks/audio/prepare_native.py "$dir"
+python3 docs/benchmarks/audio/prepare_native.py "$dir"
 for v in before current; do
   (cd "$dir/native-$v" && gofmt -w native_test.go performance_test.go sound.go && go test -c -o "../native-$v.test" .)
 done
@@ -128,7 +128,7 @@ done
 The [probe setup](prepare_latency.sh) patches a temporary copy of Oto, leaving the Go module cache unchanged. The [test](latency.go.txt) varies the spacing of requests to sample different phases of the audio queue. Logs give both elapsed times in microseconds.
 
 ```sh
-sh benchmarks/audio/prepare_latency.sh "$dir"
+sh docs/benchmarks/audio/prepare_latency.sh "$dir"
 for size in default 20ms; do
   "$dir/latency-$size.test" -test.run '^TestOutputTiming$' -test.timeout 30s -test.v > "$dir/latency-$size.txt" 2>&1
 done

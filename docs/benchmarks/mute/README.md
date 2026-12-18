@@ -49,7 +49,7 @@ Medians of six 300 ms samples per workload from the [previous build](micro-befor
 | Queue a rotation | 19.41 ns | 19.37 ns |
 | Queue a hard drop and clear | 35.94 ns | 36.66 ns |
 
-The new [HUD](../../hud.go) draws the button on a full foreground repaint or when mute changes. Forcing a full foreground repaint added 3.3–3.8 µs across the three board layouts. The incremental replay took 4.63 µs longer over 120 steps (+1.8%). The sample ranges overlapped. Both revisions recorded **zero heap allocations** for gameplay, foreground drawing and sound dispatch. Startup synthesis used a median of 476,448 bytes in 13 allocations on each build.
+The new [HUD](../../../cmd/gotris/hud.go) draws the button on a full foreground repaint or when mute changes. Forcing a full foreground repaint added 3.3–3.8 µs across the three board layouts. The incremental replay took 4.63 µs longer over 120 steps (+1.8%). The sample ranges overlapped. Both revisions recorded **zero heap allocations** for gameplay, foreground drawing and sound dispatch. Startup synthesis used a median of 476,448 bytes in 13 allocations on each build.
 
 The [toggle benchmark](toggle.go.txt) alternated muting and unmuting a stationary board. Each press updated the game and redrew the prompt. The test drained stop requests synchronously without opening an audio device. The [six samples](toggle.txt) ranged from 5.04 to 5.11 µs per press, with a median of **5.09 µs and zero heap allocations**.
 
@@ -102,12 +102,12 @@ for v in current before; do
   GOTRIS_PERF=soak "$dir/$v.test" > "$dir/soak-$v.txt"
 done
 
-python3 benchmarks/mute/prepare_native.py "$dir"
+python3 docs/benchmarks/mute/prepare_native.py "$dir"
 for v in before current; do
   (cd "$dir/native-$v" && gofmt -w native_test.go performance_test.go sound.go && go test -c -o "../native-$v.test" .)
 done
-sh benchmarks/audio/prepare_latency.sh "$dir"
-cp benchmarks/mute/toggle.go.txt "$dir/current/toggle_test.go"
+sh docs/benchmarks/audio/prepare_latency.sh "$dir"
+cp docs/benchmarks/mute/toggle.go.txt "$dir/current/toggle_test.go"
 (cd "$dir/current" && go test -run '^$' -bench '^BenchmarkMuteToggle$' -count=6 -benchtime=300ms -benchmem .) > "$dir/toggle.txt"
 
 for run in before on muted toggle toggle-repeat muted-repeat on-repeat before-repeat; do

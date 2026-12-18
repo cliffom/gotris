@@ -42,7 +42,7 @@ Keep the window focused until it closes. The probe writes to a temporary export.
 set -eu
 dir=$(mktemp -d)
 git archive ca23201 -- '*.go' go.mod go.sum | tar -x -C "$dir"
-cp benchmarks/controller/alloc.go.txt "$dir/alloc_test.go"
+cp docs/benchmarks/controller/alloc.go.txt "$dir/alloc_test.go"
 cd "$dir"
 sed -i '' '/func TestMain(m \*testing.M) {/a\
  if os.Getenv("PROBE")=="1" { profilePad();return }

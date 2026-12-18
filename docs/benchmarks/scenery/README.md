@@ -51,7 +51,7 @@ During the 60 updates starting at unlock, the longest interval was 17.553 ms and
 
 ## Reproduction
 
-Run the first command at each of the three revisions for ordinary gameplay. The second uses the [effect benchmarks](../../effects_test.go) added with this report. Both run without a window or audio device.
+Run the first command at each of the three revisions for ordinary gameplay. The second uses the [effect benchmarks](../../../cmd/gotris/effects_test.go) added with this report. Both run without a window or audio device. The commands below use the original revisions. For the current checkout, append `./cmd/gotris` to each command.
 
 ```sh
 go test -run '^$' -bench '^Benchmark(Draw|Gameplay|DrawScore)$' -benchmem -benchtime=300ms -count=6
@@ -65,6 +65,6 @@ For the windowed baseline, follow the [native replay instructions](../README.md#
 ```sh
 dir=$(mktemp -d)
 git archive f69d4eb -- '*.go' go.mod go.sum testdata | tar -x -C "$dir"
-(cd "$dir" && git apply --unidiff-zero -) < benchmarks/scenery/native.patch
+(cd "$dir" && git apply --unidiff-zero -) < docs/benchmarks/scenery/native.patch
 (cd "$dir" && go test -c -o gotris.test && GOTRIS_PERF=native ./gotris.test)
 ```

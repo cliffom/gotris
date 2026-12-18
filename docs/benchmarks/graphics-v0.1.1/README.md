@@ -19,7 +19,7 @@ The score panel had a higher median after the upgrade. A follow-up ran five pair
 ## Repeat the offscreen benchmarks
 
 ```sh
-go test -run '^$' -bench 'Draw|Gameplay' -benchmem -benchtime=1s -count=5
+go test -run '^$' -bench 'Draw|Gameplay' -benchmem -benchtime=1s -count=5 ./cmd/gotris
 ```
 
 ## Simulated hour and native frame pacing

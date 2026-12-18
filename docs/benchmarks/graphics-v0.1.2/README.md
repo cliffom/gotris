@@ -1,6 +1,6 @@
 # Turbo Graphics v0.1.2 benchmark comparison
 
-Turbo Graphics v0.1.2 [skips texture uploads on untouched frames](https://github.com/cliffom/turbo-go/pull/220). In the capped replay, Gotris held 60 FPS and allocated 12.2% fewer Go heap bytes. Both releases matched all [212 reference frames](../../testdata/render_hashes.txt).
+Turbo Graphics v0.1.2 [skips texture uploads on untouched frames](https://github.com/cliffom/turbo-go/pull/220). In the capped replay, Gotris held 60 FPS and allocated 12.2% fewer Go heap bytes. Both releases matched all [212 reference frames](../../../cmd/gotris/testdata/render_hashes.txt).
 
 Measured December 17, 2026 on an Apple M4 Max, macOS arm64, Go 1.27.5. Both native binaries used Gotris `25d4296` with the published graphics modules. The [standard benchmark commands](../README.md#repeat-the-measurements) use a 900 × 612 canvas.
 
