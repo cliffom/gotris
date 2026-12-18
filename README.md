@@ -61,7 +61,25 @@ Gotris follows the [modern scoring table](https://tetris.wiki/Scoring#Recent_gui
 
 [main.go](main.go) connects keyboard input to the Turbo Graphics animation loop. [game.go](game.go) handles movement, collisions and locking. [piece.go](piece.go) defines the shapes and shuffles each bag. [rotation.go](rotation.go) handles rotations and wall kicks. [scoring.go](scoring.go) detects T-spins and scores placements. [draw.go](draw.go) renders the playfield. [hud.go](hud.go) holds the labels, score panel and prompts. [sky.go](sky.go) and [font.go](font.go) draw the scenery and lettering.
 
-Run `go test ./...` to check the game rules.
+Run `go test ./...` to check the game rules and rendering.
+
+### Checking a Turbo Graphics upgrade
+
+Run `go test -count=1 -run '^TestRenderHashes$' .` before and after upgrading. The test runs without a window and compares 212 offscreen frames against the [saved SHA-256 hashes](testdata/render_hashes.txt) first verified with Turbo Graphics v0.1.1. Each hash covers the full canvas in row-major RGB order.
+
+| Frame indices | Coverage |
+| --- | --- |
+| 0–119 | Gameplay replay, including idle steps that retain the previous picture |
+| 120–147 | Playing, paused, game-over and ready screens for each of the seven pieces |
+| 148–211 | Four-row clear animation sampled every 5 ms |
+
+The first mismatch reports the frame, scene and both hashes. Investigate unexpected differences before changing the baseline. For an intentional visual change, inspect the new rendering, then regenerate and review the affected entries.
+
+```sh
+go test -count=1 -run '^TestRenderHashes$' . -args -update-render-hashes
+git diff -- testdata/render_hashes.txt
+go test ./...
+```
 
 ## Performance
 
