@@ -1,0 +1,26 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris
+cpu: Apple M4 Max
+BenchmarkPreviewCount/1-16  	    2384	    251170 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPreviewCount/6-16  	    2272	    263156 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPreviewCount/6#01-16         	    2268	    263337 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPreviewCount/1#01-16         	    2408	    248320 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPreviewCount/1#02-16         	    2434	    249195 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPreviewCount/6#02-16         	    2268	    262665 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPreviewCount/6#03-16         	    2289	    262916 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPreviewCount/1#03-16         	    2414	    247089 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPreviewCount/1#04-16         	    2406	    248175 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPreviewCount/6#04-16         	    2284	    262862 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPreviewCount/6#05-16         	    2271	    262404 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPreviewCount/1#05-16         	    2437	    247751 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPreviewCount/1#06-16         	    2410	    248097 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPreviewCount/6#06-16         	    2284	    262541 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPreviewCount/6#07-16         	    2270	    263167 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPreviewCount/1#07-16         	    2413	    248967 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPreviewCount/1#08-16         	    2425	    248222 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPreviewCount/6#08-16         	    2271	    263261 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPreviewCount/6#09-16         	    2301	    262788 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPreviewCount/1#09-16         	    2420	    247886 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/cliffom/gotris	12.201s

@@ -1,0 +1,7 @@
+=== RUN   TestTracePreview
+    trace_test.go:23: step 0 drew 6 Next slots
+    trace_test.go:23: step 80 drew 6 Next slots
+    trace_test.go:28: updates=1200 redraws=330 sync_uploads=280 queue_refreshes=20 slots_painted=120
+--- PASS: TestTracePreview (0.08s)
+PASS
+ok  	github.com/cliffom/gotris	0.272s
