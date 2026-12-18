@@ -62,4 +62,4 @@ Run `make bench` to measure execution time and memory allocations without openin
 go test -run '^$' -bench . -benchmem ./cmd/gotris
 ```
 
-See the [benchmark guide](benchmarks/README.md) for the stress test, windowed replays and historical results. The [controller measurements](benchmarks/controller/README.md) cover input latency and the allocation cost of extra polling.
+Run `make bench-all` for the [full benchmark suite](benchmarks/README.md#run-the-full-suite). It needs a desktop display for the two windowed replays. The [controller measurements](benchmarks/controller/README.md) cover input latency and the allocation cost of extra polling.

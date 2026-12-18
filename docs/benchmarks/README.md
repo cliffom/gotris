@@ -2,6 +2,20 @@
 
 Start with [controller support and input latency](controller/README.md) for the most recent measurements. For a quick local check, see [offscreen benchmarks](../development.md#performance).
 
+## Run the full suite
+
+Run `make bench-all` from the repository root. Allow a few minutes and keep each window focused without resizing it until it closes automatically.
+
+| Stage | Workload |
+| --- | --- |
+| `make bench` | Run the Go benchmarks once with timing and allocation statistics |
+| `soak` | Simulate an hour of gameplay with 216,000 forced redraws at full speed |
+| `paced` | Measure 3,600 offscreen update intervals at 60 Hz |
+| `uncapped` | Measure 3,600 windowed intervals with the Gotris limiter disabled |
+| `native` | Measure 1,200 windowed intervals with the 60 Hz limiter enabled |
+
+The stages run sequentially and print results to the terminal. The four replay modes share a temporary test binary and each runs in a fresh process. Make stops on the first failure and removes the binary on exit. The [historical comparison scripts](controller/README.md#reproduction) run separately against specific revisions.
+
 ## Original baseline
 
 Measured December 17, 2026 on an Apple M4 Max with 16 logical CPUs and 48 GiB RAM. Go 1.27.5 on macOS arm64, Turbo Graphics v0.1.0, 900 × 612 canvas. The starting point was `1f25f57`. The uncapped measurements precede the 60 FPS limiter.

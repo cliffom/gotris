@@ -22,6 +22,7 @@ If you have Make installed, run these commands from the repository root.
 | `make run` | Launch the game from source |
 | `make test` | Run all Go tests |
 | `make bench` | Run the offscreen benchmarks and report timing and memory allocations |
+| `make bench-all` | Run `make bench`, the stress test and all frame pacing replays, including two that open windows |
 | `make clean` | Remove the Gotris binaries from `bin/` |
 
 ## Documentation
