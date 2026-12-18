@@ -1,0 +1,30 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris
+cpu: Apple M4 Max
+BenchmarkDraw/Empty-16   	   28922	     41945 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Empty-16   	   28635	     41719 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Empty-16   	   28914	     41522 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Empty-16   	   28627	     42035 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Empty-16   	   28992	     41476 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16   	   13514	     88922 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16   	   13537	     88861 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16   	   13552	     88506 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16   	   13430	     89247 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16   	   13561	     88482 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16         	   15064	     79848 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16         	   14984	     80006 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16         	   15086	     79380 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16         	   14902	     80514 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16         	   15032	     79832 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16                  	    4784	    252503 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16                  	    4680	    254631 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16                  	    4545	    254307 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16                  	    4809	    253084 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16                  	    4812	    250964 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16                 	  126127	      9565 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16                 	  124731	      9538 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16                 	  125918	      9527 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16                 	  125670	      9602 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16                 	  125782	      9548 ns/op	       0 B/op	       0 allocs/op
+PASS
