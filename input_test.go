@@ -1,9 +1,49 @@
 package main
 
 import (
+	"slices"
 	"testing"
 	"time"
+
+	"github.com/cliffom/turbo-go/graphics"
 )
+
+func TestSkyShortcut(t *testing.T) {
+	var shortcut skyShortcut
+	press := func(keys ...graphics.Key) bool {
+		return shortcut.cycle(func(k graphics.Key) bool { return slices.Contains(keys, k) })
+	}
+	if press(graphics.KeyB) {
+		t.Fatal("B cycled the sky before unlocking")
+	}
+	for _, key := range []graphics.Key{
+		graphics.KeyUp, graphics.KeyUp, graphics.KeyDown, graphics.KeyDown,
+		graphics.KeyLeft, graphics.KeyRight, graphics.KeyLeft, graphics.KeyRight,
+		graphics.KeyB, graphics.KeyA,
+	} {
+		if press(key) || press() {
+			t.Fatal("entering the code should only unlock the shortcut")
+		}
+	}
+	if !press(graphics.KeyB) || press() || press(graphics.KeyR) || !press(graphics.KeyB) {
+		t.Fatal("expected one sky change per B press, including after restart")
+	}
+}
+
+func TestSkyShortcutRejectsInterruptedCode(t *testing.T) {
+	for _, extra := range [][]graphics.Key{{graphics.KeyX}, {graphics.KeyLeft, graphics.KeyRight}} {
+		var shortcut skyShortcut
+		for i, key := range contraCode {
+			if i == 4 {
+				shortcut.cycle(func(k graphics.Key) bool { return slices.Contains(extra, k) })
+			}
+			shortcut.cycle(func(k graphics.Key) bool { return k == key })
+		}
+		if shortcut.unlocked {
+			t.Fatalf("unlocked after extra keys %v", extra)
+		}
+	}
+}
 
 func TestHeldKeyCadence(t *testing.T) {
 	for _, tc := range []struct{ delay, interval time.Duration }{

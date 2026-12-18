@@ -75,6 +75,43 @@ func (k *repeatKey) repeat(dt, interval time.Duration) bool {
 	return true
 }
 
+var contraCode = [...]graphics.Key{
+	graphics.KeyUp, graphics.KeyUp, graphics.KeyDown, graphics.KeyDown,
+	graphics.KeyLeft, graphics.KeyRight, graphics.KeyLeft, graphics.KeyRight,
+	graphics.KeyB, graphics.KeyA,
+}
+
+// Keep the unlock for the lifetime of the window, including restarts.
+type skyShortcut struct {
+	recent   [len(contraCode)]graphics.Key
+	unlocked bool
+}
+
+func (s *skyShortcut) cycle(pressed func(graphics.Key) bool) bool {
+	if s.unlocked {
+		return pressed(graphics.KeyB)
+	}
+	// Turbo reports new presses together, without ordering simultaneous keys.
+	var key graphics.Key
+	found := false
+	for k := graphics.KeyLeft; k <= graphics.Key9; k++ {
+		if !pressed(k) {
+			continue
+		}
+		if found {
+			clear(s.recent[:])
+			return false
+		}
+		key, found = k, true
+	}
+	if found {
+		copy(s.recent[:], s.recent[1:])
+		s.recent[len(s.recent)-1] = key
+		s.unlocked = s.recent == contraCode
+	}
+	return false
+}
+
 func main() {
 	screen, err := graphics.New(width, height)
 	if err != nil {
@@ -85,13 +122,14 @@ func main() {
 	previous := time.Now()
 	var clock frameClock
 	var left, right, down repeatKey
+	var shortcut skyShortcut
 	err = screen.Animate(func(in graphics.Input) bool {
 		now := clock.wait()
 		// Animate skips frames while the window is unfocused.
 		dt := min(now.Sub(previous), maxFrameDelta)
 		previous = now
 		c := controls{
-			cycleSky: in.KeyPressed(graphics.KeyB),
+			cycleSky: shortcut.cycle(in.KeyPressed),
 			help:     in.KeyPressed(graphics.KeyH),
 			start:    in.KeyPressed(graphics.KeyEnter),
 			down:     down.pressed(in, dt, softDropRepeat, softDropRepeat, graphics.KeyS, graphics.KeyDown),
