@@ -85,6 +85,7 @@ var contraCode = [...]graphics.Key{
 type skyShortcut struct {
 	recent   [len(contraCode)]graphics.Key
 	unlocked bool
+	onUnlock func()
 }
 
 func (s *skyShortcut) cycle(pressed func(graphics.Key) bool) bool {
@@ -107,7 +108,12 @@ func (s *skyShortcut) cycle(pressed func(graphics.Key) bool) bool {
 	if found {
 		copy(s.recent[:], s.recent[1:])
 		s.recent[len(s.recent)-1] = key
-		s.unlocked = s.recent == contraCode
+		if s.recent == contraCode {
+			s.unlocked = true
+			if s.onUnlock != nil {
+				s.onUnlock()
+			}
+		}
 	}
 	return false
 }
@@ -122,7 +128,7 @@ func main() {
 	previous := time.Now()
 	var clock frameClock
 	var left, right, down repeatKey
-	var shortcut skyShortcut
+	shortcut := skyShortcut{onUnlock: func() { go playUnlockChime() }}
 	err = screen.Animate(func(in graphics.Input) bool {
 		now := clock.wait()
 		// Animate skips frames while the window is unfocused.

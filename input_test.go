@@ -9,14 +9,15 @@ import (
 )
 
 func TestSkyShortcut(t *testing.T) {
-	var shortcut skyShortcut
+	chimes := 0
+	shortcut := skyShortcut{onUnlock: func() { chimes++ }}
 	press := func(keys ...graphics.Key) bool {
 		return shortcut.cycle(func(k graphics.Key) bool { return slices.Contains(keys, k) })
 	}
 	if press(graphics.KeyB) {
 		t.Fatal("B cycled the sky before unlocking")
 	}
-	for _, key := range []graphics.Key{
+	for i, key := range []graphics.Key{
 		graphics.KeyUp, graphics.KeyUp, graphics.KeyDown, graphics.KeyDown,
 		graphics.KeyLeft, graphics.KeyRight, graphics.KeyLeft, graphics.KeyRight,
 		graphics.KeyB, graphics.KeyA,
@@ -24,15 +25,24 @@ func TestSkyShortcut(t *testing.T) {
 		if press(key) || press() {
 			t.Fatal("entering the code should only unlock the shortcut")
 		}
+		if i < len(contraCode)-1 && chimes != 0 {
+			t.Fatal("chime played before the code was complete")
+		}
+	}
+	if chimes != 1 {
+		t.Fatalf("finishing the code played %d chimes, want 1", chimes)
 	}
 	if !press(graphics.KeyB) || press() || press(graphics.KeyR) || !press(graphics.KeyB) {
 		t.Fatal("expected one sky change per B press, including after restart")
+	}
+	if chimes != 1 {
+		t.Fatal("cycling or restarting replayed the unlock chime")
 	}
 }
 
 func TestSkyShortcutRejectsInterruptedCode(t *testing.T) {
 	for _, extra := range [][]graphics.Key{{graphics.KeyX}, {graphics.KeyLeft, graphics.KeyRight}} {
-		var shortcut skyShortcut
+		shortcut := skyShortcut{onUnlock: func() { t.Fatal("interrupted code played the chime") }}
 		for i, key := range contraCode {
 			if i == 4 {
 				shortcut.cycle(func(k graphics.Key) bool { return slices.Contains(extra, k) })
