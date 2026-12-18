@@ -2,6 +2,8 @@
 
 Fill a horizontal row to clear it. The outline shows where your piece will land. Keep the stack low enough for new pieces to enter the playfield.
 
+![Gotris start screen with the Hold, Score and Next panels beside the playfield](images/gotris.png)
+
 ## Controls
 
 | Keyboard | Xbox layout | PlayStation layout | Action |
