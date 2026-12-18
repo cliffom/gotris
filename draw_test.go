@@ -28,7 +28,8 @@ func TestIncrementalDraw(t *testing.T) {
 		}
 	}
 	for i, input := range []controls{
-		{pause: true}, {pause: true}, {drop: true}, {restart: true}, {start: true}, {hold: true},
+		{help: true}, {help: true}, {pause: true}, {help: true}, {help: true}, {pause: true},
+		{drop: true}, {restart: true}, {help: true}, {help: true}, {start: true}, {hold: true},
 	} {
 		g.frame(screen, input, frameStep)
 		check(cycle + i)

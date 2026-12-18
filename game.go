@@ -17,9 +17,11 @@ const (
 	moveLimit     = 15
 	linesPerLevel = 10
 	maxLevel      = 15
+	previewCount  = 6
 )
 
 type row [cols]shape
+type nextQueue [previewCount]shape
 
 func (r row) full() bool {
 	return !slices.Contains(r[:], empty)
@@ -29,7 +31,8 @@ type game struct {
 	board               [rows]row
 	bag                 pieceBag
 	active              piece
-	next, held          shape
+	next                nextQueue
+	held                shape
 	holdUsed            bool
 	score, lines        int
 	lastKick            int // 1–5 for a successful SRS turn, zero after translation.
@@ -37,6 +40,7 @@ type game struct {
 	backToBack          bool
 	lastAward           award
 	ready, paused, over bool
+	help                bool
 	fall                time.Duration
 	placement           placement
 	clearLeft           time.Duration
@@ -50,7 +54,9 @@ type placement struct {
 
 func newGame() game {
 	g := game{ready: true}
-	g.next = g.bag.draw()
+	for i := range g.next {
+		g.next[i] = g.bag.draw()
+	}
 	return g
 }
 
@@ -115,8 +121,9 @@ func (g *game) lock() {
 }
 
 func (g *game) spawn() {
-	g.enter(g.next)
-	g.next = g.bag.draw()
+	g.enter(g.next[0])
+	copy(g.next[:], g.next[1:])
+	g.next[len(g.next)-1] = g.bag.draw()
 	g.holdUsed = false
 }
 
@@ -160,9 +167,10 @@ func (g *game) clearRows() {
 }
 
 type controls struct {
-	dx                                      int
-	rotate                                  rotation
-	start, down, drop, hold, pause, restart bool
+	dx                          int
+	rotate                      rotation
+	down, drop, hold            bool
+	start, pause, restart, help bool
 }
 
 func (g *game) grounded() bool {
@@ -200,6 +208,13 @@ func (g *game) advanceLock(dt time.Duration) {
 }
 
 func (g *game) update(c controls, dt time.Duration) {
+	if c.help {
+		g.help = !g.help
+		return
+	}
+	if g.help {
+		return
+	}
 	if c.restart {
 		*g = newGame()
 		return

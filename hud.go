@@ -11,11 +11,18 @@ const (
 	titleEnd   = "TRIS"
 	gameTitle  = titleStart + titleEnd
 
-	scoreLabel = "SCORE"
-	rowsLabel  = "ROWS"
-	levelLabel = "LEVEL"
-	nextLabel  = "NEXT"
-	holdLabel  = "HOLD"
+	scoreLabel     = "SCORE"
+	rowsLabel      = "ROWS"
+	levelLabel     = "LEVEL"
+	nextLabel      = "NEXT"
+	holdLabel      = "HOLD"
+	previewX       = 756
+	largePreview   = 32
+	smallPreview   = 24
+	previewSpacing = 54
+
+	helpKey   = "H"
+	helpTitle = "CONTROLS"
 
 	comboPrefix   = "COMBO "
 	backToBackOn  = "B2B ON"
@@ -35,8 +42,9 @@ const (
 var clearNames = [...]string{1: "SINGLE", 2: "DOUBLE", 3: "TRIPLE", 4: "QUAD"}
 
 var keyHints = [...]struct{ key, action string }{
-	{"< >", "MOVE"}, {"^ X", "TURN CW"}, {"Z", "TURN CCW"},
-	{"v", "LOWER"}, {"SPACE", "DROP"},
+	{"ENTER", "START"}, {"A", "MOVE LEFT"}, {"D", "MOVE RIGHT"},
+	{"S v", "SOFT DROP"}, {"SPACE", "HARD DROP"},
+	{"W ^ >", "TURN CW"}, {"Z <", "TURN CCW"},
 	{"C", holdLabel}, {"P", "PAUSE"}, {"R", "RESET"}, {"ESC", "QUIT"},
 }
 
@@ -54,15 +62,27 @@ func backdrop(s *graphics.Canvas) {
 	label(s, 190, 260, 2, levelLabel, lilac)
 	s.Line(60, 319, 227, 319, 0x38375f)
 
-	panel(s, 650, 36, 212, 136)
-	label(s, 756, 56, 2, nextLabel, lilac)
-	panel(s, 650, 188, 212, 136)
-	panel(s, 650, 340, 212, 236)
+	panel(s, 650, 36, 212, 124)
+	panel(s, 650, 176, 212, 400)
+	label(s, previewX, 194, 2, nextLabel, lilac)
+	s.Line(672, 287, 839, 287, 0x38375f)
+
+	panel(s, 82, 532, 124, 44)
+	label(s, 107, 547, 2, helpKey, gold)
+	label(s, 157, 547, 2, "HELP", ivory)
+}
+
+func drawHelp(s *graphics.Canvas) {
+	panel(s, left, 100, cols*cell, 412)
+	label(s, width/2, 125, 3, helpTitle, gold)
+	s.Line(342, 162, 557, 162, 0x38375f)
 	for i, hint := range keyHints {
-		y := 359 + i*23
-		label(s, 703, y, 2, hint.key, gold)
-		label(s, 798, y, 2, hint.action, ivory)
+		y := 178 + i*25
+		label(s, 383, y, 2, hint.key, gold)
+		label(s, 495, y, 2, hint.action, ivory)
 	}
+	s.Line(342, 457, 557, 457, 0x38375f)
+	label(s, width/2, 474, 2, helpKey+" TO CLOSE", lilac)
 }
 
 // One label at a time, with room for "PERFECT 4 +" and a 64-bit score.
@@ -148,6 +168,8 @@ func drawScore(s *graphics.Canvas, g, prev *game) {
 
 func drawMessage(s *graphics.Canvas, g *game) {
 	switch {
+	case g.help:
+		drawHelp(s)
 	case g.ready:
 		message(s, readyTitle, readyHelp)
 	case g.paused:
@@ -170,12 +192,19 @@ func drawPanels(s *graphics.Canvas, g, prev *game) {
 		if g.holdUsed {
 			holdInk = 0x7376a4
 		}
-		label(s, 756, 208, 2, holdLabel, holdInk)
-	}
-	if prev == nil || g.next != prev.next {
-		preview(s, 36, g.next)
+		label(s, previewX, 54, 2, holdLabel, holdInk)
 	}
 	if prev == nil || g.held != prev.held {
-		preview(s, 188, g.held)
+		preview(s, 110, largePreview, g.held)
+	}
+	for i, kind := range g.next {
+		if prev != nil && kind == prev.next[i] {
+			continue
+		}
+		if i == 0 {
+			preview(s, 248, largePreview, kind)
+		} else {
+			preview(s, 320+(i-1)*previewSpacing, smallPreview, kind)
+		}
 	}
 }

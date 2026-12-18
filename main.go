@@ -46,21 +46,22 @@ func (g *game) frame(screen *graphics.Canvas, input controls, dt time.Duration) 
 	return true
 }
 
-// Turbo Graphics reports physical key states. Repeat held arrows on a timer
-// so movement feels the same on different displays.
+// Repeat held movement keys on a timer so movement feels the same on
+// different displays.
 type repeatKey struct {
 	wait time.Duration
 }
 
-func (k *repeatKey) pressed(in graphics.Input, key graphics.Key, dt, delay, interval time.Duration) bool {
-	if in.KeyPressed(key) {
-		k.wait = delay
-		return true
+func (k *repeatKey) pressed(in graphics.Input, dt, delay, interval time.Duration, keys ...graphics.Key) bool {
+	held := false
+	for _, key := range keys {
+		if in.KeyPressed(key) {
+			k.wait = delay
+			return true
+		}
+		held = held || in.KeyDown(key)
 	}
-	if !in.KeyDown(key) {
-		return false
-	}
-	return k.repeat(dt, interval)
+	return held && k.repeat(dt, interval)
 }
 
 func (k *repeatKey) repeat(dt, interval time.Duration) bool {
@@ -91,23 +92,24 @@ func main() {
 		dt := min(now.Sub(previous), maxFrameDelta)
 		previous = now
 		c := controls{
+			help:    in.KeyPressed(graphics.KeyH),
 			start:   in.KeyPressed(graphics.KeyEnter),
-			down:    down.pressed(in, graphics.KeyDown, dt, softDropRepeat, softDropRepeat),
+			down:    down.pressed(in, dt, softDropRepeat, softDropRepeat, graphics.KeyS, graphics.KeyDown),
 			drop:    in.KeyPressed(graphics.KeySpace),
 			hold:    in.KeyPressed(graphics.KeyC),
 			pause:   in.KeyPressed(graphics.KeyP),
 			restart: in.KeyPressed(graphics.KeyR),
 		}
-		if in.KeyPressed(graphics.KeyUp) || in.KeyPressed(graphics.KeyX) {
+		if in.KeyPressed(graphics.KeyW) || in.KeyPressed(graphics.KeyUp) || in.KeyPressed(graphics.KeyRight) {
 			c.rotate = clockwise
 		}
-		if in.KeyPressed(graphics.KeyZ) {
+		if in.KeyPressed(graphics.KeyZ) || in.KeyPressed(graphics.KeyLeft) {
 			c.rotate += counterclockwise
 		}
-		if left.pressed(in, graphics.KeyLeft, dt, horizontalDelay, horizontalRepeat) {
+		if left.pressed(in, dt, horizontalDelay, horizontalRepeat, graphics.KeyA) {
 			c.dx--
 		}
-		if right.pressed(in, graphics.KeyRight, dt, horizontalDelay, horizontalRepeat) {
+		if right.pressed(in, dt, horizontalDelay, horizontalRepeat, graphics.KeyD) {
 			c.dx++
 		}
 		g.frame(screen, c, dt)

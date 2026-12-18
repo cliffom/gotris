@@ -76,7 +76,9 @@ func renderHashFrames(t *testing.T, screen *graphics.Canvas, record func(string)
 	for i, kind := range allShapes {
 		g = benchmarkGame(i * 2)
 		g.active = kind.piece().shifted(3, hiddenRows+1)
-		g.next = allShapes[(i+1)%len(allShapes)]
+		for j := range g.next {
+			g.next[j] = allShapes[(i+j+1)%len(allShapes)]
+		}
 		g.held = kind
 		g.score = 123456 + i*1_000_000
 		g.lines = i * 20
@@ -95,7 +97,10 @@ func renderHashFrames(t *testing.T, screen *graphics.Canvas, record func(string)
 		draw(screen, &g)
 		record(fmt.Sprintf("piece %d game over", kind))
 
-		g = game{ready: true, next: kind}
+		g = game{ready: true}
+		for j := range g.next {
+			g.next[j] = allShapes[(i+j)%len(allShapes)]
+		}
 		draw(screen, &g)
 		record(fmt.Sprintf("piece %d ready", kind))
 	}

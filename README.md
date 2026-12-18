@@ -8,18 +8,19 @@ A small falling-block game written in Go with [Turbo Graphics](https://github.co
 
 With Go 1.27.5 or newer, run `go run .` in this directory. In Turbo Go, open `tgo main.go` and press **Ctrl+R**.
 
-Press **Enter** to start on an empty board. The outline shows where the falling piece will land.
+Press **Enter** to start on an empty board. The outline shows where the falling piece will land. Press **H** at any time to see the controls. Play freezes until you press **H** again. If the game was already paused, it stays paused.
 
-Gotris shuffles one of each shape into a bag and deals all seven before shuffling again. The **Next** panel shows the first piece before you press Enter. The same shape can appear twice in a row when one bag ends and the next begins.
+The **Next** panel below **Hold** shows the next six pieces in order, with the first one enlarged. Gotris shuffles one of each shape into a bag and deals all seven before shuffling again. The same shape can appear twice in a row when one bag ends and the next begins.
 
 | Key | Action |
 | --- | --- |
-| ← / → | Move sideways |
-| ↑ or X | Rotate clockwise |
-| Z | Rotate counterclockwise |
-| ↓ | Lower one row or hold to fall faster |
+| A / D | Move left / right |
+| W, ↑ or → | Rotate clockwise |
+| Z or ← | Rotate counterclockwise |
+| S or ↓ | Lower one row or hold to fall faster |
 | Space | Drop to the outline and lock |
 | C | Hold the falling piece or swap it with the held piece |
+| H | Show or close the controls |
 | P | Pause or resume |
 | R | Reset to the start screen |
 | Esc | Quit |
@@ -28,7 +29,7 @@ Both directions use the [Super Rotation System](https://www.tetris.wiki/Super_Ro
 
 Press **C** to store a piece and bring in the next one. Once the Hold panel has a piece, **C** swaps it back in at the top in its original orientation. The Hold label dims until you lock a piece and can swap again.
 
-Gotris uses [extended placement](https://www.tetris.wiki/Tetris_Guideline#Lock_Down). A piece locks after **500 ms** on the floor or stack at any level. After first contact, each successful sideways move or turn restarts the timer. Blocked inputs and **↓** do not reset it. **Space** still locks immediately.
+Gotris uses [extended placement](https://www.tetris.wiki/Tetris_Guideline#Lock_Down). A piece locks after **500 ms** on the floor or stack at any level. After first contact, each successful sideways move or turn restarts the timer. Blocked inputs and soft drops do not reset it. Press **Space** to drop and lock immediately.
 
 The **15th adjustment** locks the piece if it is resting on a surface. If a move or kick lifts it, it locks on the next contact unless it descends below its previous lowest position. Reaching a new low restores all 15 adjustments.
 
@@ -65,7 +66,7 @@ Run `go test ./...` to check the game rules and rendering.
 
 ### Checking a Turbo Graphics upgrade
 
-Run `go test -count=1 -run '^TestRenderHashes$' .` before and after upgrading. The test runs without a window and compares 212 offscreen frames against the [saved SHA-256 hashes](testdata/render_hashes.txt) first verified with Turbo Graphics v0.1.1. Each hash covers the full canvas in row-major RGB order.
+Run `go test -count=1 -run '^TestRenderHashes$' .` before and after upgrading. The test runs without a window and compares 212 offscreen frames against the [saved SHA-256 hashes](testdata/render_hashes.txt). Each hash covers the full canvas in row-major RGB order.
 
 | Frame indices | Coverage |
 | --- | --- |

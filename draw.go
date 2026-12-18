@@ -9,7 +9,6 @@ import (
 const (
 	width, height                = 900, 612
 	cell                         = 28
-	previewCell                  = 36
 	left, top                    = (width - cols*cell) / 2, (height - visibleRows*cell) / 2
 	night         graphics.Color = 0x10132d
 	ivory         graphics.Color = 0xfff3d4
@@ -88,18 +87,19 @@ func panel(s *graphics.Canvas, x, y, w, h int) {
 	}
 }
 
-func preview(s *graphics.Canvas, y int, kind shape) {
-	s.FillRectangle(660, y+40, 850, y+124, night)
+func preview(s *graphics.Canvas, centerY, size int, kind shape) {
+	// All spawn orientations fit in four columns and two rows.
+	s.FillRectangle(previewX-2*size, centerY-size, previewX+2*size-1, centerY+size-1, night)
 	if kind == empty {
 		return
 	}
 	p := kind.piece()
-	y += 48
+	y := centerY - size
 	if kind == shapeI {
-		y -= previewCell / 2
+		y -= size / 2
 	}
 	for _, b := range p.blocks {
-		block(s, 756-p.size*previewCell/2+b.x*previewCell, y+b.y*previewCell, previewCell, p.kind)
+		block(s, previewX-p.size*size/2+b.x*size, y+b.y*size, size, kind)
 	}
 }
 
@@ -156,7 +156,7 @@ func drawChanges(s *graphics.Canvas, g, prev *game) {
 
 	// A message covers both the tiles and the grid lines underneath it.
 	var old [visibleRows][cols]tile
-	if prev == nil || prev.ready || prev.paused || prev.over {
+	if prev == nil || prev.ready || prev.paused || prev.over || prev.help {
 		grid(s)
 	} else {
 		old = prev.visibleTiles()

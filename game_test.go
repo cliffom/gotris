@@ -25,11 +25,11 @@ func TestSevenBagAndPreview(t *testing.T) {
 					g.board = [rows]row{}
 					g.update(controls{drop: true}, 0)
 				}
-				if g.active != expectedEntry(preview) {
-					t.Fatalf("bag %d, draw %d did not match the preview", bag, i)
+				if g.active != expectedEntry(preview[0]) || !slices.Equal(g.next[:previewCount-1], preview[1:]) {
+					t.Fatalf("bag %d, draw %d did not advance the preview by one", bag, i)
 				}
-				index := slices.Index(unseen[:], preview)
-				if index < 0 || preview == empty {
+				index := slices.Index(unseen[:], preview[0])
+				if index < 0 || preview[0] == empty {
 					t.Fatalf("bag %d, draw %d repeated or invalid shape: %+v", bag, i, preview)
 				}
 				unseen[index] = empty
@@ -43,8 +43,8 @@ func TestSevenBagAndPreview(t *testing.T) {
 
 func assertReset(t *testing.T, g game) {
 	t.Helper()
-	if !g.ready || g.bag.remaining != len(allShapes)-1 || !slices.Contains(allShapes[:], g.next) {
-		t.Fatal("expected a fresh bag with its first piece in the preview")
+	if !g.ready || g.bag.remaining != len(allShapes)-previewCount || slices.Contains(g.next[:], empty) {
+		t.Fatal("expected a fresh bag with a full preview queue")
 	}
 	if g != (game{ready: true, bag: g.bag, next: g.next}) {
 		t.Fatal("expected a clean start screen")
@@ -53,19 +53,18 @@ func assertReset(t *testing.T, g game) {
 
 // Use fixed shapes for tests that depend on a specific board layout.
 func gameWithT() game {
-	return game{active: shapeT.piece().shifted(3, hiddenRows), next: shapeS}
+	return game{active: shapeT.piece().shifted(3, hiddenRows), next: nextQueue{shapeS}}
 }
 
 func TestHoldAndSwap(t *testing.T) {
 	g := newGame()
-	first := g.next
+	first := g.next[0]
 	g.update(controls{start: true}, 0)
-	second, bag := g.next, g.bag
-	third := bag.draw()
+	queue := g.next
 	g.update(controls{rotate: clockwise, dx: 1}, 500*time.Millisecond)
 	g.update(controls{hold: true}, 0)
-	if g.held != first || g.active != expectedEntry(second) ||
-		g.next != third || g.bag != bag || g.fall != 0 {
+	if g.held != first || g.active != expectedEntry(queue[0]) ||
+		!slices.Equal(g.next[:previewCount-1], queue[1:]) || g.next[previewCount-1] == empty || g.fall != 0 {
 		t.Fatal("first hold should store the original shape and advance the queue once")
 	}
 	afterHold := g
@@ -76,7 +75,7 @@ func TestHoldAndSwap(t *testing.T) {
 	g.update(controls{drop: true}, 0)
 	next, bag := g.next, g.bag
 	g.update(controls{hold: true}, 0)
-	if g.held != third || g.active != expectedEntry(first) ||
+	if g.held != queue[1] || g.active != expectedEntry(first) ||
 		g.next != next || g.bag != bag || !g.holdUsed {
 		t.Fatal("swap should restore the held piece without advancing the queue")
 	}
@@ -174,7 +173,33 @@ func TestFloorDelayAndHardDrop(t *testing.T) {
 	}
 	g.update(controls{drop: true}, 0)
 	if g.board[rows-1][5] != 1 {
-		t.Fatal("Space should lock immediately")
+		t.Fatal("a hard drop should lock immediately")
+	}
+}
+
+func TestHelpPreservesGame(t *testing.T) {
+	playing := benchmarkGame(8)
+	playing.fall = 250 * time.Millisecond
+	clearing := benchmarkGame(16)
+	clearing.update(controls{rotate: clockwise, drop: true}, frameStep)
+	for name, initial := range map[string]game{
+		"ready": newGame(), "playing": playing, "clearing": clearing,
+		"paused": {paused: true}, "game over": {over: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			g := initial
+			g.update(controls{help: true}, time.Second)
+			if !g.help {
+				t.Fatal("help did not open")
+			}
+			g.update(controls{}, time.Second)
+			g.update(controls{start: true, pause: true, drop: true, hold: true}, time.Second)
+			g.update(controls{restart: true}, time.Second)
+			g.update(controls{help: true}, time.Second)
+			if g != initial {
+				t.Fatal("closing help should restore the original game and timers")
+			}
+		})
 	}
 }
 
@@ -189,7 +214,7 @@ func TestStartRequiresEnter(t *testing.T) {
 		t.Fatal("game advanced before Enter")
 	}
 	g.update(controls{start: true, drop: true}, time.Second)
-	if g.ready || g.active != expectedEntry(initial.next) || g.board != [rows]row{} || g.fall != 0 {
+	if g.ready || g.active != expectedEntry(initial.next[0]) || g.board != [rows]row{} || g.fall != 0 {
 		t.Fatal("Enter should spawn the first piece at the top without dropping it")
 	}
 }
@@ -201,7 +226,7 @@ func TestDoubleClear(t *testing.T) {
 	g.board[rows-3] = row{4, 4}
 	g.board[rows-2] = row{4, 2, 2, 0, 0, 0, 6, 3, 3, 1}
 	g.board[rows-1] = row{2, 2, 5, 5, 0, 6, 6, 7, 7, 1}
-	wantRow, next := g.board[rows-3], g.next
+	wantRow, next := g.board[rows-3], g.next[0]
 	g.update(controls{drop: true}, 0)
 	if g.clearLeft != clearDuration || !g.board[rows-1].full() || !g.board[rows-2].full() {
 		t.Fatal("both rows should stay visible for the animation")
@@ -331,7 +356,7 @@ func TestSRSSquareStaysInPlace(t *testing.T) {
 func TestPieces(t *testing.T) {
 	for _, kind := range allShapes {
 		p := kind.piece()
-		g := game{active: p.shifted(3, 3), next: shapeT}
+		g := game{active: p.shifted(3, 3), next: nextQueue{shapeT}}
 		start := g.active
 		for _, turn := range []rotation{clockwise, counterclockwise} {
 			for range 4 {

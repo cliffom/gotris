@@ -36,7 +36,7 @@ func TestPlayfieldEntry(t *testing.T) {
 func TestBlockedEntryStep(t *testing.T) {
 	g := newGame()
 	g.board[hiddenRows][3] = 2
-	g.next = shapeT
+	g.next[0] = shapeT
 	g.update(controls{start: true}, 0)
 	if g.over || g.active.origin.y != hiddenRows-2 {
 		t.Fatal("a blocked entry step should leave the piece in the buffer")
@@ -53,7 +53,7 @@ func TestBlockedEntryStep(t *testing.T) {
 }
 
 func TestPartialLockAndClear(t *testing.T) {
-	g := game{active: shapeO.piece().shifted(0, hiddenRows-1), next: shapeT}
+	g := game{active: shapeO.piece().shifted(0, hiddenRows-1), next: nextQueue{shapeT}}
 	g.board[hiddenRows+1][0] = 4
 	partial := g
 	partial.update(controls{drop: true}, 0)
