@@ -74,7 +74,15 @@ Each arrow compares v0.2.1 with v0.3.0. Intervals measure time between the start
 
 The capped window recorded 1,200 intervals after 240 warm-up steps. The other modes recorded 3,600 each. Both builds redrew 330 and 990 times respectively. The uncapped p99 interval rose by 1.41 ms. A single run per build cannot establish the cause.
 
-The first v0.3.0 capped run included **one 1.347 s gap between updates**. Its longest measured game update took 0.174 ms, so the measured game work does not explain the gap. The log cannot identify the cause. Two fresh runs of `GOTRIS_PERF=native` with the same build averaged 60.00 updates per second. Neither repeated the stall. The table and comparison file retain the original result.
+### Focus loss during the 60 Hz windowed run
+
+**Focus loss almost certainly explains the 1.347 s gap.** The macOS log for `gotris.test` recorded `ApplicationWillResignActive` at 13:10:49.058 and `ApplicationDidBecomeActive` at 13:10:50.403 PST on December 18, 2026. The application was inactive for 1,345 ms, within 2.1 ms of the [recorded interval](after.txt) of 1,347.0821 ms. The longest game update took 0.1737 ms.
+
+Turbo Graphics pauses animation callbacks while the window lacks focus. This behavior was unchanged from v0.2.1. The [benchmark](../../../cmd/gotris/performance_test.go) measures elapsed time between updates, so the first interval after focus returns includes the pause. During play, [Gotris](../../../cmd/gotris/main.go) caps the elapsed time applied to a single update at 100 ms.
+
+An isolated 60-interval replay reproduced the gap. Simulating 1,345 ms without focus produced one 1,345.813 ms interval. In the original run, the 1,199 intervals outside the interruption averaged approximately 16.668 ms. The table above and [comparison](comparison.txt) retain the full run, including the interruption.
+
+For a representative 60 Hz comparison, use the two uninterrupted `GOTRIS_PERF=native` repeats below. Both averaged 60.00 updates per second. These results support keeping the game loop unchanged.
 
 | v0.3.0 repeat | Mean interval | p99 interval | Longest interval | Intervals over 25 ms |
 | --- | ---: | ---: | ---: | ---: |
