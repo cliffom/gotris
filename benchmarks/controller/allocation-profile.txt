@@ -1,0 +1,55 @@
+Gotris controller allocation probe, ca23201, macOS arm64, Go 1.27.5, December 18, 2026
+
+Each phase uses 60 warm-up updates and 360 measured updates without audio.
+extra enables a sample halfway to the next update. mapped counts callbacks
+with a mapped device. The controller disconnected in phase 0. Only phases
+1 and 2 held VSync off with the same device state.
+
+Runtime counters
+total is the change in TotalAlloc in bytes, objects is the change in Mallocs,
+and pause is the change in PauseTotalNs shown in microseconds. Forced garbage
+collections for the profiles occur outside these counter intervals.
+
+phase 0 extra=false vsync=true callbacks=360 mapped=136 dur=6.001042375s maxgap=23.249708ms total=10537632 objects=391900 GC=2 pause=213.709µs bytes/cb=29271
+phase 1 extra=false vsync=false callbacks=360 mapped=0 dur=6.000821458s maxgap=18.132125ms total=9199136 objects=344888 GC=1 pause=151.791µs bytes/cb=25553
+phase 2 extra=true vsync=false callbacks=720 mapped=0 dur=6.000785167s maxgap=16.162291ms total=18190384 objects=680953 GC=3 pause=308.082µs bytes/cb=25264
+phase 3 extra=true vsync=true callbacks=719 mapped=0 dur=6.000937916s maxgap=17.092292ms total=18585832 objects=691600 GC=3 pause=366.707µs bytes/cb=25850
+
+Selected cumulative alloc_space samples
+These are statistical estimates after subtracting the starting profile and
+excluding profiler stacks. Use the counters above for exact allocation totals.
+Cumulative costs include callees. Graphics commands call Metal, which in turn
+uses Objective-C messaging, so the percentages overlap.
+
+Phase 1
+Showing nodes accounting for 8991.96kB, 98.06% of 9170.27kB total
+      flat  flat%   sum%        cum   cum%
+ 4063.42kB 44.31% 44.31%  6718.27kB 73.26%  github.com/ebitengine/purego/objc.ID.Send (inline)
+         0     0% 44.31%  5645.33kB 61.56%  github.com/hajimehoshi/ebiten/v2/internal/graphicscommand.(*commandQueue).flush
+         0     0% 44.31%  4530.14kB 49.40%  github.com/hajimehoshi/ebiten/v2/internal/graphicsdriver/metal.(*Graphics).DrawTriangles
+
+Phase 2
+Showing nodes accounting for 17697.81kB, 98.39% of 17987.65kB total
+      flat  flat%   sum%        cum   cum%
+ 7694.66kB 42.78% 42.80% 12794.98kB 71.13%  github.com/ebitengine/purego/objc.ID.Send (inline)
+         0     0% 42.80% 11018.54kB 61.26%  github.com/hajimehoshi/ebiten/v2/internal/graphicscommand.(*commandQueue).flush
+         0     0% 42.80%  9033.50kB 50.22%  github.com/hajimehoshi/ebiten/v2/internal/graphicsdriver/metal.(*Graphics).DrawTriangles
+
+Reproduction from the repository root on macOS
+Leave the controller disconnected throughout to match phases 1 and 2.
+Keep the window focused until it closes. The probe writes to a temporary export.
+
+set -eu
+dir=$(mktemp -d)
+git archive ca23201 -- '*.go' go.mod go.sum | tar -x -C "$dir"
+cp benchmarks/controller/alloc.go.txt "$dir/alloc_test.go"
+cd "$dir"
+sed -i '' '/func TestMain(m \*testing.M) {/a\
+ if os.Getenv("PROBE")=="1" { profilePad();return }
+' performance_test.go
+go test -c -o alloc.test .
+PROBE=1 GODEBUG=memprofilerate=4096 ./alloc.test
+for i in 1 2; do
+  go tool pprof -relative_percentages -ignore=runtime/pprof -base="$i-start.pprof" \
+    -top -alloc_space -cum ./alloc.test "$i-end.pprof"
+done

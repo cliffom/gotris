@@ -59,6 +59,24 @@ With sound on, the controller build averaged **41.59 MiB** allocated with regula
 
 The two sound-on controller runs each recorded 14 garbage collections, including the forced collection at the end. Their live heap grew by an average of **91.6 KiB** after collection. All ten accepted runs had seven goroutines at both checkpoints. These short samples cannot establish long-term memory stability or measure GPU memory.
 
+### Decision on controller polling
+
+**Keep the extra poll between game updates and leave VSync off during focused controller play on macOS.** The sound-on replays allocated an additional 1.83 MiB per second compared with the previous build. This measures allocation volume, including memory the collector reclaimed. The controller runs sustained 60 updates per second. The separate display test measured a 9.12 ms improvement from disabling VSync at the same polling rate.
+
+To isolate the cost of extra window callbacks, a [silent replay](alloc.go.txt) forced each polling rate with VSync off. Each phase ran 60 warm-up updates and 360 measured updates. The controller disconnected during phase 0, so the comparison uses phases 1 and 2, both with no mapped device. See the [raw counters, profile excerpts and reproduction steps](allocation-profile.txt).
+
+| Six-second replay | 60 callbacks/s | 120 callbacks/s |
+| --- | ---: | ---: |
+| Window callbacks | 360 | 720 |
+| Cumulative Go allocations | 8.77 MiB | 17.35 MiB |
+| Bytes per callback | 25,553 | 25,264 |
+| Garbage collections | 1 | 3 |
+| Total time paused for collection | 0.152 ms | 0.308 ms |
+
+Doubling the callbacks nearly doubled allocation volume, even with the controller disconnected. At both rates, about 61% of sampled bytes came from Ebitengine flushing graphics commands. About half of all sampled bytes passed through Metal's drawing path, which is part of that 61%. Gotris's isolated input processing allocated zero bytes per operation. The profile cannot quantify the additional cost of a connected device.
+
+Reducing polling during play could make taps wait longer for the next sample. Slowing down only on menus or pause screens would save work there while leaving gameplay allocations unchanged. Separating polling from presentation would require a larger change to the window loop. Revisit these options if longer sessions show sustained heap growth, collection pauses that disrupt frame timing, or measurable battery drain.
+
 ## Offscreen work
 
 Medians of six 300 ms samples per workload. Each group ran in the order before, current, current, before. See the raw [previous](micro-before.txt) and [controller](micro-current.txt) samples.

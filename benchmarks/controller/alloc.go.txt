@@ -1,0 +1,107 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"runtime"
+	"runtime/pprof"
+	"time"
+
+	"github.com/cliffom/turbo-go/graphics"
+	"github.com/hajimehoshi/ebiten/v2"
+)
+
+func profilePad() {
+	screen := benchmarkCanvas()
+	var g game
+	var pad controller
+	var display controllerDisplay
+	defer display.update(false)
+	var clock frameClock
+	var input playerInput
+	var before, after runtime.MemStats
+	const warm = 60
+	const frames = 360
+	i := -warm
+	phase := 0
+	// Force the polling rate and display policy independently of device presence.
+	steps := []struct{ extra, fast bool }{
+		{},
+		{fast: true},
+		{extra: true, fast: true},
+		{extra: true},
+	}
+	n, mapped := 0, 0
+	var base, prev time.Time
+	var longest time.Duration
+	save := func(name string) {
+		runtime.GC()
+		runtime.GC()
+		f, err := os.Create(fmt.Sprintf("%d-%s.pprof", phase, name))
+		if err != nil {
+			panic(err)
+		}
+		if err := pprof.Lookup("allocs").WriteTo(f, 0); err != nil {
+			panic(err)
+		}
+		f.Close()
+	}
+	timer := time.AfterFunc(time.Minute, func() { os.Exit(2) })
+	defer timer.Stop()
+	err := screen.Animate(func(in graphics.Input) bool {
+		cfg := steps[phase]
+		if i == 0 && n == 0 {
+			save("start")
+			runtime.GC()
+			runtime.ReadMemStats(&before)
+			base = time.Now()
+			prev = base
+			clock.next = base.Add(frameStep)
+		}
+		sampled := time.Now()
+		pad.poll(false)
+		display.update(cfg.fast)
+		if i >= 0 {
+			n++
+			if pad.connected {
+				mapped++
+			}
+			longest = max(longest, sampled.Sub(prev))
+			prev = sampled
+		}
+		if cfg.extra {
+			if delay := clock.pollDelay(sampled, padInput{}, in.KeyPressed); delay > 0 {
+				time.Sleep(delay)
+				return true
+			}
+		}
+		clock.controllerFrame(sampled, padInput{})
+		input.read(&g, frameStep, in.KeyPressed, in.KeyDown, padInput{})
+		replay(screen, &g, i+120, false)
+		i++
+		if i == frames {
+			elapsed := time.Since(base)
+			runtime.ReadMemStats(&after)
+			fmt.Printf("phase %d extra=%v vsync=%v callbacks=%d mapped=%d dur=%v maxgap=%v total=%d objects=%d GC=%d pause=%v bytes/cb=%.0f\n",
+				phase, cfg.extra, ebiten.IsVsyncEnabled(), n, mapped, elapsed, longest,
+				after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs,
+				after.NumGC-before.NumGC, time.Duration(after.PauseTotalNs-before.PauseTotalNs),
+				float64(after.TotalAlloc-before.TotalAlloc)/float64(n))
+			save("end")
+			phase++
+			n, mapped = 0, 0
+			i = -warm
+			longest = 0
+			if phase == len(steps) {
+				return false
+			}
+		}
+		return true
+	})
+	if err != nil {
+		panic(err)
+	}
+	if phase != len(steps) {
+		panic("incomplete")
+	}
+}
