@@ -2,7 +2,7 @@ GO ?= go
 GAME := ./cmd/gotris
 BENCH = $(GO) test -run '^$$' -bench . -benchmem $(GAME)
 
-.PHONY: build clean test bench bench-all run
+.PHONY: build clean test bench bench-all bench-compare run
 
 build:
 	$(GO) build -o bin/ $(GAME)
@@ -38,6 +38,9 @@ bench-all:
 	) 2>&1 | tee "$$log.partial"; \
 	mv "$$log.partial" "$$log"; \
 	echo "Saved results to $$log"
+
+bench-compare:
+	@$(GO) run ./cmd/benchcompare
 
 run:
 	$(GO) run $(GAME)

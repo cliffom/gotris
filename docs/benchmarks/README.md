@@ -18,6 +18,18 @@ The stages run sequentially and print results to the terminal. The four replay m
 
 ## Compare saved runs
 
+After two successful `make bench-all` runs, compare the latest pair from the repository root.
+
+```sh
+make bench-compare
+```
+
+The command selects the two newest reports by the UTC timestamps in their filenames. It only reads saved results, so it runs without opening a window. The table shows each Go benchmark's time per operation and any changes in bytes or allocations per operation. It also compares mean redraw time in the stress test, frame intervals and work times in each replay, and memory use. Allocated bytes count from the first memory checkpoint after warm-up to the last.
+
+Change is relative to the previous run. A negative percentage means the value fell. `=` means unchanged, and `~0%` means a change smaller than 0.01%. When the previous value was zero, the table shows the absolute increase. Repeat runs under the same conditions before drawing conclusions from small differences.
+
+### Report files
+
 `make bench-all` saves a copy of the output in `benchmark-results/` and prints its path when the suite finishes. Each filename includes the UTC start time and process ID. The report records the Git revision and Go version. A `-dirty` suffix on the revision means tracked files had local changes.
 
 Completed reports end in `.txt`. Incomplete runs keep the `.txt.partial` suffix and include any errors printed by the benchmark commands. Git ignores this directory, and `make clean` leaves it intact.
@@ -30,7 +42,7 @@ grep -H '^frame=216000 ' benchmark-results/*.txt
 awk '/^== / { mode = $2 } /^all cadence / { print FILENAME, mode, $0 }' benchmark-results/*.txt
 ```
 
-For a closer look at two runs, pass their paths to `diff -u` or use `benchstat` for the Go benchmark rows. Repeat measurements with the same display settings before drawing conclusions from small differences.
+For a closer look at two runs, pass their paths to `diff -u` or use `benchstat` for the Go benchmark rows.
 
 ## Original baseline
 
