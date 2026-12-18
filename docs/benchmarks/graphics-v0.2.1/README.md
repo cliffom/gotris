@@ -46,6 +46,25 @@ Mean redraw time fell 9.5%. The longest individual frame took more time in the s
 
 The sprite build started the measured portion with 77.6 KiB more live Go heap after collection. This difference includes the cached sprites and run-to-run variation. It excludes GPU memory. During the run, live heap grew by 3,080 B with sprites and 8,560 B before. Both recorded only the 12 collections requested by the harness.
 
+### Sprite cache follow-up
+
+**Keep the startup cache.** It retained about 70.8 KiB, or 1.8% of the sprite build’s live Go heap after warm-up. The main fonts and labels accounted for 35.4 KiB, the six glitch colors for 31.5 KiB and the ghost outlines for 3.8 KiB. The 77.6 KiB figure above measures the difference between two whole game runs. This follow-up measured the cache separately.
+
+| Strategy | At startup | After the first glitch scene |
+| --- | ---: | ---: |
+| Current cache | 70.8 KiB | 70.8 KiB |
+| Compact font tables | 61.4 KiB | 61.4 KiB |
+| Load glitch fonts on demand | 35.5 KiB | 71.9 KiB |
+| Both changes | 30.8 KiB | 61.8 KiB |
+
+Compact tables replaced each font’s 128 ASCII slots with a shared character index and 40 slots per font. Timings showed no consistent slowdown, but saving 9.4 KiB did not justify the extra lookup and indexing code.
+
+Loading glitch fonts on demand saved about 35 KiB until level 13 or an earlier manual switch. Building them then took about 39 µs and 1,376 allocations. This prototype kept a separate dark font for the glitch tiles, so its fully loaded cache was slightly larger. The current implementation shares that font with the title and does all sprite construction before play.
+
+All four builds matched the 216 reference frames and recorded zero allocations for movement, score drawing and the gameplay replay. Revisit the cache if the artwork or palette grows substantially.
+
+The [cache measurements and timing samples](sprite-cache.txt) came from temporary copies of `4f302f0`. For each memory estimate, the test retained 256 copies, forced garbage collection before and after construction, and divided the change in Go heap bytes by 256. Deferred totals add the separately measured startup and glitch sets. The offscreen benchmarks used five 275 ms samples per build and seven additional 600 ms gameplay samples. These timings cannot rule out small performance differences.
+
 ## Frame pacing
 
 Each replay discards 240 warm-up steps. The offscreen and uncapped windowed modes then measure 3,600 intervals each. The capped window measures 1,200. Redraw counts matched across builds in all three modes.

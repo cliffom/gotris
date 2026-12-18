@@ -1,0 +1,148 @@
+Gotris 4f302f0, Turbo Graphics v0.2.1, Apple M4 Max, Go 1.27.5 darwin/arm64
+December 18, 2026
+
+Retained Go heap in bytes per copy, averaged over 256 copies after GC.
+Each component and the full cache were measured independently.
+For deferred builds, the last column sums startup and deferred bytes.
+
+Current cache components
+
+Main fonts and labels     36,230
+Six glitch colors         32,268
+Ghost outlines             3,910
+
+Cache                       Startup   Deferred   Fully loaded
+Current                      72,455          0         72,455
+Compact                      62,876          0         62,876
+Deferred                     36,359     37,303         73,662
+Compact and deferred         31,559     31,726         63,285
+
+Construction of the deferred font set, 200 ms benchmark, one set per operation
+Deferred
+BenchmarkFirstGlitch-16    	    6415	     38655 ns/op	   42987 B/op	    1376 allocs/op
+Compact and deferred
+BenchmarkFirstGlitch-16    	    6802	     36926 ns/op	   37387 B/op	    1383 allocs/op
+
+== Current ==
+275 ms samples
+BenchmarkSkyChange/Glitch-16         	     386	    851664 ns/op	      32 B/op	       2 allocs/op
+BenchmarkSkyChange/Glitch-16         	     388	    848719 ns/op	      32 B/op	       2 allocs/op
+BenchmarkSkyChange/Glitch-16         	     384	    852418 ns/op	      32 B/op	       2 allocs/op
+BenchmarkSkyChange/Glitch-16         	     387	    843303 ns/op	      32 B/op	       2 allocs/op
+BenchmarkSkyChange/Glitch-16         	     392	    840913 ns/op	      32 B/op	       2 allocs/op
+BenchmarkMove-16         	   86409	      3772 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1388	    241892 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   92787	      3586 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16         	   87794	      3741 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1381	    240491 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   95644	      3502 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16         	   87255	      3746 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1370	    240104 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   95726	      3516 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16         	   86320	      3783 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1210	    271104 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   92025	      3689 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16         	   87639	      3748 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1384	    238083 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   91952	      3530 ns/op	       0 B/op	       0 allocs/op
+600 ms samples
+BenchmarkGameplay-16    	    2594	    268857 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    2948	    241687 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    2643	    270813 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    2720	    269276 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    2995	    240609 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    3031	    236380 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    2702	    267510 ns/op	       0 B/op	       0 allocs/op
+
+== Compact ==
+275 ms samples
+BenchmarkSkyChange/Glitch-16         	     385	    855952 ns/op	      32 B/op	       2 allocs/op
+BenchmarkSkyChange/Glitch-16         	     381	    856620 ns/op	      32 B/op	       2 allocs/op
+BenchmarkSkyChange/Glitch-16         	     386	    848315 ns/op	      32 B/op	       2 allocs/op
+BenchmarkSkyChange/Glitch-16         	     387	    849984 ns/op	      32 B/op	       2 allocs/op
+BenchmarkSkyChange/Glitch-16         	     338	    887657 ns/op	      32 B/op	       2 allocs/op
+BenchmarkMove-16         	   77056	      3845 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1216	    268301 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   93147	      3552 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16         	   87273	      3801 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1242	    268812 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   94437	      3504 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16         	   88135	      3745 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1395	    237857 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   94148	      3512 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16         	   86329	      3752 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1324	    241792 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   93330	      3480 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16         	   87151	      3752 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1336	    242747 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   90196	      4757 ns/op	       0 B/op	       0 allocs/op
+600 ms samples
+BenchmarkGameplay-16    	    2731	    266277 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    2934	    241975 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    3004	    237515 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    2986	    240555 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    3021	    241416 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    2678	    268026 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    2712	    267733 ns/op	       0 B/op	       0 allocs/op
+
+== Deferred ==
+275 ms samples
+BenchmarkSkyChange/Glitch-16         	     381	    868986 ns/op	     144 B/op	       5 allocs/op
+BenchmarkSkyChange/Glitch-16         	     390	    850863 ns/op	     142 B/op	       5 allocs/op
+BenchmarkSkyChange/Glitch-16         	     391	    856075 ns/op	     141 B/op	       5 allocs/op
+BenchmarkSkyChange/Glitch-16         	     372	    875677 ns/op	     147 B/op	       5 allocs/op
+BenchmarkSkyChange/Glitch-16         	     393	    841113 ns/op	     141 B/op	       5 allocs/op
+BenchmarkMove-16         	   88804	      3762 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1377	    241405 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   92883	      3521 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16         	   87150	      3803 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1228	    267801 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   93046	      3532 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16         	   88348	      3770 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1170	    270573 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   91429	      3550 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16         	   88288	      3773 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1351	    241564 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   95428	      3542 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16         	   87410	      3745 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1215	    266436 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   93135	      3546 ns/op	       0 B/op	       0 allocs/op
+600 ms samples
+BenchmarkGameplay-16    	    2678	    269654 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    2610	    275447 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    3007	    238775 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    3057	    236291 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    2946	    240234 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    2682	    265978 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    2677	    268575 ns/op	       0 B/op	       0 allocs/op
+
+== Compact and deferred ==
+275 ms samples
+BenchmarkSkyChange/Glitch-16         	     385	    850611 ns/op	     129 B/op	       5 allocs/op
+BenchmarkSkyChange/Glitch-16         	     386	    850206 ns/op	     128 B/op	       5 allocs/op
+BenchmarkSkyChange/Glitch-16         	     378	    858729 ns/op	     130 B/op	       5 allocs/op
+BenchmarkSkyChange/Glitch-16         	     387	    866996 ns/op	     128 B/op	       5 allocs/op
+BenchmarkSkyChange/Glitch-16         	     380	    867133 ns/op	     130 B/op	       5 allocs/op
+BenchmarkMove-16         	   87212	      3739 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1364	    240135 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   91852	      3571 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16         	   87906	      3777 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1237	    269644 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   93514	      3526 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16         	   87220	      3750 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1393	    240053 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   93104	      3536 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16         	   86463	      3772 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1230	    268161 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   93688	      3559 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16         	   87424	      3774 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16     	    1228	    266672 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16    	   95182	      3521 ns/op	       0 B/op	       0 allocs/op
+600 ms samples
+BenchmarkGameplay-16    	    2713	    270320 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    2911	    238917 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    2702	    269121 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    2656	    271324 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    2899	    243275 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    3043	    236036 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16    	    2988	    239161 ns/op	       0 B/op	       0 allocs/op
