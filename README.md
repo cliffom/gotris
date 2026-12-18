@@ -21,6 +21,7 @@ If you have Make installed, run these commands from the repository root.
 | `make` or `make build` | Build Gotris in `bin/` |
 | `make run` | Launch the game from source |
 | `make test` | Run all Go tests |
+| `make bench` | Run the offscreen benchmarks and report timing and memory allocations |
 | `make clean` | Remove the Gotris binaries from `bin/` |
 
 ## Documentation

@@ -56,7 +56,7 @@ go test ./...
 
 Gotris schedules regular updates at 60 Hz, with about 16.67 ms between updates. When a controller is connected, the game can sample input between updates and act on a fresh press immediately.
 
-To run the offscreen benchmarks without opening a window, use the following command.
+Run `make bench` to measure execution time and memory allocations without opening a window. You can also run the same benchmarks directly with Go.
 
 ```sh
 go test -run '^$' -bench . -benchmem ./cmd/gotris
