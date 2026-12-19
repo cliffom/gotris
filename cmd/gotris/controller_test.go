@@ -6,7 +6,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/cliffom/turbo-go/graphics"
+	graphics "github.com/cliffom/turbo-graphics"
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
@@ -49,50 +49,29 @@ func TestControllerDisplay(t *testing.T) {
 	})
 }
 
-func TestControllerPressKeepsFrameDeadline(t *testing.T) {
-	start := time.Unix(0, 0)
-	deadline := start.Add(frameStep)
-	clock := frameClock{next: deadline}
-	press := padInput{pressed: padLeft, held: padLeft}
-	for i, in := range []padInput{press, {pressed: padA}, {pressed: padUp}, {disconnected: true}} {
-		at := start.Add(time.Duration(i+1) * time.Millisecond)
-		if got := clock.controllerFrame(at, in); got != at || clock.next != deadline {
-			t.Fatalf("early input %d waited or moved the deadline", i)
-		}
-	}
-	if got := clock.controllerFrame(deadline, press); got != deadline || clock.next != deadline.Add(frameStep) {
-		t.Fatal("a press on the deadline should consume one regular tick")
-	}
-	late := deadline.Add(time.Second)
-	clock.controllerFrame(late, press)
-	if clock.next != late.Add(frameStep) {
-		t.Fatal("late input should skip missed frames")
-	}
-}
-
 func TestControllerBindings(t *testing.T) {
 	for _, tc := range []struct {
-		button ebiten.StandardGamepadButton
+		button graphics.GamepadButton
 		want   controls
 	}{
-		{ebiten.StandardGamepadButtonLeftLeft, controls{dx: -1}},
-		{ebiten.StandardGamepadButtonLeftRight, controls{dx: 1}},
-		{ebiten.StandardGamepadButtonLeftBottom, controls{down: true}},
-		{ebiten.StandardGamepadButtonLeftTop, controls{drop: true}},
-		{ebiten.StandardGamepadButtonRightBottom, controls{rotate: clockwise}},
-		{ebiten.StandardGamepadButtonRightRight, controls{rotate: counterclockwise}},
-		{ebiten.StandardGamepadButtonRightLeft, controls{mute: true}},
-		{ebiten.StandardGamepadButtonRightTop, controls{restart: true}},
-		{ebiten.StandardGamepadButtonFrontTopLeft, controls{hold: true}},
-		{ebiten.StandardGamepadButtonFrontTopRight, controls{hold: true}},
-		{ebiten.StandardGamepadButtonCenterLeft, controls{help: true}},
-		{ebiten.StandardGamepadButtonCenterRight, controls{pause: true}},
-		{ebiten.StandardGamepadButtonFrontBottomRight, controls{}},
+		{graphics.ButtonDPadLeft, controls{dx: -1}},
+		{graphics.ButtonDPadRight, controls{dx: 1}},
+		{graphics.ButtonDPadDown, controls{down: true}},
+		{graphics.ButtonDPadUp, controls{drop: true}},
+		{graphics.ButtonSouth, controls{rotate: clockwise}},
+		{graphics.ButtonEast, controls{rotate: counterclockwise}},
+		{graphics.ButtonWest, controls{mute: true}},
+		{graphics.ButtonNorth, controls{restart: true}},
+		{graphics.ButtonLeftShoulder, controls{hold: true}},
+		{graphics.ButtonRightShoulder, controls{hold: true}},
+		{graphics.ButtonBack, controls{help: true}},
+		{graphics.ButtonStart, controls{pause: true}},
+		{graphics.ButtonRightTrigger, controls{}},
 	} {
 		var input playerInput
 		g := benchmarkGame(0)
-		b := padButtons(1) << tc.button
-		got := input.read(&g, frameStep, noKey, noKey, padInput{pressed: b, held: b})
+		pressed := func(b graphics.GamepadButton) bool { return b == tc.button }
+		got := input.read(&g, frameStep, noKey, noKey, sampleButtons(pressed, pressed))
 		if got != tc.want {
 			t.Errorf("button %d: got %+v, want %+v", tc.button, got, tc.want)
 		}
@@ -100,65 +79,41 @@ func TestControllerBindings(t *testing.T) {
 }
 
 func TestControllerHotPlug(t *testing.T) {
-	var pad controller
 	var input playerInput
 	g := newGame()
-	ids := []ebiten.GamepadID{0}
-	buttons := map[ebiten.GamepadID]padButtons{1: padY | padUp}
-	mapped := func(id ebiten.GamepadID) bool { return id != 0 }
-	read := func(id ebiten.GamepadID) padButtons { return buttons[id] }
-	step := func(resync bool) gameEvents {
-		in := pad.sample(ids, mapped, read, resync)
+	step := func(in padInput) gameEvents {
 		return g.update(input.read(&g, frameStep, noKey, noKey, in), frameStep)
 	}
-	step(false)
-	if pad.connected {
-		t.Fatal("accepted an unmapped controller")
+	absent := samplePad(graphics.Gamepad{})
+	disconnect := padInput{disconnected: true}
+	start := padInput{pressed: padStart, held: padStart}
+	drop := padInput{pressed: padUp, held: padUp}
+	if absent != (padInput{}) || step(absent) != (gameEvents{}) || step(padInput{}) != (gameEvents{}) {
+		t.Fatal("connecting a controller should not start the game")
 	}
-	ids = append(ids, 1)
-	if step(false) != (gameEvents{}) || !pad.connected {
-		t.Fatal("buttons held on connection should be ignored")
-	}
-	buttons[1] = 0
-	step(false)
-	buttons[1] = padStart
-	if !step(false).started || step(false).paused {
+	if !step(start).started || step(padInput{held: padStart}).paused {
 		t.Fatal("holding Start should start once")
 	}
-	ids = []ebiten.GamepadID{2, 1}
-	buttons[2] = padY
-	buttons[1] = padUp
-	if step(true).hardDropped || step(false).hardDropped || pad.id != 1 {
-		t.Fatal("unexpected drop or device switch after focus gap")
-	}
-	buttons[1] = 0
-	step(false)
-	buttons[1] = padUp
-	if !step(false).hardDropped || step(false).hardDropped {
+	if !step(drop).hardDropped || step(padInput{held: padUp}).hardDropped {
 		t.Fatal("hard drop must fire once per press")
 	}
-	ids = []ebiten.GamepadID{2}
-	if !step(false).paused || !g.paused {
+	if !step(disconnect).paused || !g.paused {
 		t.Fatal("losing active controller should pause")
 	}
-	if step(false).restarted || !g.paused || pad.id != 2 {
+	if step(absent) != (gameEvents{}) || step(padInput{}) != (gameEvents{}) || !g.paused {
 		t.Fatal("replacement controller should start neutral")
 	}
-	buttons[2] = 0
-	step(false)
-	buttons[2] = padStart
-	if !step(false).resumed {
+	if !step(start).resumed {
 		t.Fatal("new controller failed to resume")
 	}
-	buttons[2] = 0
-	step(false)
-	buttons[2] = padStart
-	step(false)
-	ids = nil
-	if step(false).resumed || !g.paused {
+	step(padInput{})
+	step(start)
+	if step(disconnect).resumed || !g.paused {
 		t.Fatal("disconnect must not unpause")
 	}
 }
+
+func (buttons padButtons) has(b graphics.GamepadButton) bool { return buttons&(1<<b) != 0 }
 
 func TestControllerAndKeyboard(t *testing.T) {
 	g := benchmarkGame(0)
@@ -246,25 +201,6 @@ func TestDPadTaps(t *testing.T) {
 	}
 }
 
-func TestControllerPollDelay(t *testing.T) {
-	now := time.Unix(0, 0)
-	var clock frameClock
-	if delay := clock.pollDelay(now, padInput{}, noKey); delay != 0 {
-		t.Fatalf("controller connected at launch delayed the first frame by %v", delay)
-	}
-	clock.advance(now)
-	if clock.pollDelay(now, padInput{held: padLeft}, noKey) != frameStep/2 {
-		t.Fatal("expected an extra sample while holding the D-pad")
-	}
-	key := func(k graphics.Key) bool { return k == graphics.KeyM }
-	if clock.pollDelay(now, padInput{}, key) != 0 ||
-		clock.pollDelay(now, padInput{pressed: padA}, noKey) != 0 ||
-		clock.pollDelay(now, padInput{disconnected: true}, noKey) != 0 ||
-		clock.pollDelay(now.Add(frameStep/2), padInput{}, noKey) != 0 {
-		t.Fatal("extra polling must not defer a press, disconnect or scheduled update")
-	}
-}
-
 func TestControllerSkyShortcut(t *testing.T) {
 	var input playerInput
 	g := newGame()
@@ -307,30 +243,29 @@ func TestControllerSkyShortcut(t *testing.T) {
 	}
 }
 
-// Supply standard button snapshots without opening a window. This measures
-// device selection, press detection, repeat timers and keyboard merging.
+// Measure how Gotris maps a sampled gamepad, merges keyboard input and
+// applies repeat timers. Turbo Graphics samples the device before the callback.
 func BenchmarkControllerInput(b *testing.B) {
 	var keyboard graphics.Input
-	mapped := func(ebiten.GamepadID) bool { return true }
 	for _, tc := range []struct {
-		name    string
-		ids     []ebiten.GamepadID
-		buttons padButtons
+		name      string
+		connected bool
+		buttons   padButtons
 	}{
-		{"Disconnected", nil, 0},
-		{"Idle", []ebiten.GamepadID{0}, 0},
-		{"Moving", []ebiten.GamepadID{0}, padLeft | padDown},
+		{"Disconnected", false, 0},
+		{"Idle", true, 0},
+		{"Moving", true, padLeft | padDown},
 	} {
 		b.Run(tc.name, func(b *testing.B) {
 			var input playerInput
-			var p controller
 			g := benchmarkGame(0)
-			var held padButtons
-			read := func(ebiten.GamepadID) padButtons { return held }
-			p.sample(tc.ids, mapped, read, false)
-			held = tc.buttons
 			for b.Loop() {
-				pad := p.sample(tc.ids, mapped, read, false)
+				var pad padInput
+				if tc.connected {
+					pad = sampleButtons(padButtons(0).has, tc.buttons.has)
+				} else {
+					pad = samplePad(keyboard.Gamepad())
+				}
 				input.read(&g, frameStep, keyboard.KeyPressed, keyboard.KeyDown, pad)
 			}
 		})

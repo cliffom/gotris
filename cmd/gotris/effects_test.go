@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/cliffom/turbo-go/graphics"
+	graphics "github.com/cliffom/turbo-graphics"
 )
 
 // Start one scene earlier so every iteration includes a full repaint.

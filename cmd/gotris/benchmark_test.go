@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/cliffom/turbo-go/graphics"
+	graphics "github.com/cliffom/turbo-graphics"
 )
 
 // A vertical I fits the open column. Fix the bag so the same pieces appear

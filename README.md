@@ -1,6 +1,6 @@
 # ![Gotris](docs/images/gotris-banner.png)
 
-Yet another implementation of Tetris in Go, written as a proof of concept and demo for [Turbo Graphics](https://github.com/cliffom/turbo-go#first-drawing).
+Yet another implementation of Tetris in Go, written as a proof of concept and demo for [Turbo Graphics](https://github.com/cliffom/turbo-graphics#first-drawing).
 
 ## Play
 

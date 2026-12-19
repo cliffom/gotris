@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cliffom/turbo-go/graphics"
+	graphics "github.com/cliffom/turbo-graphics"
 )
 
 func TestKeyboardDirectionChange(t *testing.T) {

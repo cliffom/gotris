@@ -1,0 +1,184 @@
+diff --git a/cmd/gotris/benchmark_test.go b/cmd/gotris/benchmark_test.go
+index 9a28e6c..fda501f 100644
+--- a/cmd/gotris/benchmark_test.go
++++ b/cmd/gotris/benchmark_test.go
+@@ -6 +6 @@ import (
+-	graphics "github.com/cliffom/turbo-graphics"
++	"github.com/cliffom/turbo-go/graphics"
+diff --git a/cmd/gotris/controller.go b/cmd/gotris/controller.go
+index f70c00f..73da02a 100644
+--- a/cmd/gotris/controller.go
++++ b/cmd/gotris/controller.go
+@@ -7 +7 @@ import (
+-	graphics "github.com/cliffom/turbo-graphics"
++	"github.com/cliffom/turbo-go/graphics"
+@@ -67,5 +67,4 @@ type padInput struct {
+-func samplePad(pad graphics.Gamepad) padInput {
+-	if !pad.Connected() {
+-		return padInput{disconnected: pad.Disconnected()}
+-	}
+-	return sampleButtons(pad.Pressed, pad.Down)
++// Turbo Graphics selects the controller and filters held buttons on
++// connection and focus return. Gotris needs the disconnect edge to pause.
++type controller struct {
++	connected bool
+@@ -74 +73,7 @@ func samplePad(pad graphics.Gamepad) padInput {
+-func sampleButtons(pressed, down func(graphics.GamepadButton) bool) padInput {
++func (p *controller) sample(connected bool, pressed, down func(graphics.GamepadButton) bool) padInput {
++	disconnected := p.connected && !connected
++	p.connected = connected
++	if !connected {
++		return padInput{disconnected: disconnected}
++	}
++
+diff --git a/cmd/gotris/controller_test.go b/cmd/gotris/controller_test.go
+index 7c25efd..ca0a524 100644
+--- a/cmd/gotris/controller_test.go
++++ b/cmd/gotris/controller_test.go
+@@ -9 +9 @@ import (
+-	graphics "github.com/cliffom/turbo-graphics"
++	"github.com/cliffom/turbo-go/graphics"
+@@ -72,0 +73 @@ func TestControllerBindings(t *testing.T) {
++		var pad controller
+@@ -74 +75 @@ func TestControllerBindings(t *testing.T) {
+-		got := input.read(&g, frameStep, noKey, noKey, sampleButtons(pressed, pressed))
++		got := input.read(&g, frameStep, noKey, noKey, pad.sample(true, pressed, pressed))
+@@ -81,0 +83 @@ func TestControllerHotPlug(t *testing.T) {
++	var pad controller
+@@ -84 +86,2 @@ func TestControllerHotPlug(t *testing.T) {
+-	step := func(in padInput) gameEvents {
++	step := func(connected bool, pressed, held padButtons) gameEvents {
++		in := pad.sample(connected, pressed.has, held.has)
+@@ -87,5 +90 @@ func TestControllerHotPlug(t *testing.T) {
+-	absent := samplePad(graphics.Gamepad{})
+-	disconnect := padInput{disconnected: true}
+-	start := padInput{pressed: padStart, held: padStart}
+-	drop := padInput{pressed: padUp, held: padUp}
+-	if absent != (padInput{}) || step(absent) != (gameEvents{}) || step(padInput{}) != (gameEvents{}) {
++	if step(false, 0, 0) != (gameEvents{}) || step(true, 0, 0) != (gameEvents{}) {
+@@ -94 +93 @@ func TestControllerHotPlug(t *testing.T) {
+-	if !step(start).started || step(padInput{held: padStart}).paused {
++	if !step(true, padStart, padStart).started || step(true, 0, padStart).paused {
+@@ -97 +96 @@ func TestControllerHotPlug(t *testing.T) {
+-	if !step(drop).hardDropped || step(padInput{held: padUp}).hardDropped {
++	if !step(true, padUp, padUp).hardDropped || step(true, 0, padUp).hardDropped {
+@@ -100 +99 @@ func TestControllerHotPlug(t *testing.T) {
+-	if !step(disconnect).paused || !g.paused {
++	if !step(false, 0, 0).paused || !g.paused {
+@@ -103 +102,4 @@ func TestControllerHotPlug(t *testing.T) {
+-	if step(absent) != (gameEvents{}) || step(padInput{}) != (gameEvents{}) || !g.paused {
++	if pad.sample(false, nil, nil).disconnected {
++		t.Fatal("disconnect reported twice")
++	}
++	if step(true, 0, 0) != (gameEvents{}) || !g.paused {
+@@ -106 +108 @@ func TestControllerHotPlug(t *testing.T) {
+-	if !step(start).resumed {
++	if !step(true, padStart, padStart).resumed {
+@@ -109,3 +111,3 @@ func TestControllerHotPlug(t *testing.T) {
+-	step(padInput{})
+-	step(start)
+-	if step(disconnect).resumed || !g.paused {
++	step(true, 0, 0)
++	step(true, padStart, padStart)
++	if step(false, 0, 0).resumed || !g.paused {
+@@ -260,0 +263 @@ func BenchmarkControllerInput(b *testing.B) {
++			var p controller
+@@ -263,6 +266 @@ func BenchmarkControllerInput(b *testing.B) {
+-				var pad padInput
+-				if tc.connected {
+-					pad = sampleButtons(padButtons(0).has, tc.buttons.has)
+-				} else {
+-					pad = samplePad(keyboard.Gamepad())
+-				}
++				pad := p.sample(tc.connected, padButtons(0).has, tc.buttons.has)
+diff --git a/cmd/gotris/draw.go b/cmd/gotris/draw.go
+index e086400..7997b02 100644
+--- a/cmd/gotris/draw.go
++++ b/cmd/gotris/draw.go
+@@ -6 +6 @@ import (
+-	graphics "github.com/cliffom/turbo-graphics"
++	"github.com/cliffom/turbo-go/graphics"
+diff --git a/cmd/gotris/effects_test.go b/cmd/gotris/effects_test.go
+index 8cf6cd5..e24120c 100644
+--- a/cmd/gotris/effects_test.go
++++ b/cmd/gotris/effects_test.go
+@@ -6 +6 @@ import (
+-	graphics "github.com/cliffom/turbo-graphics"
++	"github.com/cliffom/turbo-go/graphics"
+diff --git a/cmd/gotris/font.go b/cmd/gotris/font.go
+index 3263a9a..806c651 100644
+--- a/cmd/gotris/font.go
++++ b/cmd/gotris/font.go
+@@ -6 +6 @@ import (
+-	graphics "github.com/cliffom/turbo-graphics"
++	"github.com/cliffom/turbo-go/graphics"
+diff --git a/cmd/gotris/hud.go b/cmd/gotris/hud.go
+index 449f319..ac246b2 100644
+--- a/cmd/gotris/hud.go
++++ b/cmd/gotris/hud.go
+@@ -6 +6 @@ import (
+-	graphics "github.com/cliffom/turbo-graphics"
++	"github.com/cliffom/turbo-go/graphics"
+diff --git a/cmd/gotris/input.go b/cmd/gotris/input.go
+index 5ce7ae6..ecc77c7 100644
+--- a/cmd/gotris/input.go
++++ b/cmd/gotris/input.go
+@@ -6 +6 @@ import (
+-	graphics "github.com/cliffom/turbo-graphics"
++	"github.com/cliffom/turbo-go/graphics"
+diff --git a/cmd/gotris/input_test.go b/cmd/gotris/input_test.go
+index bc34127..b2dde3c 100644
+--- a/cmd/gotris/input_test.go
++++ b/cmd/gotris/input_test.go
+@@ -8 +8 @@ import (
+-	graphics "github.com/cliffom/turbo-graphics"
++	"github.com/cliffom/turbo-go/graphics"
+diff --git a/cmd/gotris/main.go b/cmd/gotris/main.go
+index c1afc9f..171327b 100644
+--- a/cmd/gotris/main.go
++++ b/cmd/gotris/main.go
+@@ -8 +8 @@ import (
+-	graphics "github.com/cliffom/turbo-graphics"
++	"github.com/cliffom/turbo-go/graphics"
+@@ -54,0 +55 @@ func main() {
++	var controllerInput controller
+@@ -69 +70 @@ func main() {
+-		buttons := samplePad(pad)
++		buttons := controllerInput.sample(pad.Connected(), pad.Pressed, pad.Down)
+diff --git a/cmd/gotris/performance_test.go b/cmd/gotris/performance_test.go
+index b45c2a4..5d226c6 100644
+--- a/cmd/gotris/performance_test.go
++++ b/cmd/gotris/performance_test.go
+@@ -11 +11 @@ import (
+-	graphics "github.com/cliffom/turbo-graphics"
++	"github.com/cliffom/turbo-go/graphics"
+diff --git a/cmd/gotris/render_hashes_test.go b/cmd/gotris/render_hashes_test.go
+index 0ba35ea..21bd185 100644
+--- a/cmd/gotris/render_hashes_test.go
++++ b/cmd/gotris/render_hashes_test.go
+@@ -12 +12 @@ import (
+-	graphics "github.com/cliffom/turbo-graphics"
++	"github.com/cliffom/turbo-go/graphics"
+diff --git a/cmd/gotris/sky.go b/cmd/gotris/sky.go
+index fbd1ca2..36a65df 100644
+--- a/cmd/gotris/sky.go
++++ b/cmd/gotris/sky.go
+@@ -7 +7 @@ import (
+-	graphics "github.com/cliffom/turbo-graphics"
++	"github.com/cliffom/turbo-go/graphics"
+diff --git a/go.mod b/go.mod
+index a00f3d5..b1ad2b8 100644
+--- a/go.mod
++++ b/go.mod
+@@ -6 +6 @@ require (
+-	github.com/cliffom/turbo-graphics v0.9.2
++	github.com/cliffom/turbo-go/graphics v0.6.0
+diff --git a/go.sum b/go.sum
+index 289f5a9..d023b81 100644
+--- a/go.sum
++++ b/go.sum
+@@ -1,2 +1,2 @@
+-github.com/cliffom/turbo-graphics v0.9.2 h1:fg1RaC0hxnmDoRHMFloyu8Zhc/TB71uGEo1LMA2+4w0=
+-github.com/cliffom/turbo-graphics v0.9.2/go.mod h1:DHcC13wB8CXO/blb3m8foIGnMyOcALYVsu+uhKYgn5s=
++github.com/cliffom/turbo-go/graphics v0.6.0 h1:d6YqvgNXbNziOe+79iYX3QEJArKxocjpTH8YF2XQlcg=
++github.com/cliffom/turbo-go/graphics v0.6.0/go.mod h1:+WNjja6TT/KKNKZ4NNUz+OKv3/GdNGhFqY1hr8qeZ1g=

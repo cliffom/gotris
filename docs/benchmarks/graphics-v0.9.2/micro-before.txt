@@ -1,0 +1,108 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkSpriteCache-16        	   19548	     21909 ns/op	   44107 B/op	     352 allocs/op
+BenchmarkDraw/Empty-16         	    9782	     43139 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16         	    5772	     73158 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16  	    5892	     59207 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawGhost-16          	 1681224	       212.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16               	  125745	      2897 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16           	    2001	    184555 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16          	  120162	      3085 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Disconnected-16         	 2219012	       178.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Idle-16                 	 2056903	       174.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Moving-16               	 2066595	       174.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Locked-16                      	 3794763	        94.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Unlocked-16                    	93575349	         3.767 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkSpriteCache-16        	   17425	     19921 ns/op	   44108 B/op	     352 allocs/op
+BenchmarkDraw/Empty-16         	    9934	     36579 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16         	    5834	     63898 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16  	    6031	     60119 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawGhost-16          	 1662500	       222.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16               	  111375	      3099 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16           	    1772	    190224 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16          	  120032	      3185 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Disconnected-16         	 2979738	       120.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Idle-16                 	 2117731	       171.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Moving-16               	 1999754	       179.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Locked-16                      	 3790184	        93.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Unlocked-16                    	97501522	         3.758 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkSpriteCache-16        	   18336	     19386 ns/op	   44107 B/op	     352 allocs/op
+BenchmarkDraw/Empty-16         	    9842	     37906 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16         	    5858	     64231 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16  	    6199	     59537 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawGhost-16          	 1677484	       215.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16               	  121117	      2924 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16           	    1818	    190151 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16          	  119000	      3102 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Disconnected-16         	 2983377	       120.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Idle-16                 	 2108463	       182.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Moving-16               	 1874548	       187.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Locked-16                      	 3852759	        93.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Unlocked-16                    	97879281	         3.791 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkSpriteCache-16        	   20324	     17758 ns/op	   44107 B/op	     352 allocs/op
+BenchmarkDraw/Empty-16         	    9916	     36378 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16         	    5928	     61424 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16  	    6231	     58785 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawGhost-16          	 1734474	       209.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16               	  126518	      2842 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16           	    1998	    180759 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16          	  122067	      2998 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Disconnected-16         	 3004980	       118.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Idle-16                 	 2113987	       168.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Moving-16               	 2075364	       173.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Locked-16                      	 3881594	        91.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Unlocked-16                    	99333198	         3.648 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkSpriteCache-16        	   20449	     17603 ns/op	   44107 B/op	     352 allocs/op
+BenchmarkDraw/Empty-16         	    9729	     37337 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16         	    5767	     62225 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16  	    5997	     59222 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawGhost-16          	 1677746	       213.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16               	  127222	      2859 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16           	    1933	    184202 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16          	  121298	      2998 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Disconnected-16         	 2980602	       120.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Idle-16                 	 2101834	       171.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Moving-16               	 2074554	       173.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Locked-16                      	 3883719	        92.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Unlocked-16                    	97488321	         3.708 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkSpriteCache-16        	   20367	     17752 ns/op	   44107 B/op	     352 allocs/op
+BenchmarkDraw/Empty-16         	    9804	     36412 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16         	    5859	     61522 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16  	    6262	     57878 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawGhost-16          	 1676638	       214.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16               	  123454	      2847 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16           	    2023	    179516 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16          	  121850	      2985 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Disconnected-16         	 3037842	       117.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Idle-16                 	 2156647	       166.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkControllerInput/Moving-16               	 2117834	       170.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Locked-16                      	 3933327	        91.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkShortcut/Unlocked-16                    	99861303	         3.689 ns/op	       0 B/op	       0 allocs/op
+PASS

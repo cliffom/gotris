@@ -3,7 +3,7 @@ package main
 import (
 	"strings"
 
-	"github.com/cliffom/turbo-go/graphics"
+	graphics "github.com/cliffom/turbo-graphics"
 )
 
 const glyphWidth, glyphHeight = 5, 7

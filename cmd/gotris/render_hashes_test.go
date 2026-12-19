@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cliffom/turbo-go/graphics"
+	graphics "github.com/cliffom/turbo-graphics"
 )
 
 var updateRenderHashes = flag.Bool("update-render-hashes", false, "replace the expected Gotris frame hashes")

@@ -2,11 +2,10 @@ package main
 
 import (
 	"runtime"
-	"slices"
 	"time"
 
+	graphics "github.com/cliffom/turbo-graphics"
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
 // On macOS, waiting for display sync can add a frame after a tap has
@@ -45,19 +44,19 @@ func (d *controllerDisplay) update(connected bool) {
 type padButtons uint32
 
 const (
-	padLeft  padButtons = 1 << ebiten.StandardGamepadButtonLeftLeft
-	padRight padButtons = 1 << ebiten.StandardGamepadButtonLeftRight
-	padDown  padButtons = 1 << ebiten.StandardGamepadButtonLeftBottom
-	padUp    padButtons = 1 << ebiten.StandardGamepadButtonLeftTop
-	padA     padButtons = 1 << ebiten.StandardGamepadButtonRightBottom
-	padB     padButtons = 1 << ebiten.StandardGamepadButtonRightRight
-	padX     padButtons = 1 << ebiten.StandardGamepadButtonRightLeft
-	padY     padButtons = 1 << ebiten.StandardGamepadButtonRightTop
-	padLB    padButtons = 1 << ebiten.StandardGamepadButtonFrontTopLeft
-	padRB    padButtons = 1 << ebiten.StandardGamepadButtonFrontTopRight
-	padRT    padButtons = 1 << ebiten.StandardGamepadButtonFrontBottomRight
-	padBack  padButtons = 1 << ebiten.StandardGamepadButtonCenterLeft
-	padStart padButtons = 1 << ebiten.StandardGamepadButtonCenterRight
+	padLeft  padButtons = 1 << graphics.ButtonDPadLeft
+	padRight padButtons = 1 << graphics.ButtonDPadRight
+	padDown  padButtons = 1 << graphics.ButtonDPadDown
+	padUp    padButtons = 1 << graphics.ButtonDPadUp
+	padA     padButtons = 1 << graphics.ButtonSouth
+	padB     padButtons = 1 << graphics.ButtonEast
+	padX     padButtons = 1 << graphics.ButtonWest
+	padY     padButtons = 1 << graphics.ButtonNorth
+	padLB    padButtons = 1 << graphics.ButtonLeftShoulder
+	padRB    padButtons = 1 << graphics.ButtonRightShoulder
+	padRT    padButtons = 1 << graphics.ButtonRightTrigger
+	padBack  padButtons = 1 << graphics.ButtonBack
+	padStart padButtons = 1 << graphics.ButtonStart
 )
 
 type padInput struct {
@@ -65,59 +64,23 @@ type padInput struct {
 	disconnected  bool
 }
 
-type controller struct {
-	ids               []ebiten.GamepadID
-	id                ebiten.GamepadID
-	connected         bool
-	previous, blocked padButtons
-}
-
-// Turbo calls the animation callback inside Ebitengine's Update. Reuse the
-// ID buffer and keep the same controller when another one connects.
-func (p *controller) poll(resync bool) padInput {
-	p.ids = ebiten.AppendGamepadIDs(p.ids[:0])
-	return p.sample(p.ids, ebiten.IsStandardGamepadLayoutAvailable, heldButtons, resync)
-}
-
-// inpututil has already sampled the buttons for this update.
-func heldButtons(id ebiten.GamepadID) padButtons {
-	var buf [ebiten.StandardGamepadButtonMax + 1]ebiten.StandardGamepadButton
-	var held padButtons
-	for _, b := range inpututil.AppendPressedStandardGamepadButtons(id, buf[:0]) {
-		held |= 1 << b
+func samplePad(pad graphics.Gamepad) padInput {
+	if !pad.Connected() {
+		return padInput{disconnected: pad.Disconnected()}
 	}
-	return held
+	return sampleButtons(pad.Pressed, pad.Down)
 }
 
-func (p *controller) sample(ids []ebiten.GamepadID, mapped func(ebiten.GamepadID) bool,
-	read func(ebiten.GamepadID) padButtons, resync bool) padInput {
-	if p.connected && (!slices.Contains(ids, p.id) || !mapped(p.id)) {
-		p.connected = false
-		p.previous, p.blocked = 0, 0
-		return padInput{disconnected: true}
-	}
-	if !p.connected {
-		for _, id := range ids {
-			if mapped(id) {
-				p.id, p.connected = id, true
-				resync = true
-				break
-			}
+func sampleButtons(pressed, down func(graphics.GamepadButton) bool) padInput {
+	var input padInput
+	// Include unbound buttons so they still interrupt the unlock sequence.
+	for b := graphics.ButtonSouth; b <= graphics.ButtonGuide; b++ {
+		if pressed(b) {
+			input.pressed |= 1 << b
 		}
-		if !p.connected {
-			return padInput{}
+		if down(b) {
+			input.held |= 1 << b
 		}
 	}
-
-	held := read(p.id)
-	// Don't hard drop, restart or repeat movement from buttons held across
-	// connection or a long gap in focused callbacks.
-	if resync {
-		p.blocked = held
-	}
-	p.blocked &= held
-	held &^= p.blocked
-	pressed := held &^ p.previous
-	p.previous = held
-	return padInput{pressed: pressed, held: held}
+	return input
 }

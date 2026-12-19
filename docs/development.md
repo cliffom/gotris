@@ -30,7 +30,7 @@ The game is a single Go command in [cmd/gotris](../cmd/gotris/). Tests live besi
 | Backgrounds and lettering | [sky.go](../cmd/gotris/sky.go), [font.go](../cmd/gotris/font.go) |
 | Sound synthesis and playback | [sound.go](../cmd/gotris/sound.go) |
 
-Gotris uses Turbo Graphics for drawing and keyboard input. It reads gamepads directly through Ebitengine and plays synthesized sound effects through Oto.
+Gotris uses the standalone [Turbo Graphics](https://github.com/cliffom/turbo-graphics) module for drawing, keyboard input and gamepad input. Import it as `graphics "github.com/cliffom/turbo-graphics"`. Turbo Go is optional. Gotris calls Ebitengine directly to manage VSync on macOS and plays synthesized sound effects through Oto.
 
 Solid blocks on the board and in the Next and Hold previews share the [block renderer](../cmd/gotris/draw.go). It draws six overlapping rectangles per block. The first two form the side edges. The remaining four draw the bottom lip, light center, colored face and ivory highlight. See the [v0.4.1 benchmarks](benchmarks/graphics-v0.4.1/README.md) for the effects of the library upgrade and the renderer change.
 
@@ -64,7 +64,7 @@ go test ./...
 
 ## Performance
 
-Gotris schedules regular updates at 60 Hz, with about 16.67 ms between updates. When a controller is connected, the game can sample input between updates and act on a fresh press immediately.
+Gotris updates at 60 Hz, with about 16.67 ms between updates. Each update uses the keyboard and gamepad snapshots from the same Turbo Graphics callback. On macOS, Gotris disables VSync during focused controller play and restores it on focus loss, disconnect or exit.
 
 Run `make bench` to measure execution time and memory allocations without opening a window. You can also run the same benchmarks directly with Go.
 
@@ -72,4 +72,4 @@ Run `make bench` to measure execution time and memory allocations without openin
 go test -run '^$' -bench . -benchmem ./cmd/gotris
 ```
 
-Run `make bench-all` for the [full benchmark suite](benchmarks/README.md#run-the-full-suite). It needs a desktop display for the two windowed replays. The [controller measurements](benchmarks/controller/README.md) cover input latency and the allocation cost of extra polling.
+Run `make bench-all` for the [full benchmark suite](benchmarks/README.md#run-the-full-suite). It needs a desktop display for the two windowed replays. The [v0.9.2 report](benchmarks/graphics-v0.9.2/README.md) compares rendering, controller input and frame pacing across the standalone migration. The [original controller measurements](benchmarks/controller/README.md) cover VSync latency and the cost of the extra polling used before Turbo Graphics v0.6.0.

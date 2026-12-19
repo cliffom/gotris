@@ -21,7 +21,7 @@ Fill a horizontal row to clear it. The outline shows where your piece will land.
 | R | Y | △ | Reset to the start screen |
 | Esc | — | — | Quit |
 
-Gotris uses the first controller with a standard Ebitengine layout. Connect it before launch or during play. Release any buttons held while connecting, then use the D-pad for movement. The keyboard stays available. If the controller disconnects while you're using it, the game pauses. Press **P** or reconnect and press **Start** to resume.
+Gotris uses the first standard controller recognized by Turbo Graphics. Connect it before launch or during play. Release any buttons held while connecting or returning to the window, then use the D-pad for movement. The keyboard stays available. If the controller disconnects while you're using it, the game pauses. Press **P** or reconnect and press **Start** to resume.
 
 On macOS, Gotris turns off VSync while a controller is connected and the window is focused. This reduces the delay between a tap and the visible move, but you may see occasional screen tearing.
 
