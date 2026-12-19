@@ -1,0 +1,102 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkSpriteCache-16    	   19916	     17878 ns/op	   44025 B/op	     372 allocs/op
+BenchmarkDraw/Empty-16     	    7782	     45200 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16     	    3885	     92882 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16         	    4456	     83813 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16                      	  100759	      3602 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16                  	    1564	    227962 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16                 	  114168	      3215 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSkyChange/Sunset-16          	     664	    544878 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Moonlight-16       	     668	    540485 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Aurora-16          	     446	    811926 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunrise-16         	     639	    563158 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Glitch-16          	     412	    875923 ns/op	      32 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkSpriteCache-16    	   15592	     21960 ns/op	   44025 B/op	     372 allocs/op
+BenchmarkDraw/Empty-16     	    7608	     46289 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16     	    3796	     94366 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16         	    4183	     86516 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16                      	   97336	      3727 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16                  	    1507	    237174 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16                 	  104612	      3392 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSkyChange/Sunset-16          	     630	    564279 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Moonlight-16       	     645	    564563 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Aurora-16          	     436	    818870 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunrise-16         	     633	    569076 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Glitch-16          	     410	    869767 ns/op	      32 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkSpriteCache-16    	   18626	     18985 ns/op	   44025 B/op	     372 allocs/op
+BenchmarkDraw/Empty-16     	    7875	     46167 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16     	    3806	     94316 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16         	    4236	     87756 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16                      	   94420	      3804 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16                  	    1472	    239703 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16                 	  107289	      3339 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSkyChange/Sunset-16          	     644	    558798 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Moonlight-16       	     612	    581196 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Aurora-16          	     433	    820851 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunrise-16         	     618	    570868 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Glitch-16          	     410	    879522 ns/op	      32 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkSpriteCache-16    	   19707	     18281 ns/op	   44025 B/op	     372 allocs/op
+BenchmarkDraw/Empty-16     	    7815	     46202 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16     	    3786	     94035 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16         	    4123	     85217 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16                      	   96642	      3723 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16                  	    1359	    264552 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16                 	  106278	      3373 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSkyChange/Sunset-16          	     638	    562701 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Moonlight-16       	     644	    558066 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Aurora-16          	     440	    818696 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunrise-16         	     620	    570107 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Glitch-16          	     414	    867860 ns/op	      32 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkSpriteCache-16    	   19652	     18333 ns/op	   44025 B/op	     372 allocs/op
+BenchmarkDraw/Empty-16     	    7693	     46793 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16     	    3783	     95030 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16         	    4122	     88776 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16                      	   95178	      3769 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16                  	    1506	    237838 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16                 	  109959	      3336 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSkyChange/Sunset-16          	     638	    562142 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Moonlight-16       	     631	    576559 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Aurora-16          	     420	    832912 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunrise-16         	     626	    573642 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Glitch-16          	     400	    889554 ns/op	      32 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkSpriteCache-16    	   19092	     18701 ns/op	   44025 B/op	     372 allocs/op
+BenchmarkDraw/Empty-16     	    7765	     45632 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/Stack-16     	    3873	     93131 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDraw/FourRowClear-16         	    4216	     85082 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMove-16                      	   97929	      3655 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGameplay-16                  	    1566	    231975 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16                 	  106513	      3332 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSkyChange/Sunset-16          	     657	    548479 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Moonlight-16       	     654	    548076 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Aurora-16          	     447	    802457 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Sunrise-16         	     646	    558961 ns/op	      16 B/op	       1 allocs/op
+BenchmarkSkyChange/Glitch-16          	     412	    868778 ns/op	      32 B/op	       2 allocs/op
+PASS

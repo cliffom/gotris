@@ -26,32 +26,17 @@ var colors = [...]struct{ light, face, shade graphics.Color }{
 	shapeL: {0xe4ffae, 0x99e86a, 0x459856},
 }
 
-// Use direct pixel writes for tiny details and FillRectangle for large areas.
-func pixels(s *graphics.Canvas, x, y, w, h int, ink graphics.Color) {
-	for dy := range h {
-		for dx := range w {
-			s.Pixel(x+dx, y+dy, ink)
-		}
-	}
-}
-
 func block(s *graphics.Canvas, x, y, size int, kind shape) {
 	c := colors[kind]
 	right, bottom := x+size, y+size
-	s.FillRectangle(x+4, bottom-7, right-5, bottom-3, c.shade)
+	// The wide bands form the side edges. The center extends two pixels
+	// above and below them, leaving the corners open.
+	s.FillRectangle(x+2, y+4, right-3, bottom-10, c.light)
+	s.FillRectangle(x+2, bottom-9, right-3, bottom-5, c.shade)
+	s.FillRectangle(x+4, bottom-4, right-5, bottom-3, c.shade)
 	s.FillRectangle(x+4, y+2, right-5, bottom-8, c.light)
 	s.FillRectangle(x+5, y+6, right-6, bottom-8, c.face)
-	for py := y + 4; py <= bottom-5; py++ {
-		ink := c.light
-		if py >= bottom-9 {
-			ink = c.shade
-		}
-		s.Pixel(x+2, py, ink)
-		s.Pixel(x+3, py, ink)
-		s.Pixel(right-4, py, ink)
-		s.Pixel(right-3, py, ink)
-	}
-	pixels(s, x+7, y+6, 6, 3, ivory)
+	s.FillRectangle(x+7, y+6, x+12, y+8, ivory)
 }
 
 // Sprite dimensions are fixed by the artwork. Invalid sizes are programming errors.
