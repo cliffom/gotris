@@ -58,7 +58,11 @@ To check the large difference in uncapped intervals, both windowed modes ran aga
 
 The 40% drop in mean uncapped interval did not repeat. The v0.5.0 baseline alone moved from 6.96 ms to 4.21 ms. The cause is unclear, so the comparison does not establish a throughput gain of that size. Each build recorded one uncapped interval over 25 ms across its two runs.
 
-In the 60 Hz window, the initial increase in p99 game work from 0.2975 to 0.3263 ms also did not repeat. Both versions stayed close to 60 updates per second with no intervals over 25 ms.
+### Follow-up on p99 game work
+
+**The results support keeping v0.5.1 and the padded ghost sprites.** In the first 60 Hz windowed comparison, p99 game work rose from 0.2975 to 0.3263 ms, a 9.7% increase. When the builds ran in reverse order, v0.5.1 took slightly less time than v0.5.0 at p99 (0.3066 vs. 0.3090 ms).
+
+Even the higher v0.5.1 result used only 1.96% of the 16.67 ms frame budget. All four runs averaged 60 updates per second, with no intervals over 25 ms. The reversal is consistent with normal run-to-run variation and gives no reason to optimize further.
 
 ## Reproduction
 
