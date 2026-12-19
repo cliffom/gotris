@@ -12,18 +12,21 @@ import (
 )
 
 const (
-	perfEnv      = "GOTRIS_PERF"
-	perfNative   = "native"
-	perfUncapped = "uncapped"
-	perfPaced    = "paced"
-	perfSoak     = "soak"
+	perfEnv       = "GOTRIS_PERF"
+	perfNative    = "native"
+	perfFixed     = "fixed"
+	perfNativePad = "native-pad"
+	perfFixedPad  = "fixed-pad"
+	perfUncapped  = "uncapped"
+	perfPaced     = "paced"
+	perfSoak      = "soak"
 )
 
 // Run only in a dedicated test binary. Turbo Graphics must run on the main
 // thread and permits one window per process.
 func TestMain(m *testing.M) {
 	switch mode := os.Getenv(perfEnv); mode {
-	case perfNative, perfUncapped, perfPaced:
+	case perfNative, perfFixed, perfNativePad, perfFixedPad, perfUncapped, perfPaced:
 		runReplay(mode)
 	case perfSoak:
 		runSoak()
@@ -39,11 +42,7 @@ func TestMain(m *testing.M) {
 // four rows, hold and rotate the replacement. No random draws in the loop.
 const cycle = 120
 
-func replay(s *graphics.Canvas, g *game, frame int, force bool) bool {
-	i := frame % cycle
-	if i == 0 {
-		*g = benchmarkGame(8)
-	}
+func replayInput(i int) controls {
 	input := controls{
 		down: i < 55 && i%5 == 0,
 		drop: i == 60,
@@ -59,6 +58,15 @@ func replay(s *graphics.Canvas, g *game, frame int, force bool) bool {
 	case 100:
 		input.rotate = counterclockwise
 	}
+	return input
+}
+
+func replay(s *graphics.Canvas, g *game, frame int, force bool) bool {
+	i := frame % cycle
+	if i == 0 {
+		*g = benchmarkGame(8)
+	}
+	input := replayInput(i)
 	if force || i == 0 {
 		g.update(input, frameStep)
 		drawForeground(s, g, nil)
@@ -66,6 +74,37 @@ func replay(s *graphics.Canvas, g *game, frame int, force bool) bool {
 	}
 	redrawn, _ := g.frame(s, input, frameStep)
 	return redrawn
+}
+
+// AnimateFixed can issue several updates before drawing. Compare the final
+// state with the last picture, even if only the first tick changed a tile.
+type fixedReplay struct {
+	before game
+	ticks  int
+	full   bool
+}
+
+func (r *fixedReplay) update(g *game, frame int) {
+	if r.ticks == 0 {
+		r.before = *g
+	}
+	r.ticks++
+	i := frame % cycle
+	if i == 0 {
+		*g = benchmarkGame(8)
+		r.full = true
+	}
+	g.update(replayInput(i), frameStep)
+}
+
+func (r *fixedReplay) draw(s *graphics.Canvas, g *game) bool {
+	r.ticks = 0
+	if r.full {
+		r.full = false
+		drawForeground(s, g, nil)
+		return true
+	}
+	return g.redrawSince(s, &r.before)
 }
 
 func TestReplay(t *testing.T) {
@@ -76,6 +115,32 @@ func TestReplay(t *testing.T) {
 	}
 	if g.over || g.lines != 4 || !g.holdUsed {
 		t.Fatal("benchmark replay did not complete a four-row clear and hold")
+	}
+}
+
+func TestFixedReplay(t *testing.T) {
+	screen, reference := benchmarkCanvas(), benchmarkCanvas()
+	var g, want game
+	var pending fixedReplay
+	// Include an idle tick, multiple updates per draw, and a batch that
+	// crosses the reset at the start of the second cycle.
+	for frame := range cycle + 2 {
+		replay(reference, &want, frame, false)
+		pending.update(&g, frame)
+		if frame >= 2 && (frame-1)%15 != 0 {
+			continue
+		}
+		redrawn := pending.draw(screen, &g)
+		if g != want || frame == 1 && redrawn {
+			t.Fatalf("frame %d: replay mismatch or redundant redraw", frame)
+		}
+		for y := range height {
+			for x := range width {
+				if screen.GetPixel(x, y) != reference.GetPixel(x, y) {
+					t.Fatalf("frame %d: batched draw differs at (%d,%d)", frame, x, y)
+				}
+			}
+		}
 	}
 }
 
@@ -164,7 +229,9 @@ func runReplay(mode string) {
 	const warm = 2 * cycle
 	const batch = 5 * cycle
 	frames := 30 * cycle
-	if mode == perfNative {
+	fixed := mode == perfFixed || mode == perfFixedPad
+	controller := mode == perfNativePad || mode == perfFixedPad
+	if mode == perfNative || fixed || controller {
 		// Keep the focused window session short at 60 Hz.
 		frames = 10 * cycle
 	}
@@ -173,13 +240,33 @@ func runReplay(mode string) {
 	gaps, work := make([]time.Duration, frames), make([]time.Duration, frames)
 	var prev time.Time
 	var clock frameClock
+	var display controllerDisplay
+	if controller {
+		if runtime.GOOS != "darwin" {
+			panic("controller VSync comparison requires macOS")
+		}
+		defer display.update(false)
+	}
+	var pending fixedReplay
+	var catchups int
 	i, draws := -warm, 0
-	next := func(_ graphics.Input) bool {
+	next := func(in graphics.Input) bool {
+		if in.Interrupted() {
+			fmt.Fprintln(os.Stderr, "replay interrupted, rerun with the window focused")
+			os.Exit(1)
+		}
+		if controller {
+			display.update(true)
+		}
+		if i == frames && pending.ticks > 0 {
+			// Returning false here would skip the last batch's draw.
+			return true
+		}
 		if i == 0 {
 			memory(0)
 		}
 		start := time.Now()
-		if mode != perfUncapped {
+		if !fixed && mode != perfUncapped {
 			start = clock.wait()
 		}
 		if i > 0 {
@@ -190,7 +277,15 @@ func runReplay(mode string) {
 			return false
 		}
 		prev = start
-		redrawn := replay(screen, &g, i+warm, false)
+		var redrawn bool
+		if fixed {
+			if i >= 0 && pending.ticks != 0 {
+				catchups++
+			}
+			pending.update(&g, i+warm)
+		} else {
+			redrawn = replay(screen, &g, i+warm, false)
+		}
 		if i >= 0 {
 			work[i] = time.Since(start)
 			if redrawn {
@@ -199,6 +294,16 @@ func runReplay(mode string) {
 		}
 		i++
 		return true
+	}
+	drawBatch := func() {
+		start := time.Now()
+		redrawn := pending.draw(screen, &g)
+		if i > 0 {
+			work[i-1] += time.Since(start)
+			if redrawn {
+				draws++
+			}
+		}
 	}
 	if mode == perfPaced {
 		for next(graphics.Input{}) {
@@ -210,7 +315,14 @@ func runReplay(mode string) {
 			os.Exit(1)
 		})
 		defer timeout.Stop()
-		if err := screen.Animate(next); err != nil {
+		options := graphics.WindowOptions{Title: "Gotris benchmark — " + mode}
+		var err error
+		if fixed {
+			err = screen.AnimateFixed(60, next, drawBatch, options)
+		} else {
+			err = screen.AnimateWithOptions(next, options)
+		}
+		if err != nil {
 			panic(err)
 		}
 	}
@@ -218,6 +330,9 @@ func runReplay(mode string) {
 		panic("incomplete run")
 	}
 	fmt.Printf("frames=%d redraws=%d\n", frames, draws)
+	if fixed {
+		fmt.Printf("catchup_ticks=%d\n", catchups)
+	}
 	for j := 0; j < frames; j += batch {
 		summarize("cadence", gaps[j:j+batch])
 		summarize("work", work[j:j+batch])

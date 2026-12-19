@@ -56,6 +56,34 @@ func gameWithT() game {
 	return game{active: shapeT.piece().shifted(3, hiddenRows), next: nextQueue{shapeS}}
 }
 
+func TestFocusReturn(t *testing.T) {
+	interrupt := controls{interrupted: true}
+	for _, g := range []game{newGame(), {help: true}, {over: true}, {paused: true}, {paused: true, help: true}} {
+		before := g
+		if events := g.update(interrupt, maxFrameDelta); g != before || events != (gameEvents{}) {
+			t.Fatalf("focus return changed inactive game %+v: %+v", before, events)
+		}
+	}
+	for _, clearing := range []bool{false, true} {
+		g := benchmarkGame(8)
+		if clearing {
+			g.update(controls{rotate: clockwise, drop: true}, frameStep)
+		}
+		before := g
+		want := before
+		want.paused = true
+		if events := g.update(interrupt, maxFrameDelta); g != want || events != (gameEvents{paused: true}) {
+			t.Fatalf("focus return should only pause (clearing=%t): %+v", clearing, events)
+		}
+		if events := g.update(controls{interrupted: true, pause: true}, frameStep); g != want || events != (gameEvents{}) {
+			t.Fatal("another interruption must not resume play")
+		}
+		if events := g.update(controls{pause: true}, frameStep); g != before || !events.resumed {
+			t.Fatal("explicit resume should restore the pre-interruption game")
+		}
+	}
+}
+
 func TestHoldAndSwap(t *testing.T) {
 	g := newGame()
 	first := g.next[0]

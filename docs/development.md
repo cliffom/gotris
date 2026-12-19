@@ -64,7 +64,9 @@ go test ./...
 
 ## Performance
 
-Gotris updates at 60 Hz, with about 16.67 ms between updates. Each update uses the keyboard and gamepad snapshots from the same Turbo Graphics callback. On macOS, Gotris disables VSync during focused controller play and restores it on focus loss, disconnect or exit.
+Gotris uses `AnimateWithOptions` to title the window and a frame clock to pace updates at 60 Hz. Each update uses the keyboard and gamepad snapshots from the same Turbo Graphics callback. Turbo Graphics suspends callbacks while the window is unfocused. On return, `Input.Interrupted()` pauses active play before the game advances gravity, lock time or a line clear. On macOS, Gotris disables VSync during focused controller play and restores it on focus loss, disconnect or exit.
+
+The [clock comparison](benchmarks/animate-fixed/README.md) runs the same windowed replay with the Gotris frame clock and Turbo Graphics `AnimateFixed`. It runs separately from `make bench-all`.
 
 Run `make bench` to measure execution time and memory allocations without opening a window. You can also run the same benchmarks directly with Go.
 

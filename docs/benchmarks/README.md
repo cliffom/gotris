@@ -1,5 +1,7 @@
 # Gotris benchmarks
 
+The [60 Hz clock comparison](animate-fixed/README.md) measures the Gotris frame clock and Turbo Graphics `AnimateFixed` with VSync on and with the macOS controller presentation setting.
+
 The [standalone Turbo Graphics v0.9.2 report](graphics-v0.9.2/README.md) compares the migration with the v0.6.0 working tree and a fresh run of v0.5.1. For a quick local check, see [offscreen benchmarks](../development.md#performance).
 
 Earlier reports cover [ghost sprites in v0.5.1](graphics-v0.5.1/README.md), [p99 game work in v0.5.0](graphics-v0.5.0/README.md), [block rendering in v0.4.1](graphics-v0.4.1/README.md), [glitch lettering and p99 game work in v0.4.0](graphics-v0.4.0/README.md), [procedural sprites in v0.3.0](graphics-v0.3.0/README.md) and [the original sprite cache in v0.2.1](graphics-v0.2.1/README.md).

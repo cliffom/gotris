@@ -177,6 +177,7 @@ type controls struct {
 	rotate                      rotation
 	down, drop, hold            bool
 	start, pause, restart, help bool
+	interrupted                 bool
 	cycleSky, mute              bool
 }
 
@@ -258,6 +259,10 @@ func (g *game) update(c controls, dt time.Duration) (events gameEvents) {
 	}
 	if g.over {
 		return
+	}
+	// The first callback after regaining focus must never resume play.
+	if c.interrupted {
+		c.pause = !g.paused
 	}
 	if c.pause {
 		g.paused = !g.paused

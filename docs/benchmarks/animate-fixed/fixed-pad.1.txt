@@ -1,0 +1,13 @@
+frame=0 heap_B=6245984 objects=7722 goroutines=4 total_B=806418184 gc=143
+frame=1200 heap_B=6313592 objects=8282 goroutines=4 total_B=5616471320 gc=971
+frames=1200 redraws=330
+catchup_ticks=0
+cadence n=600 mean=16.6658 p50=16.6677 p95=16.7259 p99=16.7689 max=16.8597 ms >16.67ms=312 >25ms=0
+work n=600 mean=0.0079 p50=0.0018 p95=0.0272 p99=0.0842 max=0.1417 ms >16.67ms=0 >25ms=0
+cadence n=600 mean=16.6666 p50=16.6680 p95=16.7300 p99=16.7847 max=16.8709 ms >16.67ms=304 >25ms=0
+work n=600 mean=0.0089 p50=0.0019 p95=0.0325 p99=0.0960 max=0.1603 ms >16.67ms=0 >25ms=0
+all cadence n=1200 mean=16.6662 p50=16.6677 p95=16.7270 p99=16.7777 max=16.8709 ms >16.67ms=616 >25ms=0
+all work n=1200 mean=0.0084 p50=0.0019 p95=0.0301 p99=0.0843 max=0.1603 ms >16.67ms=0 >25ms=0
+real 24.38
+user 34.57
+sys 33.81

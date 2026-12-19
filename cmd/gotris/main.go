@@ -34,13 +34,17 @@ func (c *frameClock) advance(now time.Time) {
 func (g *game) frame(screen *graphics.Canvas, input controls, dt time.Duration) (bool, gameEvents) {
 	before := *g
 	events := g.update(input, dt)
+	return g.redrawSince(screen, &before), events
+}
+
+func (g *game) redrawSince(screen *graphics.Canvas, before *game) bool {
 	// The canvas retains the last frame between moves.
 	before.fall, before.placement = g.fall, g.placement
-	if before == *g {
-		return false, events
+	if *before == *g {
+		return false
 	}
-	drawChanges(screen, g, &before)
-	return true, events
+	drawChanges(screen, g, before)
+	return true
 }
 
 func main() {
@@ -63,7 +67,7 @@ func main() {
 			sounds.play(unlockSound)
 		}
 	}
-	err = screen.Animate(func(in graphics.Input) bool {
+	err = screen.AnimateWithOptions(func(in graphics.Input) bool {
 		pad := in.Gamepad()
 		display.update(pad.Connected())
 		buttons := samplePad(pad)
@@ -71,6 +75,7 @@ func main() {
 		dt := min(now.Sub(previous), maxFrameDelta)
 		previous = now
 		c := input.read(&g, dt, in.KeyPressed, in.KeyDown, buttons)
+		c.interrupted = in.Interrupted()
 		_, events := g.frame(screen, c, dt)
 		if !g.muted {
 			sounds.playEvents(events)
@@ -78,7 +83,7 @@ func main() {
 			sounds.stop()
 		}
 		return true
-	})
+	}, graphics.WindowOptions{Title: "Gotris"})
 	if err != nil {
 		log.Fatal(err)
 	}

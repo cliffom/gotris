@@ -25,6 +25,8 @@ Gotris uses the first standard controller recognized by Turbo Graphics. Connect 
 
 On macOS, Gotris turns off VSync while a controller is connected and the window is focused. This reduces the delay between a tap and the visible move, but you may see occasional screen tearing.
 
+Switching away from the Gotris window freezes play. When you return, press **P** or **Start** to resume. The start screen, Help, an existing pause and the game-over screen stay as you left them.
+
 Press **H** to see the keyboard controls. Opening Help freezes play. If the game was already paused, closing Help leaves it paused.
 
 ## Preview and hold
