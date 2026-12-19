@@ -1,0 +1,168 @@
+// Built only inside a disposable Gotris export on macOS.
+package main
+
+/*
+#cgo LDFLAGS: -framework QuartzCore
+double CACurrentMediaTime(void);
+*/
+import "C"
+
+import (
+	"fmt"
+	"os"
+	"time"
+
+	graphics "github.com/cliffom/turbo-graphics"
+	"github.com/hajimehoshi/ebiten/v2"
+)
+
+type probeTap struct {
+	button                             padButtons
+	due, width, sampled, update, drawn time.Duration
+	media                              float64
+	wall                               int64
+}
+
+func runDisplayProbe() {
+	const fps = maxFPS
+	const count = 120
+	var taps [count]probeTap
+	base := time.Second + 233*time.Microsecond
+	base += map[string]time.Duration{"1": 0, "2": 4, "3": 2, "4": 6}[os.Getenv("ROUND")] * time.Millisecond
+	if updateHz != 60 || fps != 120 {
+		panic("unexpected timing settings")
+	}
+	for i := range taps {
+		t := &taps[i]
+		t.button = [...]padButtons{padLeft, padRight, padA, padUp}[i%4]
+		// Sweep 80 phases over a 60 Hz tick. Then repeat over 40 phases
+		// with short pulses to quantify how often they fall between polls.
+		t.due = base + time.Duration(i)*100*time.Millisecond + time.Duration(i)*7*time.Second/(80*60)
+		t.width = 30 * time.Millisecond
+		if i >= 80 {
+			t.due = base + time.Duration(i)*100*time.Millisecond + 7*time.Second/60 + time.Duration(i-80)*3*time.Second/(40*60)
+			t.width = 8 * time.Millisecond
+		}
+	}
+	var start time.Time
+	var elapsed time.Duration
+	at, delivered, pending := 0, -1, -1
+	var polls, mapped int
+	graphics.ProbePad = func(realPad bool) uint32 {
+		if graphics.ProbePending {
+			panic("changed draw skipped")
+		}
+		now := time.Now()
+		if start.IsZero() {
+			start = now
+		}
+		elapsed = now.Sub(start)
+		polls++
+		if realPad {
+			mapped++
+		}
+		for at < count && elapsed >= taps[at].due+taps[at].width {
+			at++
+		}
+		if at == count || elapsed < taps[at].due {
+			return 0
+		}
+		t := &taps[at]
+		if t.sampled == 0 {
+			t.sampled = elapsed
+		}
+		return uint32(t.button)
+	}
+	s := benchmarkCanvas()
+	newBoard := func() game { g := benchmarkGame(0); g.move(0, 6); return g }
+	loop := gameLoop{g: newBoard(), screen: s, sounds: make(soundQueue, 8)}
+	draw(s, &loop.g)
+	loop.drawn = loop.g
+	defer loop.display.update(false)
+	group := 0
+	timeout := time.AfterFunc(30*time.Second, func() { fmt.Fprintln(os.Stderr, "timeout"); os.Exit(2) })
+	defer timeout.Stop()
+	update := func(in graphics.Input) bool {
+		if in.Interrupted() {
+			panic("interrupted")
+		}
+		if elapsed > taps[count-1].due+350*time.Millisecond {
+			return false
+		}
+		if group+4 < count && elapsed >= taps[group+4].due-30*time.Millisecond {
+			group += 4
+			loop.g = newBoard()
+		}
+		x := loop.g.active.origin.x
+		stamp := time.Since(start)
+		loop.update(in)
+		p := samplePad(in.Gamepad())
+		if p.pressed != 0 {
+			for delivered++; delivered < count && taps[delivered].sampled == 0; delivered++ {
+			}
+			if delivered >= count || pending >= 0 || ebiten.IsVsyncEnabled() {
+				panic("unexpected press or VSync state")
+			}
+			t := &taps[delivered]
+			if t.button != p.pressed || t.update != 0 || t.sampled == 0 || delivered/4 != group/4 {
+				panic("press mismatch")
+			}
+			switch t.button {
+			case padLeft:
+				if loop.g.active.origin.x != x-1 {
+					panic("left")
+				}
+			case padRight:
+				if loop.g.active.origin.x != x+1 {
+					panic("right")
+				}
+			case padA:
+				if len(loop.sounds) != 1 || <-loop.sounds != turnSound {
+					panic("rotate")
+				}
+			case padUp:
+				if len(loop.sounds) != 1 || <-loop.sounds != dropSound {
+					panic("drop")
+				}
+			}
+			t.update = stamp
+			pending = delivered
+		}
+		if len(loop.sounds) != 0 {
+			panic("unexpected sound")
+		}
+		return true
+	}
+	paint := func() {
+		changed := loop.g.active != loop.drawn.active
+		loop.draw()
+		if pending >= 0 {
+			if !changed {
+				panic("tap failed to redraw")
+			}
+			graphics.ProbePending = true
+			t := &taps[pending]
+			now := time.Now()
+			t.media = float64(C.CACurrentMediaTime())
+			t.wall = now.UnixNano()
+			t.drawn = now.Sub(start)
+			pending = -1
+		}
+	}
+	opts := graphics.WindowOptions{Title: fmt.Sprintf("Gotris input timing — %d", fps), MaxFPS: fps}
+	err := s.AnimateFixed(updateHz, update, paint, opts)
+	if err != nil {
+		panic(err)
+	}
+	if at != count || pending >= 0 {
+		panic("incomplete replay")
+	}
+	fmt.Println("draws", graphics.ProbeDraws, graphics.ProbeSubmits, graphics.ProbeUploads)
+	fmt.Printf("probe %d %d %d %d\n", fps, polls, mapped, elapsed.Nanoseconds())
+	for i, t := range taps {
+		if (t.sampled == 0) != (t.drawn == 0) {
+			panic("missing action")
+		}
+		fmt.Printf("tap %d %d %d %d %d %d %d %.9f\n", i, t.due.Nanoseconds(), t.width.Nanoseconds(), t.sampled.Nanoseconds(), t.update.Nanoseconds(), t.drawn.Nanoseconds(), t.wall, t.media)
+	}
+}
