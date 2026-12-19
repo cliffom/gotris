@@ -53,6 +53,26 @@ Each pair shows v0.4.1 → v0.5.0 in milliseconds. Intervals measure the time be
 
 The p99 game work rose by 21–27 µs across the three replays. In the 60 Hz window, the new p99 was 0.3282 ms, about 2% of the frame budget. Neither build recorded an interval over 25 ms. With one run per mode per build, the measurements cannot establish a change in tail latency caused by the upgrade.
 
+### Follow-up on p99 game work
+
+**Keep v0.5.0 and the current renderer.** The follow-up found no consistent regression. In the 60 Hz window, the original 26.3 µs increase fell to less than 1 µs across the repeated runs. The v0.5.0 p99 used about 0.7% of the 16.67 ms frame budget.
+
+Each version ran the [same replay](../../../cmd/gotris/performance_test.go) twice per mode, reversing the order in the second round. A temporary test build saved each update's work time and interval after the replay finished. All p99 values below are in microseconds. The pooled columns use all individual updates from both runs of each version.
+
+| Replay | Updates per run | v0.4.1 runs | v0.5.0 runs | v0.4.1 pooled | v0.5.0 pooled |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Offscreen, 60 Hz | 1,800 | 113.0, 248.5 | 110.2, 109.1 | 142.6 | 109.1 |
+| Windowed, uncapped | 3,600 | 115.5, 104.0 | 109.1, 111.3 | 107.8 | 111.1 |
+| Windowed, 60 Hz | 1,200 | 260.0, 92.4 | 218.6, 109.8 | 115.6 | 116.5 |
+
+In the 60 Hz window, v0.5.0 had the lower p99 in the first round and v0.4.1 in the second. Neither version recorded an interval over 25 ms in this mode.
+
+Two steps in the 120-step replay accounted for **45 of the 48 slowest updates** across the four windowed 60 Hz runs. Taking the slowest 1% from each run yielded 12 updates per run. The full foreground repaint at step 0 accounted for 32 updates and the four-row collapse at step 80 for 13.
+
+The game and benchmark binaries compiled for each version had identical machine code after excluding the Go build ID from the macOS `__text` section. The variation between runs was larger than the pooled difference in the 60 Hz window. The original timing difference remains unexplained.
+
+One uncapped v0.4.1 run had an 8.087 s gap between updates. The preceding update took only 1.2 µs of game work. The table excludes that interrupted run and includes its replacement, whose longest interval was 28.83 ms. The cause of the interruption is unknown.
+
 ## Reproduction
 
 Measured December 19, 2026 UTC on an Apple M4 Max running macOS arm64 with Go 1.27.5 and a 900 × 612 canvas.
