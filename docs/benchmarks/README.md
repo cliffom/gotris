@@ -1,5 +1,7 @@
 # Gotris benchmarks
 
+The [v0.11.1 rendering comparison](graphics-v0.11.1/README.md) measures 2× lettering, ghost tiles and gameplay, plus a trial of cached 1× blocks.
+
 The [v0.11.0 report](graphics-v0.11.0/README.md) covers the move to 60 Hz fixed updates and a 120 FPS window cap. The [earlier clock comparison](animate-fixed/README.md) measured `AnimateFixed` on v0.9.2 without a window cap.
 
 The [standalone Turbo Graphics v0.9.2 report](graphics-v0.9.2/README.md) compares the migration with the v0.6.0 working tree and a fresh run of v0.5.1. For a quick local check, see [offscreen benchmarks](../development.md#performance).

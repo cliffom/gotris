@@ -145,6 +145,14 @@ func BenchmarkGameplay(b *testing.B) {
 	}
 }
 
+// Isolate the 5×7 sprite draws from the panel and title in the pause prompt.
+func BenchmarkLabel2x(b *testing.B) {
+	screen := benchmarkCanvas()
+	for b.Loop() {
+		label(screen, width/2, 319, 2, pausedHelp, ivoryFont)
+	}
+}
+
 // Exercise all dynamic labels with values outside single-digit and small
 // integer formatting shortcuts. Include the three panel background fills.
 func BenchmarkDrawScore(b *testing.B) {

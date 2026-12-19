@@ -36,6 +36,8 @@ Solid blocks on the board and in the Next and Hold previews share the [block ren
 
 At startup the renderer draws each cached 5×7 glyph and 11×11 ghost outline on a small Turbo Graphics canvas. It calls `ClearTransparent` before each drawing and `Sprite` to save an independent copy. The title and dimmed Hold label cache only the characters they need.
 
+[Turbo Graphics v0.11.1](https://github.com/cliffom/turbo-graphics/releases/tag/v0.11.1) processes fully visible, unflipped 2× draws in groups of four source pixels starting at a width of four. The existing 5×7 glyphs qualify in both `DrawSprite` and `DrawCanvas`. `BenchmarkLabel2x` measures the pause prompt lettering alone.
+
 The ghost uses one sprite per piece color at 2× scale. Each 12×11 sprite holds an 11×11 outline and one transparent column on the right. This lets Turbo Graphics draw each row in three groups of four source pixels. Keep the outline and its position independent of the padded width. `BenchmarkDrawGhost` measures the four sprite draws alone and `BenchmarkMove` measures the whole move. See the [v0.5.1 benchmarks](benchmarks/graphics-v0.5.1/README.md) for the comparison.
 
 The arcade glitch background reuses one 5×7 canvas for all its colored tiles. Each time the scene is painted, `drawGlyph` clears that canvas and draws a character. `DrawCanvas` immediately copies the opaque pixels to the screen at 2× scale. The renderer can then reuse the canvas for the next tile. The cyan and red title lettering still uses cached sprites.
@@ -64,7 +66,7 @@ go test ./...
 
 ## Performance
 
-Gotris uses Turbo Graphics v0.11.0 `AnimateFixed` at 60 ticks per second with `MaxFPS: 120`. The window can sample controls twice per tick when the display keeps up. Turbo Graphics buffers button and key transitions until the next tick. A tap can register even if the button has already been released. A disconnect can arrive with a new controller already connected.
+Gotris uses Turbo Graphics `AnimateFixed` at 60 ticks per second with `MaxFPS: 120`. The window can sample controls twice per tick when the display keeps up. Turbo Graphics buffers button and key transitions until the next tick. A tap can register even if the button has already been released. A disconnect can arrive with a new controller already connected.
 
 Each tick updates input, gameplay and sound. The renderer compares the last picture with the final state after each batch of ticks. An unchanged frame reuses the canvas. The live game distributes fractional nanoseconds across ticks so 30 ticks take exactly 500 ms. The benchmark and reference replay retain their original 16,666,666 ns step for comparisons across versions.
 
