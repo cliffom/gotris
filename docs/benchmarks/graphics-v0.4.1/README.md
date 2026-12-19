@@ -44,9 +44,32 @@ Each batch covers 18,000 redraws. The mean and median use the 12 batch means. Th
 | [v0.4.0 repeat](soak-before.txt) | 63.49 | 63.50 | 79.5 | 1.4460 | 0 |
 | [v0.4.1 repeat](soak-after.txt) | 45.89 | 45.75 | 62.0 | 0.1939 | 0 |
 
-Neither repeat exceeded the frame budget. The six-fill build averaged 27.7% less time per redraw on the repeats. The original baseline stalls did not recur, and their cause remains unknown.
+Neither repeat exceeded the frame budget. The six-fill build averaged 27.7% less time per redraw on the repeats.
 
 The first full runs ended with 3,995,016 and 3,996,520 bytes of live Go heap respectively. Total allocations during the measured portion rose from 34,096 to 41,832 bytes. Both runs recorded only the 12 garbage collections requested by the harness. These figures cover the Go process after warm-up and exclude GPU memory.
+
+### Follow-up on the 13 baseline stalls
+
+**The results do not warrant a game code change.** Eight additional stress runs completed 1,728,000 redraws without exceeding the 16.67 ms budget. The slowest redraw took 1.2262 ms, about 7.4% of that budget. All four v0.4.0 follow-up runs stayed within budget too, so we cannot credit the upgrade with fixing the stalls.
+
+In the [original baseline](before.txt), the median changed little even as the longest redraw reached 93.98 ms. For batches 1–10, the mean and median columns average the corresponding batch statistics. The longest redraw and over-budget count cover the whole group.
+
+| Batches | Mean (µs) | Median (µs) | Longest (ms) | Over 16.67 ms |
+| --- | ---: | ---: | ---: | ---: |
+| 1–10 | 65.38 | 67.90 | 0.8187 | 0 |
+| 11 | 68.80 | 67.90 | 25.9740 | 1 |
+| 12 | 118.80 | 69.60 | 93.9762 | 12 |
+
+Each build ran the [offscreen stress test](../../../cmd/gotris/performance_test.go) twice unchanged and twice with temporary instrumentation. The instrumented runs measured elapsed time and CPU time on the rendering thread for each redraw. The table lists the longest elapsed time in each run.
+
+| Build | Standard runs (ms) | Instrumented runs (ms) | Redraws | Over 16.67 ms |
+| --- | ---: | ---: | ---: | ---: |
+| v0.4.0 (`9d98149`) | 0.8248, 0.3488 | 0.2279, 0.1767 | 864,000 | 0 |
+| v0.4.1 (`b9aa927`) | 1.2262, 0.4930 | 0.3711, 0.1529 | 864,000 | 0 |
+
+The offscreen test has no window to lose focus. At the checkpoints after batches 11 and 12, live heap was within 320 bytes of the batch 10 reading. The only garbage collections occurred between timed batches. A check of macOS logs found no corresponding thermal, memory-pressure or sleep event. None of the other 28 stress reports in the repository at `b9aa927` recorded a redraw over budget.
+
+Temporary CPU scheduling contention is plausible. The original report contains only batch summaries, and the stalls did not recur with per-frame CPU timing, so the cause remains unconfirmed.
 
 ## Frame pacing
 
