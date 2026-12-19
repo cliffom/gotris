@@ -1,0 +1,3 @@
+vsync,mode,width_ms,scheduled,received,mean_poll_ms,mean_buffer_wait_ms,mean_to_update_ms,mean_draw_present_ms,mean_total_ms,median_ms,p95_ms,max_ms,skipped
+off,fixed120,30,160,160,4.12707,12.303252,16.430322,5.385792,21.879744,21.941459,29.367708,44.960167,1
+off,fixed120,8,80,76,4.100317,12.25484,16.355157,5.059988,21.48007,21.997792,28.580334,29.750583,0

@@ -31,7 +31,7 @@ bench-all:
 		printf '\n== bench ==\n'; \
 		$(BENCH); \
 		$(GO) test -c -o "$$dir/gotris.test" $(GAME); \
-		for mode in soak paced uncapped native; do \
+		for mode in soak paced uncapped native fixed; do \
 			printf '\n== %s ==\n' "$$mode"; \
 			GOTRIS_PERF="$$mode" "$$dir/gotris.test"; \
 		done; \

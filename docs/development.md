@@ -64,9 +64,11 @@ go test ./...
 
 ## Performance
 
-Gotris uses `AnimateWithOptions` to title the window and a frame clock to pace updates at 60 Hz. Each update uses the keyboard and gamepad snapshots from the same Turbo Graphics callback. Turbo Graphics suspends callbacks while the window is unfocused. On return, `Input.Interrupted()` pauses active play before the game advances gravity, lock time or a line clear. On macOS, Gotris disables VSync during focused controller play and restores it on focus loss, disconnect or exit.
+Gotris uses Turbo Graphics v0.11.0 `AnimateFixed` at 60 ticks per second with `MaxFPS: 120`. The window can sample controls twice per tick when the display keeps up. Turbo Graphics buffers button and key transitions until the next tick. A tap can register even if the button has already been released. A disconnect can arrive with a new controller already connected.
 
-The [clock comparison](benchmarks/animate-fixed/README.md) runs the same windowed replay with the Gotris frame clock and Turbo Graphics `AnimateFixed`. It runs separately from `make bench-all`.
+Each tick updates input, gameplay and sound. The renderer compares the last picture with the final state after each batch of ticks. An unchanged frame reuses the canvas. The live game distributes fractional nanoseconds across ticks so 30 ticks take exactly 500 ms. The benchmark and reference replay retain their original 16,666,666 ns step for comparisons across versions.
+
+Turbo Graphics suspends callbacks while the window is unfocused. Returning to the window or encountering a gap longer than 250 ms pauses active play through `Input.Interrupted()`. On macOS, Gotris disables VSync during focused controller play and restores it on focus loss, disconnect or exit.
 
 Run `make bench` to measure execution time and memory allocations without opening a window. You can also run the same benchmarks directly with Go.
 
@@ -74,4 +76,4 @@ Run `make bench` to measure execution time and memory allocations without openin
 go test -run '^$' -bench . -benchmem ./cmd/gotris
 ```
 
-Run `make bench-all` for the [full benchmark suite](benchmarks/README.md#run-the-full-suite). It needs a desktop display for the two windowed replays. The [v0.9.2 report](benchmarks/graphics-v0.9.2/README.md) compares rendering, controller input and frame pacing across the standalone migration. The [original controller measurements](benchmarks/controller/README.md) cover VSync latency and the cost of the extra polling used before Turbo Graphics v0.6.0.
+Run `make bench-all` for the [full benchmark suite](benchmarks/README.md#run-the-full-suite). It needs a desktop display for three windowed replays. The [v0.11.0 report](benchmarks/graphics-v0.11.0/README.md) compares the old frame clock with the capped fixed loop. The [earlier clock comparison](benchmarks/animate-fixed/README.md) measured v0.9.2 before the window cap was available.

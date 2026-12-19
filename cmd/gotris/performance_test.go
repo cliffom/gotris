@@ -40,7 +40,10 @@ func TestMain(m *testing.M) {
 
 // A repeatable two-second sequence: rotate, move, drop into a well, clear
 // four rows, hold and rotate the replacement. No random draws in the loop.
+// Preserve the original 16,666,666 ns replay step so the reference frames
+// and benchmark workload stay identical across versions.
 const cycle = 120
+const frameStep = time.Second / updateHz
 
 func replayInput(i int) controls {
 	input := controls{
@@ -85,9 +88,6 @@ type fixedReplay struct {
 }
 
 func (r *fixedReplay) update(g *game, frame int) {
-	if r.ticks == 0 {
-		r.before = *g
-	}
 	r.ticks++
 	i := frame % cycle
 	if i == 0 {
@@ -101,6 +101,7 @@ func (r *fixedReplay) draw(s *graphics.Canvas, g *game) bool {
 	r.ticks = 0
 	if r.full {
 		r.full = false
+		r.before = *g
 		drawForeground(s, g, nil)
 		return true
 	}
@@ -142,6 +143,29 @@ func TestFixedReplay(t *testing.T) {
 			}
 		}
 	}
+}
+
+// Keep the original clock as the paced and native benchmark baseline.
+type frameClock struct{ next time.Time }
+
+func (c *frameClock) wait() time.Time {
+	time.Sleep(time.Until(c.next))
+	now := time.Now()
+	c.advance(now)
+	return now
+}
+
+func (c *frameClock) advance(now time.Time) {
+	c.next = c.next.Add(frameStep)
+	if !c.next.After(now) {
+		c.next = now.Add(frameStep)
+	}
+}
+
+func (g *game) frame(screen *graphics.Canvas, input controls, dt time.Duration) (bool, gameEvents) {
+	before := *g
+	events := g.update(input, dt)
+	return g.redrawSince(screen, &before), events
 }
 
 func TestFrameClock(t *testing.T) {
@@ -318,7 +342,8 @@ func runReplay(mode string) {
 		options := graphics.WindowOptions{Title: "Gotris benchmark — " + mode}
 		var err error
 		if fixed {
-			err = screen.AnimateFixed(60, next, drawBatch, options)
+			options.MaxFPS = maxFPS
+			err = screen.AnimateFixed(updateHz, next, drawBatch, options)
 		} else {
 			err = screen.AnimateWithOptions(next, options)
 		}

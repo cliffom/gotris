@@ -8,8 +8,10 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
+const vsyncRestoreDelay = 100 * time.Millisecond
+
 // On macOS, waiting for display sync can add a frame after a tap has
-// already been drawn. Let Gotris's frame clock pace the focused window.
+// already been drawn. Turbo Graphics caps the focused window at maxFPS.
 type controllerDisplay struct {
 	restore *time.Timer
 }
@@ -27,12 +29,12 @@ func (d *controllerDisplay) update(connected bool) {
 		return
 	}
 
-	// Turbo stops calling Animate's callback when focus is lost, so our
-	// frame clock can't limit background rendering. Restore VSync then.
+	// Turbo suspends updates on focus loss. Restore VSync if the
+	// connected controller stops receiving focused updates.
 	if d.restore == nil {
-		d.restore = time.AfterFunc(maxFrameDelta, func() { ebiten.SetVsyncEnabled(true) })
+		d.restore = time.AfterFunc(vsyncRestoreDelay, func() { ebiten.SetVsyncEnabled(true) })
 	} else {
-		d.restore.Reset(maxFrameDelta)
+		d.restore.Reset(vsyncRestoreDelay)
 	}
 	if ebiten.IsVsyncEnabled() {
 		ebiten.SetVsyncEnabled(false)
@@ -65,7 +67,9 @@ type padInput struct {
 }
 
 func samplePad(pad graphics.Gamepad) padInput {
-	if !pad.Connected() {
+	// A loss can be buffered until after another pad has connected.
+	// Discard any button edges from the previous device on that tick.
+	if !pad.Connected() || pad.Disconnected() {
 		return padInput{disconnected: pad.Disconnected()}
 	}
 	return sampleButtons(pad.Pressed, pad.Down)

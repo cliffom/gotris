@@ -1,6 +1,6 @@
 # Gotris benchmarks
 
-The [60 Hz clock comparison](animate-fixed/README.md) measures the Gotris frame clock and Turbo Graphics `AnimateFixed` with VSync on and with the macOS controller presentation setting.
+The [v0.11.0 report](graphics-v0.11.0/README.md) covers the move to 60 Hz fixed updates and a 120 FPS window cap. The [earlier clock comparison](animate-fixed/README.md) measured `AnimateFixed` on v0.9.2 without a window cap.
 
 The [standalone Turbo Graphics v0.9.2 report](graphics-v0.9.2/README.md) compares the migration with the v0.6.0 working tree and a fresh run of v0.5.1. For a quick local check, see [offscreen benchmarks](../development.md#performance).
 
@@ -15,10 +15,11 @@ Run `make bench-all` from the repository root with Bash installed. Allow a few m
 | `make bench` | Run the Go benchmarks once with timing and allocation statistics |
 | `soak` | Simulate an hour of gameplay with 216,000 forced redraws at full speed |
 | `paced` | Measure 3,600 offscreen update intervals at 60 Hz |
-| `uncapped` | Measure 3,600 windowed intervals with the Gotris limiter disabled |
-| `native` | Measure 1,200 windowed intervals with the 60 Hz limiter enabled |
+| `uncapped` | Measure 3,600 windowed intervals at the backend rate |
+| `native` | Measure 1,200 windowed intervals with the original Gotris 60 Hz clock |
+| `fixed` | Measure 1,200 update intervals with the game's 60 Hz simulation and 120 FPS window cap |
 
-The stages run sequentially and print results to the terminal. The four replay modes share a temporary test binary and each runs in a fresh process. Make stops on the first failure and removes the binary on exit. The [historical comparison scripts](controller/README.md#reproduction) run separately against specific revisions.
+The stages run sequentially and print results to the terminal. The replay modes share a temporary test binary and each runs in a fresh process. Make stops on the first failure and removes the binary on exit. The original clock is retained only for benchmark comparisons. On macOS, run the separate [controller replay](graphics-v0.11.0/README.md#reproduction) to measure the VSync-off policy.
 
 ## Compare saved runs
 

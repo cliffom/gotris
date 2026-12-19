@@ -60,7 +60,7 @@ func TestFocusReturn(t *testing.T) {
 	interrupt := controls{interrupted: true}
 	for _, g := range []game{newGame(), {help: true}, {over: true}, {paused: true}, {paused: true, help: true}} {
 		before := g
-		if events := g.update(interrupt, maxFrameDelta); g != before || events != (gameEvents{}) {
+		if events := g.update(interrupt, frameStep); g != before || events != (gameEvents{}) {
 			t.Fatalf("focus return changed inactive game %+v: %+v", before, events)
 		}
 	}
@@ -72,7 +72,7 @@ func TestFocusReturn(t *testing.T) {
 		before := g
 		want := before
 		want.paused = true
-		if events := g.update(interrupt, maxFrameDelta); g != want || events != (gameEvents{paused: true}) {
+		if events := g.update(interrupt, frameStep); g != want || events != (gameEvents{paused: true}) {
 			t.Fatalf("focus return should only pause (clearing=%t): %+v", clearing, events)
 		}
 		if events := g.update(controls{interrupted: true, pause: true}, frameStep); g != want || events != (gameEvents{}) {

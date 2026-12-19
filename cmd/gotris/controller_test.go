@@ -33,10 +33,10 @@ func TestControllerDisplay(t *testing.T) {
 				t.Fatal("VSync enabled during focused controller play")
 			}
 		}
-		time.Sleep(maxFrameDelta)
+		time.Sleep(vsyncRestoreDelay)
 		synctest.Wait()
 		if !ebiten.IsVsyncEnabled() {
-			t.Fatal("background rendering left uncapped")
+			t.Fatal("background rendering did not restore VSync")
 		}
 		display.update(true)
 		if ebiten.IsVsyncEnabled() {

@@ -165,9 +165,11 @@ func (p *playerInput) read(g *game, dt time.Duration, pressed, held func(graphic
 	if c.start || c.pause {
 		p.usingPad = start
 	} else if playing && (c.dx != 0 || c.down || c.rotate != 0 || c.drop || c.hold) {
+		// A tap buffered between ticks can already be released.
+		movement := b | pad.held
 		p.usingPad = b&(padA|padB|padUp|padLB|padRB) != 0 ||
-			c.dx != 0 && pad.held&(padLeft|padRight) != 0 ||
-			c.down && pad.held&padDown != 0
+			c.dx != 0 && movement&(padLeft|padRight) != 0 ||
+			c.down && movement&padDown != 0
 	}
 	return c
 }

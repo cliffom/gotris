@@ -1,5 +1,7 @@
 # Gotris frame clock vs. AnimateFixed at 60 Hz
 
+This report covers Turbo Graphics v0.9.2. Use Gotris revision `4ed5f45` to reproduce the uncapped runs below. The [v0.11.0 report](../graphics-v0.11.0/README.md) covers the switch to a 120 FPS window cap.
+
 **Keep the Gotris frame clock.** Both clocks averaged 60 updates per second. With VSync on, `AnimateFixed` used about 3.9 times as much Go allocation volume and more than twice the CPU time in each comparison. It improved the p99 update interval in the first pass but fell behind in the second. With the macOS controller setting, it consistently reduced the p99 interval by about 0.8 ms at a much higher CPU and allocation cost.
 
 ## Windowed results
