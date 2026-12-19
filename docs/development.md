@@ -34,7 +34,9 @@ Gotris uses Turbo Graphics for drawing and keyboard input. It reads gamepads dir
 
 Solid blocks on the board and in the Next and Hold previews share the [block renderer](../cmd/gotris/draw.go). It draws six overlapping rectangles per block. The first two form the side edges. The remaining four draw the bottom lip, light center, colored face and ivory highlight. See the [v0.4.1 benchmarks](benchmarks/graphics-v0.4.1/README.md) for the effects of the library upgrade and the renderer change.
 
-At startup the renderer draws each cached 5×7 glyph and 11×11 ghost outline on a small Turbo Graphics canvas. It calls `ClearTransparent` before each drawing and `Sprite` to save an independent copy. The title and dimmed Hold label cache only the characters they need. The ghost uses one outline per piece color at 2× scale.
+At startup the renderer draws each cached 5×7 glyph and 11×11 ghost outline on a small Turbo Graphics canvas. It calls `ClearTransparent` before each drawing and `Sprite` to save an independent copy. The title and dimmed Hold label cache only the characters they need.
+
+The ghost uses one sprite per piece color at 2× scale. Each 12×11 sprite holds an 11×11 outline and one transparent column on the right. This lets Turbo Graphics draw each row in three groups of four source pixels. Keep the outline and its position independent of the padded width. `BenchmarkDrawGhost` measures the four sprite draws alone and `BenchmarkMove` measures the whole move. See the [v0.5.1 benchmarks](benchmarks/graphics-v0.5.1/README.md) for the comparison.
 
 The arcade glitch background reuses one 5×7 canvas for all its colored tiles. Each time the scene is painted, `drawGlyph` clears that canvas and draws a character. `DrawCanvas` immediately copies the opaque pixels to the screen at 2× scale. The renderer can then reuse the canvas for the next tile. The cyan and red title lettering still uses cached sprites.
 

@@ -54,7 +54,10 @@ var ghostSprites = newGhostSprites()
 
 func newGhostSprites() [len(colors)]*graphics.Sprite {
 	const side = (cell - 2*ghostInset) / ghostScale
-	canvas := newSpriteCanvas(side, side)
+	// Turbo Graphics expands 2× sprites four pixels at a time. Leave the
+	// extra column transparent so the outline keeps its original size.
+	const paddedWidth = (side + 3) / 4 * 4
+	canvas := newSpriteCanvas(paddedWidth, side)
 	var sprites [len(colors)]*graphics.Sprite
 	for _, kind := range allShapes {
 		canvas.ClearTransparent()

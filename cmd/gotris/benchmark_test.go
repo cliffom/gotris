@@ -105,6 +105,19 @@ func BenchmarkDraw(b *testing.B) {
 	}
 }
 
+// Draw the four ghost tiles of a vertical I without moving the active piece.
+func BenchmarkDrawGhost(b *testing.B) {
+	s := benchmarkCanvas()
+	sprite := ghostSprites[shapeI]
+	x := left + 5*cell + ghostInset
+	y := top + (visibleRows-4)*cell + ghostInset
+	for b.Loop() {
+		for i := range 4 {
+			s.DrawSprite(x, y+i*cell, sprite, ghostScale)
+		}
+	}
+}
+
 // Shift a vertical I back and forth over the well. Every move redraws all
 // four ghost tiles and the active piece without advancing the fall timer.
 func BenchmarkMove(b *testing.B) {
