@@ -1,0 +1,67 @@
+Run  polls  draws  uploads  redraws  catch-up  MiB  B/poll  allocations  GCs
+120-off-full 2398 2398 280 330 0 57.307 25058.63 2252734 4
+120-off-periodic 2398 2398 280 330 0 46.704 20422.30 1852559 3
+120-off-retained 1689 1689 280 330 0 25.439 15793.22 1011817 1
+120-on-control 2395 2395 280 330 0 59.026 25842.67 2304290 4
+120-on-full 2398 2398 280 330 0 59.210 25890.90 2312011 4
+120-on-periodic 2397 2397 280 330 1 48.582 21252.57 1910701 3
+120-on-retained 1689 1689 280 330 0 26.096 16201.13 1032563 1
+60-off-full 1200 1200 280 330 0 29.314 25615.39 1153136 2
+60-on-control 1200 1200 280 330 0 30.241 26425.21 1181149 2
+60-on-full 1200 1200 280 330 0 30.279 26458.37 1182902 2
+
+VSync on | bytes at 60 FPS, bytes at 120 FPS, difference, share of difference
+Exclusive subsystem totals
+Metal 18927408 36641608 17714200 58.393%
+Other Ebitengine 766728 1444656 677928 2.235%
+Other stacks 16808 5656 -11152 -0.037%
+UI 12039104 23994464 11955360 39.409%
+Overlapping call stacks
+Metal DrawTriangles 15576904 30561280 14984376 49.394%
+Turbo Draw 59688 66000 6312 0.021%
+Turbo Update 172416 344880 172464 0.569%
+objc.ID.Send 22954504 44831320 21876816 72.114%
+purego 26550272 52006008 25455736 83.912%
+Largest increases by nearest library frame (bytes)
+2327968 internal/graphicsdriver/metal/mtl.RenderCommandEncoder.SetFragmentTexture mtl_darwin.go:947
+1849728 internal/cocoa.NSAutoreleasePool_new api_cocoa_darwin.go:212
+1839008 internal/cocoa.NSAutoreleasePool.Release api_cocoa_darwin.go:216
+918752 internal/graphicsdriver/metal/mtl.RenderCommandEncoder.SetViewport mtl_darwin.go:914
+862560 internal/graphicsdriver/metal.adjustUniformVariablesLayout graphics_darwin.go:897
+806000 internal/graphicsdriver/metal/mtl.RenderCommandEncoder.SetScissorRect mtl_darwin.go:921
+748496 internal/graphicsdriver/metal/mtl.RenderCommandEncoder.DrawIndexedPrimitives mtl_darwin.go:973
+661296 internal/graphicsdriver/metal/mtl.RenderCommandEncoder.SetVertexBuffer mtl_darwin.go:929
+651712 internal/graphicsdriver/metal/mtl.CommandBuffer.RenderCommandEncoderWithDescriptor mtl_darwin.go:856
+633488 internal/graphicsdriver/metal/mtl.RenderCommandEncoder.SetFragmentBytes mtl_darwin.go:940
+631600 internal/graphicsdriver/metal/mtl.RenderCommandEncoder.SetVertexBytes mtl_darwin.go:936
+560536 internal/graphicsdriver/metal/mtl.CommandBuffer.Status mtl_darwin.go:820
+546288 internal/graphicsdriver/metal/mtl.RenderCommandEncoder.SetRenderPipelineState mtl_darwin.go:910
+517632 internal/glfw.(*Window).platformWindowFocused cocoa_window_darwin.go:1565
+
+VSync off | bytes at 60 FPS, bytes at 120 FPS, difference, share of difference
+Exclusive subsystem totals
+Metal 18372056 35483816 17111760 58.298%
+Other Ebitengine 638880 1182256 543376 1.851%
+Other stacks 140056 273752 133696 0.455%
+UI 11587472 23150768 11563296 39.395%
+Overlapping call stacks
+Metal DrawTriangles 15272528 29943904 14671376 49.984%
+Turbo Draw 60856 66408 5552 0.019%
+Turbo Update 172864 344224 171360 0.584%
+objc.ID.Send 21895928 42715432 20819504 70.930%
+purego 25620888 50161624 24540736 83.608%
+Largest increases by nearest library frame (bytes)
+2325888 internal/graphicsdriver/metal/mtl.RenderCommandEncoder.SetFragmentTexture mtl_darwin.go:947
+1844568 internal/cocoa.NSAutoreleasePool_new api_cocoa_darwin.go:212
+1838632 internal/cocoa.NSAutoreleasePool.Release api_cocoa_darwin.go:216
+918648 internal/graphicsdriver/metal/mtl.RenderCommandEncoder.SetViewport mtl_darwin.go:914
+861360 internal/graphicsdriver/metal.adjustUniformVariablesLayout graphics_darwin.go:897
+803720 internal/graphicsdriver/metal/mtl.RenderCommandEncoder.SetScissorRect mtl_darwin.go:921
+746296 internal/graphicsdriver/metal/mtl.RenderCommandEncoder.DrawIndexedPrimitives mtl_darwin.go:973
+660376 internal/graphicsdriver/metal/mtl.RenderCommandEncoder.SetVertexBuffer mtl_darwin.go:929
+650352 internal/graphicsdriver/metal/mtl.CommandBuffer.RenderCommandEncoderWithDescriptor mtl_darwin.go:856
+634016 internal/graphicsdriver/metal/mtl.RenderCommandEncoder.SetVertexBytes mtl_darwin.go:936
+631448 internal/graphicsdriver/metal/mtl.RenderCommandEncoder.SetFragmentBytes mtl_darwin.go:940
+545528 internal/graphicsdriver/metal/mtl.RenderCommandEncoder.SetRenderPipelineState mtl_darwin.go:910
+518848 internal/graphicsdriver/metal/mtl.CommandBuffer.Status mtl_darwin.go:820
+516448 internal/glfw.(*Window).platformWindowFocused cocoa_window_darwin.go:1565

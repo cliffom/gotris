@@ -1,0 +1,10 @@
+cap=120 vsync=true rate=1 seconds=19.985180 polls=1689 draws=1689 uploads=280 pad_polls=0 total_B=27363704 objects=1032563 gc=1 pause_ns=37584
+stack_B=27369280 stack_objects=774821
+frames=1200 redraws=330
+catchup_ticks=0
+cadence n=600 mean=16.6428 p50=16.6663 p95=27.2774 p99=27.9246 max=28.0813 ms >16.67ms=298 >25ms=35
+work n=600 mean=0.0051 p50=0.0017 p95=0.0134 p99=0.0702 max=0.1126 ms >16.67ms=0 >25ms=0
+cadence n=600 mean=16.6658 p50=16.6637 p95=27.0842 p99=27.9948 max=28.3923 ms >16.67ms=297 >25ms=35
+work n=600 mean=0.0053 p50=0.0017 p95=0.0137 p99=0.0617 max=0.2325 ms >16.67ms=0 >25ms=0
+all cadence n=1200 mean=16.6543 p50=16.6652 p95=27.1136 p99=27.9638 max=28.3923 ms >16.67ms=595 >25ms=70
+all work n=1200 mean=0.0052 p50=0.0017 p95=0.0136 p99=0.0617 max=0.2325 ms >16.67ms=0 >25ms=0

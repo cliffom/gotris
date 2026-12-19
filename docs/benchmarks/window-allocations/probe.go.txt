@@ -1,0 +1,101 @@
+package main
+
+import (
+	"encoding/csv"
+	"fmt"
+	"os"
+	"runtime"
+	"strconv"
+	"strings"
+	"time"
+
+	graphics "github.com/cliffom/turbo-graphics"
+	"github.com/hajimehoshi/ebiten/v2"
+)
+
+var probeFPS, _ = strconv.Atoi(os.Getenv("CAP"))
+var profileData [2]struct {
+	m                                runtime.MemStats
+	t                                time.Time
+	vsync                            bool
+	updates, draws, uploads, pads, n int
+	records                          [16384]runtime.MemProfileRecord
+}
+
+func probeBoundary(i int) {
+	s := &profileData[i]
+	s.updates, s.draws, s.uploads, s.pads = graphics.ProbeUpdates, graphics.ProbeDraws, graphics.ProbeUploads, graphics.ProbePads
+	s.vsync = ebiten.IsVsyncEnabled()
+	if i == 1 {
+		s.t = time.Now()
+		runtime.ReadMemStats(&s.m)
+	}
+	runtime.GC()
+	runtime.GC()
+	if runtime.MemProfileRate == 1 {
+		var ok bool
+		s.n, ok = runtime.MemProfile(s.records[:], true)
+		if !ok {
+			panic("too many records")
+		}
+	}
+	if i == 0 {
+		runtime.ReadMemStats(&s.m)
+		s.t = time.Now()
+	}
+}
+
+func probeReport() {
+	a, b := &profileData[0], &profileData[1]
+	if a.vsync != b.vsync || b.vsync != (os.Getenv("GOTRIS_PERF") == "fixed") {
+		panic("VSync mismatch")
+	}
+	fmt.Printf("cap=%d vsync=%t rate=%d seconds=%.6f polls=%d draws=%d uploads=%d pad_polls=%d total_B=%d objects=%d gc=%d pause_ns=%d\n", probeFPS, b.vsync, runtime.MemProfileRate, b.t.Sub(a.t).Seconds(), b.updates-a.updates, b.draws-a.draws, b.uploads-a.uploads, b.pads-a.pads, b.m.TotalAlloc-a.m.TotalAlloc, b.m.Mallocs-a.m.Mallocs, b.m.NumGC-a.m.NumGC, b.m.PauseTotalNs-a.m.PauseTotalNs)
+	if runtime.MemProfileRate != 1 {
+		return
+	}
+	type pair struct{ bytes, objects int64 }
+	stacks := make(map[[32]uintptr]pair)
+	for i := range profileData {
+		s := &profileData[i]
+		for _, r := range s.records[:s.n] {
+			v := stacks[r.Stack0]
+			sign := int64(i*2 - 1)
+			stacks[r.Stack0] = pair{v.bytes + sign*r.AllocBytes, v.objects + sign*r.AllocObjects}
+		}
+	}
+	f, err := os.Create(os.Getenv("OUT") + ".csv")
+	if err != nil {
+		panic(err)
+	}
+	w := csv.NewWriter(f)
+	w.Write([]string{"bytes", "objects", "stack"})
+	var sum, num int64
+	for k, v := range stacks {
+		if v.objects == 0 && v.bytes == 0 {
+			continue
+		}
+		sum += v.bytes
+		num += v.objects
+		r := runtime.MemProfileRecord{Stack0: k}
+		fs := runtime.CallersFrames(r.Stack())
+		var frames []string
+		for {
+			fr, more := fs.Next()
+			file := fr.File[strings.LastIndex(fr.File, "/")+1:]
+			frames = append(frames, fmt.Sprintf("%s %s:%d", fr.Function, file, fr.Line))
+			if !more {
+				break
+			}
+		}
+		w.Write([]string{fmt.Sprint(v.bytes), fmt.Sprint(v.objects), strings.Join(frames, ";")})
+	}
+	w.Flush()
+	if err := w.Error(); err != nil {
+		panic(err)
+	}
+	if err := f.Close(); err != nil {
+		panic(err)
+	}
+	fmt.Printf("stack_B=%d stack_objects=%d\n", sum, num)
+}

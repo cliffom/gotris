@@ -1,0 +1,59 @@
+package main
+
+import (
+	"encoding/csv"
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+
+	"github.com/google/pprof/profile"
+)
+
+func check(err error) {
+	if err != nil {
+		panic(err)
+	}
+}
+
+func n(s string) int64 { v, err := strconv.ParseInt(s, 10, 64); check(err); return v }
+
+func main() {
+	for _, src := range os.Args[1:] {
+		f, err := os.Open(src)
+		check(err)
+		all, err := csv.NewReader(f).ReadAll()
+		check(err)
+		f.Close()
+		p := &profile.Profile{SampleType: []*profile.ValueType{{Type: "alloc_objects", Unit: "count"}, {Type: "alloc_space", Unit: "bytes"}}, DefaultSampleType: "alloc_space", PeriodType: &profile.ValueType{Type: "space", Unit: "bytes"}, Period: 1}
+		funcs := map[string]*profile.Function{}
+		locs := map[string]*profile.Location{}
+		for _, row := range all[1:] {
+			s := &profile.Sample{Value: []int64{n(row[1]), n(row[0])}}
+			for _, frame := range strings.Split(row[2], ";") {
+				if locs[frame] == nil {
+					space := strings.LastIndex(frame, " ")
+					colon := strings.LastIndex(frame, ":")
+					name, file := frame[:space], frame[space+1:colon]
+					if funcs[name] == nil {
+						fn := &profile.Function{ID: uint64(len(funcs) + 1), Name: name, SystemName: name, Filename: file}
+						funcs[name] = fn
+						p.Function = append(p.Function, fn)
+					}
+					loc := &profile.Location{ID: uint64(len(locs) + 1), Line: []profile.Line{{Function: funcs[name], Line: n(frame[colon+1:])}}}
+					locs[frame] = loc
+					p.Location = append(p.Location, loc)
+				}
+				s.Location = append(s.Location, locs[frame])
+			}
+			p.Sample = append(p.Sample, s)
+		}
+		check(p.CheckValid())
+		out := strings.TrimSuffix(src, ".csv") + ".pprof"
+		w, err := os.Create(out)
+		check(err)
+		check(p.Write(w))
+		check(w.Close())
+		fmt.Println(out, len(p.Sample))
+	}
+}

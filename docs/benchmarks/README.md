@@ -1,5 +1,7 @@
 # Gotris benchmarks
 
+The [window allocation profiles](window-allocations/README.md) compare 60 and 120 FPS with both macOS VSync settings and test two ways to reduce drawing work while polling input at 120 Hz.
+
 The [v0.11.1 rendering comparison](graphics-v0.11.1/README.md) measures 2× lettering, ghost tiles and gameplay, plus a trial of cached 1× blocks.
 
 The [v0.11.0 report](graphics-v0.11.0/README.md) covers the move to 60 Hz fixed updates and a 120 FPS window cap. The [earlier clock comparison](animate-fixed/README.md) measured `AnimateFixed` on v0.9.2 without a window cap.
