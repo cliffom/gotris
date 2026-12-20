@@ -68,6 +68,8 @@ go test ./...
 
 Gotris uses Turbo Graphics `AnimateFixed` at 60 ticks per second with `MaxFPS: 120`. The window can sample controls twice per tick when the display keeps up. Turbo Graphics buffers button and key transitions until the next tick. A tap can register even if the button has already been released. A disconnect can arrive with a new controller already connected.
 
+[Turbo Graphics v0.11.2](https://github.com/cliffom/turbo-graphics/releases/tag/v0.11.2) reuses an unchanged window image for up to three consecutive draws. A changed canvas, a new target or viewport, or a return to focus triggers an immediate repaint. The [release comparison](benchmarks/graphics-v0.11.2/README.md) measures the effect on window allocations and controller latency.
+
 Each tick updates input, gameplay and sound. The renderer compares the last picture with the final state after each batch of ticks. An unchanged frame reuses the canvas. The live game distributes fractional nanoseconds across ticks so 30 ticks take exactly 500 ms. The benchmark and reference replay retain their original 16,666,666 ns step for comparisons across versions.
 
 Turbo Graphics suspends callbacks while the window is unfocused. Returning to the window or encountering a gap longer than 250 ms pauses active play through `Input.Interrupted()`. On macOS, Gotris disables VSync during focused controller play and restores it on focus loss, disconnect or exit.

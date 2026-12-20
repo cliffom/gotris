@@ -1,5 +1,7 @@
 # Gotris benchmarks
 
+The [v0.11.2 release comparison](graphics-v0.11.2/README.md) measures window allocations and controller latency against v0.11.1 using both published releases.
+
 The [controller latency comparison](periodic-input/README.md) measures scheduled gamepad presses through Metal presentation at 120 FPS with stock Turbo Graphics v0.11.1 and periodic redraw.
 
 The [window allocation profiles](window-allocations/README.md) compare 60 and 120 FPS with both macOS VSync settings and test two ways to reduce drawing work while polling input at 120 Hz.
