@@ -22,6 +22,11 @@ const (
 	holdPreview    = 26
 	previewSpacing = 54
 
+	// Column centers shared by the score headings and their values.
+	scoreCenter = 106
+	rowsCenter  = 60
+	levelCenter = 152
+
 	helpKey   = "H"
 	helpTitle = "CONTROLS"
 	muteKey   = "M"
@@ -56,7 +61,8 @@ var keyHints = [...]struct{ key, action string }{
 	{"C", holdLabel}, {"P", "PAUSE"}, {muteKey, ""}, {"R", "RESET"}, {"ESC", "QUIT"},
 }
 
-func backdrop(s *graphics.Canvas, scene scenery) {
+func (r *renderer) backdrop(scene scenery) {
+	s := r.screen
 	landscape(s, scene)
 	if scene == glitch {
 		label(s, 139, 73, 6, gameTitle, glitchCyanFont)
@@ -70,12 +76,7 @@ func backdrop(s *graphics.Canvas, scene scenery) {
 		corruptSky(s)
 	}
 	panel(s, left-10, top-10, cols*cell+20, visibleRows*cell+20)
-	panel(s, 38, 166, 212, 232)
-	label(s, 144, 185, 2, scoreLabel, lilacFont)
-	s.Line(60, 245, 227, 245, 0x38375f)
-	label(s, 98, 260, 2, rowsLabel, lilacFont)
-	label(s, 190, 260, 2, levelLabel, lilacFont)
-	s.Line(60, 319, 227, 319, 0x38375f)
+	drawScoreFrame(r.score)
 
 	panel(s, 650, 36, 212, 416)
 	label(s, previewX, 54, 3, nextLabel, goldFont)
@@ -87,6 +88,16 @@ func backdrop(s *graphics.Canvas, scene scenery) {
 	label(s, 157, 547, 2, "HELP", ivoryFont)
 }
 
+func drawScoreFrame(s *graphics.Canvas) {
+	size := s.Size()
+	panel(s, 0, 0, size.X, size.Y)
+	label(s, scoreCenter, 19, 2, scoreLabel, lilacFont)
+	s.Line(22, 79, size.X-23, 79, 0x38375f)
+	label(s, rowsCenter, 94, 2, rowsLabel, lilacFont)
+	label(s, levelCenter, 94, 2, levelLabel, lilacFont)
+	s.Line(22, 153, size.X-23, 153, 0x38375f)
+}
+
 func muteAction(muted bool) string {
 	if muted {
 		return "UNMUTE"
@@ -95,19 +106,20 @@ func muteAction(muted bool) string {
 }
 
 func drawHelp(s *graphics.Canvas, muted bool) {
-	panel(s, left, 100, cols*cell, 412)
-	label(s, width/2, 125, 3, helpTitle, goldFont)
-	s.Line(342, 162, 557, 162, 0x38375f)
+	size := s.Size()
+	panel(s, 0, 0, size.X, size.Y)
+	label(s, size.X/2, 25, 3, helpTitle, goldFont)
+	s.Line(32, 62, size.X-33, 62, 0x38375f)
 	for i, hint := range keyHints {
-		y := 176 + i*23
+		y := 76 + i*23
 		if hint.key == muteKey {
 			hint.action = muteAction(muted)
 		}
-		label(s, 383, y, 2, hint.key, goldFont)
-		label(s, 495, y, 2, hint.action, ivoryFont)
+		label(s, 73, y, 2, hint.key, goldFont)
+		label(s, 185, y, 2, hint.action, ivoryFont)
 	}
-	s.Line(342, 457, 557, 457, 0x38375f)
-	label(s, width/2, 474, 2, helpKey+" TO CLOSE", lilacFont)
+	s.Line(32, 357, size.X-33, 357, 0x38375f)
+	label(s, size.X/2, 374, 2, helpKey+" TO CLOSE", lilacFont)
 }
 
 // One label at a time, with room for "PERFECT 4 +" and a 64-bit score.
@@ -160,59 +172,60 @@ func scoreField(s *graphics.Canvas, center, y, maxScale, fieldWidth int, text st
 
 func drawScore(s *graphics.Canvas, g, prev *game) {
 	const (
-		scoreLeft, scoreRight = 52, 236
-		statsLeft, statsRight = 48, 240
-		bonusLeft, bonusRight = 46, 241
-		comboCenter           = 96
+		scoreLeft, scoreRight = 14, 198
+		statsLeft, statsRight = 10, 202
+		bonusLeft, bonusRight = 8, 203
+		comboCenter           = 58
 	)
 	var buf scoreText
 	if prev == nil || g.score != prev.score {
-		s.FillRectangle(scoreLeft, 206, scoreRight, 236, night)
-		scoreField(s, 144, 211, 3, scoreRight-scoreLeft+1, string(buf.number(g.score, 6)), ivoryFont)
+		s.FillRectangle(scoreLeft, 40, scoreRight, 70, night)
+		scoreField(s, scoreCenter, 45, 3, scoreRight-scoreLeft+1, string(buf.number(g.score, 6)), ivoryFont)
 	}
 	if prev == nil || g.lines != prev.lines {
-		s.FillRectangle(statsLeft, 278, statsRight, 310, night)
-		scoreField(s, 98, 285, 3, (statsRight-statsLeft)/2, string(buf.number(g.lines, 2)), ivoryFont)
-		scoreField(s, 190, 285, 3, (statsRight-statsLeft)/2, string(buf.number(g.level(), 2)), goldFont)
+		s.FillRectangle(statsLeft, 112, statsRight, 144, night)
+		scoreField(s, rowsCenter, 119, 3, (statsRight-statsLeft)/2, string(buf.number(g.lines, 2)), ivoryFont)
+		scoreField(s, levelCenter, 119, 3, (statsRight-statsLeft)/2, string(buf.number(g.level(), 2)), goldFont)
 	}
 	if prev != nil && g.clearStreak == prev.clearStreak &&
 		g.backToBack == prev.backToBack && g.lastAward == prev.lastAward {
 		return
 	}
-	s.FillRectangle(bonusLeft, 327, bonusRight, 387, night)
-	scoreField(s, comboCenter, 335, 2, 2*(comboCenter-bonusLeft), string(buf.combo(g.clearStreak)), lilacFont)
+	s.FillRectangle(bonusLeft, 161, bonusRight, 221, night)
+	scoreField(s, comboCenter, 169, 2, 2*(comboCenter-bonusLeft), string(buf.combo(g.clearStreak)), lilacFont)
 	if g.backToBack {
-		label(s, 198, 335, 2, backToBackOn, goldFont)
+		label(s, 160, 169, 2, backToBackOn, goldFont)
 	} else {
-		label(s, 198, 335, 2, backToBackOff, lilacFont)
+		label(s, 160, 169, 2, backToBackOff, lilacFont)
 	}
 	if g.lastAward.points > 0 {
-		scoreField(s, 144, 364, 2, bonusRight-bonusLeft+1, string(buf.award(g.lastAward)), goldFont)
+		scoreField(s, scoreCenter, 198, 2, bonusRight-bonusLeft+1, string(buf.award(g.lastAward)), goldFont)
 	}
 }
 
-func drawMessage(s *graphics.Canvas, g *game) {
+func (r *renderer) drawOverlay(g *game) {
 	switch {
 	case g.help:
-		drawHelp(s, g.muted)
+		drawHelp(r.help, g.muted)
 	case g.ready:
-		message(s, readyTitle, readyHelp)
+		message(r.prompt, readyTitle, readyHelp)
 	case g.paused:
-		message(s, pausedTitle, pausedHelp)
+		message(r.prompt, pausedTitle, pausedHelp)
 	case g.over:
-		message(s, gameOverTitle, gameOverHelp)
+		message(r.prompt, gameOverTitle, gameOverHelp)
 	}
 }
 
 func message(s *graphics.Canvas, title, help string) {
-	panel(s, width/2-137, 254, 274, 104)
-	label(s, width/2, 278, 3, title, goldFont)
-	label(s, width/2, 319, 2, help, ivoryFont)
+	size := s.Size()
+	panel(s, 0, 0, size.X, size.Y)
+	label(s, size.X/2, 24, 3, title, goldFont)
+	label(s, size.X/2, 65, 2, help, ivoryFont)
 }
 
 func (r *renderer) drawPanels(g, prev *game) {
 	s := r.screen
-	drawScore(s, g, prev)
+	drawScore(r.score, g, prev)
 	if prev == nil || g.muted != prev.muted {
 		panel(s, 82, 480, 124, 44)
 		label(s, 107, 495, 2, muteKey, goldFont)

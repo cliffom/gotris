@@ -22,14 +22,17 @@ const (
 type renderer struct {
 	screen *graphics.Canvas
 	field  *graphics.Canvas
+	score  *graphics.Canvas
+	help   *graphics.Canvas
+	prompt *graphics.Canvas
 	hold   *graphics.Canvas
 	next   [previewCount]*graphics.Canvas
 }
 
 func newRenderer(screen *graphics.Canvas) *renderer {
 	// All bounds come from the fixed layout. An invalid view is a programming error.
-	view := func(bounds image.Rectangle) *graphics.Canvas {
-		v, err := screen.View(bounds)
+	view := func(parent *graphics.Canvas, x, y, w, h int) *graphics.Canvas {
+		v, err := parent.View(image.Rect(x, y, x+w, y+h))
 		if err != nil {
 			panic(err)
 		}
@@ -37,11 +40,20 @@ func newRenderer(screen *graphics.Canvas) *renderer {
 	}
 	// Every spawn orientation fits in four columns and two rows.
 	slot := func(y, size int) *graphics.Canvas {
-		return view(image.Rect(previewX-2*size, y-size, previewX+2*size, y+size))
+		return view(screen, previewX-2*size, y-size, 4*size, 2*size)
+	}
+	field := view(screen, left, top, cols*cell, visibleRows*cell)
+	// Both overlays are centered in playfield coordinates.
+	overlay := func(w, h int) *graphics.Canvas {
+		size := field.Size()
+		return view(field, (size.X-w)/2, (size.Y-h)/2, w, h)
 	}
 	r := &renderer{
 		screen: screen,
-		field:  view(image.Rect(left, top, left+cols*cell, top+visibleRows*cell)),
+		field:  field,
+		score:  view(screen, 38, 166, 212, 232),
+		help:   overlay(field.Size().X, 412),
+		prompt: overlay(274, 104),
 		hold:   slot(534, holdPreview),
 	}
 	r.next[0] = slot(122, largePreview)
@@ -183,7 +195,7 @@ func (r *renderer) draw(g *game) {
 // The canvas retains pixels. A nil previous state requests a full repaint.
 func (r *renderer) drawChanges(g, prev *game) {
 	if prev == nil || g.scenery() != prev.scenery() {
-		backdrop(r.screen, g.scenery())
+		r.backdrop(g.scenery())
 		prev = nil // The new backdrop also covered every tile and panel.
 	}
 	r.drawForeground(g, prev)
@@ -192,7 +204,7 @@ func (r *renderer) drawChanges(g, prev *game) {
 func (r *renderer) drawForeground(g, prev *game) {
 	r.drawPanels(g, prev)
 	drawField(r.field, g, prev)
-	drawMessage(r.screen, g)
+	r.drawOverlay(g)
 }
 
 func drawField(s *graphics.Canvas, g, prev *game) {

@@ -1,0 +1,46 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkNewRenderer-16 1643524 219.1 ns/op 1064 B/op 23 allocs/op
+BenchmarkMove-16 106904 3385 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2120 169617 ns/op 0 B/op 0 allocs/op
+BenchmarkDrawOverlay/Help-16 6016 61116 ns/op 0 B/op 0 allocs/op
+BenchmarkDrawOverlay/Pause-16 40494 8912 ns/op 0 B/op 0 allocs/op
+BenchmarkLabel2x-16 1700962 213.3 ns/op 0 B/op 0 allocs/op
+BenchmarkDrawScore-16 145822 2429 ns/op 0 B/op 0 allocs/op
+BenchmarkNewRenderer-16 1536579 239.5 ns/op 1064 B/op 23 allocs/op
+BenchmarkMove-16 105981 3420 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2049 168846 ns/op 0 B/op 0 allocs/op
+BenchmarkDrawOverlay/Help-16 6026 61078 ns/op 0 B/op 0 allocs/op
+BenchmarkDrawOverlay/Pause-16 40287 8876 ns/op 0 B/op 0 allocs/op
+BenchmarkLabel2x-16 1677664 214.1 ns/op 0 B/op 0 allocs/op
+BenchmarkDrawScore-16 147771 2456 ns/op 0 B/op 0 allocs/op
+BenchmarkNewRenderer-16 1684647 213.3 ns/op 1064 B/op 23 allocs/op
+BenchmarkMove-16 106744 3379 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2149 168022 ns/op 0 B/op 0 allocs/op
+BenchmarkDrawOverlay/Help-16 5894 61232 ns/op 0 B/op 0 allocs/op
+BenchmarkDrawOverlay/Pause-16 40406 8937 ns/op 0 B/op 0 allocs/op
+BenchmarkLabel2x-16 1654873 217.5 ns/op 0 B/op 0 allocs/op
+BenchmarkDrawScore-16 145358 2410 ns/op 0 B/op 0 allocs/op
+BenchmarkNewRenderer-16 1673911 214.0 ns/op 1064 B/op 23 allocs/op
+BenchmarkMove-16 107448 3370 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2144 167744 ns/op 0 B/op 0 allocs/op
+BenchmarkDrawOverlay/Help-16 6024 62017 ns/op 0 B/op 0 allocs/op
+BenchmarkDrawOverlay/Pause-16 40838 8832 ns/op 0 B/op 0 allocs/op
+BenchmarkLabel2x-16 1653354 218.5 ns/op 0 B/op 0 allocs/op
+BenchmarkDrawScore-16 148891 2440 ns/op 0 B/op 0 allocs/op
+BenchmarkNewRenderer-16 1587238 223.7 ns/op 1064 B/op 23 allocs/op
+BenchmarkMove-16 103984 3449 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2116 169626 ns/op 0 B/op 0 allocs/op
+BenchmarkDrawOverlay/Help-16 5984 61493 ns/op 0 B/op 0 allocs/op
+BenchmarkDrawOverlay/Pause-16 40282 8976 ns/op 0 B/op 0 allocs/op
+BenchmarkLabel2x-16 1679925 212.6 ns/op 0 B/op 0 allocs/op
+BenchmarkDrawScore-16 145014 2437 ns/op 0 B/op 0 allocs/op
+BenchmarkNewRenderer-16 1621196 221.1 ns/op 1064 B/op 23 allocs/op
+BenchmarkMove-16 104652 3412 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2126 169990 ns/op 0 B/op 0 allocs/op
+BenchmarkDrawOverlay/Help-16 5868 62173 ns/op 0 B/op 0 allocs/op
+BenchmarkDrawOverlay/Pause-16 40094 8988 ns/op 0 B/op 0 allocs/op
+BenchmarkLabel2x-16 1689342 214.3 ns/op 0 B/op 0 allocs/op
+BenchmarkDrawScore-16 148197 2435 ns/op 0 B/op 0 allocs/op
