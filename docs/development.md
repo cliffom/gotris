@@ -16,6 +16,14 @@ cd cmd/gotris
 tgo main.go
 ```
 
+## Regenerate the gameplay demo
+
+Run `make demo` from the repository root with `ffmpeg` on your `PATH`. The FFmpeg build needs the `libx264rgb`, `libx264` and AAC encoders and the `palettegen` and `paletteuse` filters.
+
+The target plays a fixed 13-second sequence offscreen using the current game renderer and sound effects. It replaces the [looping 30 fps GIF](images/gotris-gameplay.gif) and [60 fps MP4 with sound](videos/gotris-gameplay.mp4) only after both encodes succeed. Neither file needs to exist beforehand.
+
+To change the sequence, edit the starting board, pieces and timed controls in [demo_test.go](../cmd/gotris/demo_test.go). Regular Go tests check that the replay ends with a four-row perfect clear without running FFmpeg.
+
 ## Source layout
 
 The game is a single Go command in [cmd/gotris](../cmd/gotris/). Tests live beside the files they exercise.

@@ -27,8 +27,9 @@ If you have Make installed, run these commands from the repository root.
 | `make` or `make build` | Build Gotris in `bin/` |
 | `make run` | Launch the game from source |
 | `make test` | Run all Go tests |
+| `make demo` | [Regenerate the gameplay GIF and MP4](docs/development.md#regenerate-the-gameplay-demo) with FFmpeg |
 | `make bench` | Run the offscreen benchmarks and report timing and memory allocations |
-f| `make bench-all` | Run the full suite, including three windowed replays, and [save results](docs/benchmarks/README.md#compare-saved-runs) in `benchmark-results/` |
+| `make bench-all` | Run the full suite, including three windowed replays, and [save results](docs/benchmarks/README.md#compare-saved-runs) in `benchmark-results/` |
 | `make bench-compare` | Compare the two most recent completed `bench-all` runs and save the table in `benchmark-results/` |
 | `make clean` | Remove the Gotris binaries from `bin/` |
 
