@@ -18,7 +18,9 @@ tgo main.go
 
 ## Check a change
 
-Run `make check` to run all tests, check Go formatting with `gofmt -l cmd`, verify `go.mod` and `go.sum` with `go mod tidy -diff`, and run `go vet ./...`. The checks leave source files, module files and saved visual references unchanged. They require neither FFmpeg nor a game window.
+The [Go checks workflow](../.github/workflows/check.yml) runs `make check` on macOS for pushes to `main` and for pull requests. Use the same command locally.
+
+`make check` runs all tests, checks Go formatting with `gofmt -l cmd`, verifies `go.mod` and `go.sum` with `go mod tidy -diff`, and runs `go vet ./...`. The checks leave source files, module files and saved visual references unchanged. They require neither FFmpeg nor a game window.
 
 Use `make test` for just the test suite. It includes the render comparison and the gameplay replay.
 
