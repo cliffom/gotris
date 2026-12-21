@@ -2,7 +2,7 @@ GO ?= go
 GAME := ./cmd/gotris
 BENCH = $(GO) test -run '^$$' -bench . -benchmem $(GAME)
 
-.PHONY: build clean test update-render-hashes demo bench bench-all bench-compare run
+.PHONY: build clean test refresh update-render-hashes demo bench bench-all bench-compare run
 
 build:
 	$(GO) build -o bin/ $(GAME)
@@ -12,6 +12,8 @@ clean:
 
 test:
 	$(GO) test ./...
+
+refresh: demo update-render-hashes
 
 update-render-hashes:
 	$(GO) test -count=1 -run '^TestRenderHashes$$' $(GAME) -args -update-render-hashes

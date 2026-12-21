@@ -73,6 +73,8 @@ git diff -- cmd/gotris/testdata/render_hashes.txt
 make test
 ```
 
+To update the [gameplay GIF and MP4](#regenerate-the-gameplay-demo) at the same time, use `make refresh` in place of `make update-render-hashes`. This requires FFmpeg.
+
 Without Make, run `go test -count=1 -run '^TestRenderHashes$' ./cmd/gotris -args -update-render-hashes` to regenerate the hashes.
 
 ## Performance

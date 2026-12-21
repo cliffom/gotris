@@ -27,6 +27,7 @@ If you have Make installed, run these commands from the repository root.
 | `make` or `make build` | Build Gotris in `bin/` |
 | `make run` | Launch the game from source |
 | `make test` | Run all Go tests |
+| `make refresh` | Regenerate the render hashes and both gameplay demos (requires FFmpeg) |
 | `make update-render-hashes` | Regenerate the [render hashes](docs/development.md#checking-a-turbo-graphics-upgrade) after an intentional visual change |
 | `make demo` | [Regenerate the gameplay GIF and MP4](docs/development.md#regenerate-the-gameplay-demo) with FFmpeg |
 | `make bench` | Run the offscreen benchmarks and report timing and memory allocations |
