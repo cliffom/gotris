@@ -42,7 +42,7 @@ func benchmarkRenderer() *renderer {
 	return r
 }
 
-// Measure the one-time cost of attaching all eleven views to an existing screen.
+// Measure the one-time cost of attaching all fifteen views to an existing screen.
 func BenchmarkNewRenderer(b *testing.B) {
 	screen := benchmarkCanvas()
 	for b.Loop() {
@@ -56,6 +56,19 @@ func BenchmarkDrawPreviews(b *testing.B) {
 	g := benchmarkGame(0)
 	for b.Loop() {
 		r.drawPreviews(&g, nil)
+	}
+}
+
+// Alternate Mute and Unmute while all other panel contents stay unchanged.
+func BenchmarkMuteButton(b *testing.B) {
+	r := benchmarkRenderer()
+	on, off := benchmarkGame(0), benchmarkGame(0)
+	off.muted = true
+	r.drawPanels(&on, nil)
+	prev, g := &on, &off
+	for b.Loop() {
+		r.drawPanels(g, prev)
+		prev, g = g, prev
 	}
 }
 

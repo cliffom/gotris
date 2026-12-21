@@ -1,0 +1,40 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkNewRenderer-16 1218770 294.7 ns/op 1448 B/op 31 allocs/op
+BenchmarkDrawPreviews-16 50505 7130 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 152274 2348 ns/op 0 B/op 0 allocs/op
+BenchmarkMove-16 107328 3394 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2124 169855 ns/op 0 B/op 0 allocs/op
+BenchmarkSkyChange/Sunset-16 957 375728 ns/op 16 B/op 1 allocs/op
+BenchmarkNewRenderer-16 1213932 297.3 ns/op 1448 B/op 31 allocs/op
+BenchmarkDrawPreviews-16 50268 7108 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 152725 2356 ns/op 0 B/op 0 allocs/op
+BenchmarkMove-16 106864 3398 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2154 169685 ns/op 0 B/op 0 allocs/op
+BenchmarkSkyChange/Sunset-16 960 373795 ns/op 16 B/op 1 allocs/op
+BenchmarkNewRenderer-16 1230883 291.9 ns/op 1448 B/op 31 allocs/op
+BenchmarkDrawPreviews-16 51240 7030 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 175893 2040 ns/op 0 B/op 0 allocs/op
+BenchmarkMove-16 105558 3414 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2152 167951 ns/op 0 B/op 0 allocs/op
+BenchmarkSkyChange/Sunset-16 970 373749 ns/op 16 B/op 1 allocs/op
+BenchmarkNewRenderer-16 1228236 292.6 ns/op 1448 B/op 31 allocs/op
+BenchmarkDrawPreviews-16 50739 7125 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 174848 2030 ns/op 0 B/op 0 allocs/op
+BenchmarkMove-16 105814 3385 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2139 169509 ns/op 0 B/op 0 allocs/op
+BenchmarkSkyChange/Sunset-16 920 374468 ns/op 16 B/op 1 allocs/op
+BenchmarkNewRenderer-16 1237972 290.9 ns/op 1448 B/op 31 allocs/op
+BenchmarkDrawPreviews-16 50334 7083 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 153372 2347 ns/op 0 B/op 0 allocs/op
+BenchmarkMove-16 107148 3375 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2178 168075 ns/op 0 B/op 0 allocs/op
+BenchmarkSkyChange/Sunset-16 967 374624 ns/op 16 B/op 1 allocs/op
+BenchmarkNewRenderer-16 1219014 295.0 ns/op 1448 B/op 31 allocs/op
+BenchmarkDrawPreviews-16 50773 7100 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 152923 2356 ns/op 0 B/op 0 allocs/op
+BenchmarkMove-16 105289 3422 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2152 168933 ns/op 0 B/op 0 allocs/op
+BenchmarkSkyChange/Sunset-16 962 376231 ns/op 16 B/op 1 allocs/op

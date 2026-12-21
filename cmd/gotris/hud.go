@@ -16,7 +16,6 @@ const (
 	levelLabel     = "LEVEL"
 	nextLabel      = "NEXT"
 	holdLabel      = "HOLD"
-	previewX       = 756
 	largePreview   = 40
 	smallPreview   = 24
 	holdPreview    = 26
@@ -75,22 +74,29 @@ func (r *renderer) backdrop(scene scenery) {
 	if scene == glitch {
 		corruptSky(s)
 	}
-	panel(s, left-10, top-10, cols*cell+20, visibleRows*cell+20)
+	panelAt(s, left-10, top-10, cols*cell+20, visibleRows*cell+20)
 	drawScoreFrame(r.score)
+	drawNextFrame(r.nextPanel)
+	panel(r.holdPanel)
+	drawButton(r.helpButton, helpKey, "HELP")
+}
 
-	panel(s, 650, 36, 212, 416)
-	label(s, previewX, 54, 3, nextLabel, goldFont)
-	s.Line(672, 170, 839, 170, 0x38375f)
-	panel(s, 650, 468, 212, 108)
+func drawNextFrame(s *graphics.Canvas) {
+	panel(s)
+	w := s.Size().X
+	label(s, w/2, 18, 3, nextLabel, goldFont)
+	s.Line(22, 134, w-23, 134, 0x38375f)
+}
 
-	panel(s, 82, 532, 124, 44)
-	label(s, 107, 547, 2, helpKey, goldFont)
-	label(s, 157, 547, 2, "HELP", ivoryFont)
+func drawButton(s *graphics.Canvas, key, action string) {
+	panel(s)
+	label(s, 25, 15, 2, key, goldFont)
+	label(s, 75, 15, 2, action, ivoryFont)
 }
 
 func drawScoreFrame(s *graphics.Canvas) {
 	size := s.Size()
-	panel(s, 0, 0, size.X, size.Y)
+	panel(s)
 	label(s, scoreCenter, 19, 2, scoreLabel, lilacFont)
 	s.Line(22, 79, size.X-23, 79, 0x38375f)
 	label(s, rowsCenter, 94, 2, rowsLabel, lilacFont)
@@ -107,7 +113,7 @@ func muteAction(muted bool) string {
 
 func drawHelp(s *graphics.Canvas, muted bool) {
 	size := s.Size()
-	panel(s, 0, 0, size.X, size.Y)
+	panel(s)
 	label(s, size.X/2, 25, 3, helpTitle, goldFont)
 	s.Line(32, 62, size.X-33, 62, 0x38375f)
 	for i, hint := range keyHints {
@@ -206,7 +212,7 @@ func drawScore(s *graphics.Canvas, g, prev *game) {
 func (r *renderer) drawOverlay(g *game) {
 	switch {
 	case g.help:
-		drawHelp(r.help, g.muted)
+		drawHelp(r.helpOverlay, g.muted)
 	case g.ready:
 		message(r.prompt, readyTitle, readyHelp)
 	case g.paused:
@@ -218,36 +224,33 @@ func (r *renderer) drawOverlay(g *game) {
 
 func message(s *graphics.Canvas, title, help string) {
 	size := s.Size()
-	panel(s, 0, 0, size.X, size.Y)
+	panel(s)
 	label(s, size.X/2, 24, 3, title, goldFont)
 	label(s, size.X/2, 65, 2, help, ivoryFont)
 }
 
 func (r *renderer) drawPanels(g, prev *game) {
-	s := r.screen
 	drawScore(r.score, g, prev)
 	if prev == nil || g.muted != prev.muted {
-		panel(s, 82, 480, 124, 44)
-		label(s, 107, 495, 2, muteKey, goldFont)
-		label(s, 157, 495, 2, muteAction(g.muted), ivoryFont)
+		drawButton(r.muteButton, muteKey, muteAction(g.muted))
 	}
 	if prev == nil || g.holdUsed != prev.holdUsed {
 		holdFont := lilacFont
 		if g.holdUsed {
 			holdFont = dimHoldFont
 		}
-		label(s, previewX, 486, 2, holdLabel, holdFont)
+		label(r.holdPanel, r.holdPanel.Size().X/2, 18, 2, holdLabel, holdFont)
 	}
 	r.drawPreviews(g, prev)
 }
 
 func (r *renderer) drawPreviews(g, prev *game) {
 	if prev == nil || g.held != prev.held {
-		preview(r.hold, g.held)
+		preview(r.holdSlot, g.held)
 	}
 	for i, kind := range g.next {
 		if prev == nil || kind != prev.next[i] {
-			preview(r.next[i], kind)
+			preview(r.nextSlots[i], kind)
 		}
 	}
 }

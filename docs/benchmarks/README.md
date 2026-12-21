@@ -1,5 +1,7 @@
 # Gotris benchmarks
 
+The [preview panel and button comparison](preview-panels/README.md) measures the move from eleven to fifteen cached views. It covers nested Next and Hold slots, toggling Mute and repainting the backdrop with the Help button.
+
 The [score and overlay comparison](hud-viewports/README.md) measures the cost of extending the renderer from eight to eleven cached views, including two nested playfield views for Help and game-state messages.
 
 The [v0.17.0 viewport comparison](graphics-v0.17.0/README.md) separates the dependency upgrade from the switch to cached playfield and preview views. It also measures renderer setup and repainting all seven preview slots.
