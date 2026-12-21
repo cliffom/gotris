@@ -1,5 +1,7 @@
 # Gotris benchmarks
 
+The [score and overlay comparison](hud-viewports/README.md) measures the cost of extending the renderer from eight to eleven cached views, including two nested playfield views for Help and game-state messages.
+
 The [v0.17.0 viewport comparison](graphics-v0.17.0/README.md) separates the dependency upgrade from the switch to cached playfield and preview views. It also measures renderer setup and repainting all seven preview slots.
 
 The [v0.16.0 rendering comparison](graphics-v0.16.0/README.md) covers the upgrade from v0.11.2, a custom fill experiment with the 5×7 font and possible uses for the new drawing APIs.

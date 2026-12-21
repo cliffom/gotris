@@ -50,20 +50,27 @@ Gotris uses the standalone [Turbo Graphics](https://github.com/cliffom/turbo-gra
 
 ## Cached viewports
 
-[`newRenderer`](../cmd/gotris/draw.go) calls [`Canvas.View` in Turbo Graphics v0.17.0](https://github.com/cliffom/turbo-graphics/blob/v0.17.0/canvas.go#L88-L119) once for each region of the 900×612 screen below. Each view shares the screen's pixels, starts at local (0, 0) and clips drawing to its own bounds.
+[`newRenderer`](../cmd/gotris/draw.go) creates eleven views with [`Canvas.View` in Turbo Graphics v0.17.0](https://github.com/cliffom/turbo-graphics/blob/v0.17.0/canvas.go#L88-L119). Each view shares the 900×612 screen's pixels, starts at local (0, 0) and clips drawing to its own bounds.
 
-| Region | Views | Pixels per view | Cell size |
-| --- | ---: | ---: | ---: |
-| Playfield | 1 | 280×560 | 28 |
-| First Next piece | 1 | 160×80 | 40 |
-| Remaining Next pieces | 5 | 96×48 | 24 |
-| Hold | 1 | 104×52 | 26 |
+| Region | Parent | Views | Pixels per view | Cell size |
+| --- | --- | ---: | ---: | ---: |
+| Playfield | Screen | 1 | 280×560 | 28 |
+| First Next piece | Screen | 1 | 160×80 | 40 |
+| Remaining Next pieces | Screen | 5 | 96×48 | 24 |
+| Hold | Screen | 1 | 104×52 | 26 |
+| Score panel | Screen | 1 | 212×232 | — |
+| Help | Playfield | 1 | 280×412 | — |
+| Ready, pause and game-over messages | Playfield | 1 | 274×104 | — |
 
 `drawField` places each visible tile at `(x*cell, y*cell)`. It clears the field after a message or on a full repaint. During play it redraws only changed tiles. [`drawPreviews`](../cmd/gotris/hud.go) skips unchanged slots. Each updated preview clears its own four-column, two-row view and centers the piece using the view's dimensions.
 
-The backdrop, panel borders, labels and messages use screen coordinates. A backdrop change overwrites the shared pixels, so the renderer repaints the entire foreground using the same views. The game presents the root screen with `AnimateFixed`, and the demo recorder and render tests read that same full canvas.
+The score panel uses one view for its border, headings and values. [`drawScoreFrame`](../cmd/gotris/hud.go) draws the static parts with the backdrop. During play, `drawScore` clears only changed groups of values and scales long labels to fit.
 
-[`BenchmarkNewRenderer` and `BenchmarkDrawPreviews`](../cmd/gotris/benchmark_test.go) measure setup and redraws separately. See the [v0.17.0 comparison](benchmarks/graphics-v0.17.0/README.md) for timings and allocations.
+Help and the shared message panel are centered inside the playfield. Their top-left corners are (0, 74) and (3, 228) in playfield coordinates. Help takes precedence over a message. Both views write directly into the board, so the renderer repaints the field before switching or dismissing an overlay.
+
+A backdrop change overwrites the shared pixels, so the renderer repaints the entire foreground using the same views. The game presents the root screen with `AnimateFixed`, and the demo recorder and render tests read that same full canvas.
+
+[`BenchmarkNewRenderer`](../cmd/gotris/benchmark_test.go) measures setup. `BenchmarkDrawPreviews`, `BenchmarkDrawScore` and `BenchmarkDrawOverlay` isolate redraws. See the [score and overlay benchmarks](benchmarks/hud-viewports/README.md) and the [original eight-view comparison](benchmarks/graphics-v0.17.0/README.md).
 
 ## Blocks, sprites and lettering
 

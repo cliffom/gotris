@@ -6,13 +6,17 @@ import (
 	"testing"
 )
 
-// A full foreground repaint exercises the playfield and all seven preview
-// slots. Creating a fresh view for any of them would allocate on each draw.
+// Repaint both overlays as well as the score, playfield and previews.
+// Creating a fresh view for any of them would allocate on each draw.
 func TestForegroundReusesViews(t *testing.T) {
 	r := benchmarkRenderer()
 	g := benchmarkGame(8)
-	if got := testing.AllocsPerRun(100, func() { r.drawForeground(&g, nil) }); got != 0 {
-		t.Fatalf("foreground repaint allocated %.1f objects", got)
+	for _, state := range []string{"playing", "paused", "help"} {
+		g.paused = state == "paused"
+		g.help = state == "help"
+		if got := testing.AllocsPerRun(100, func() { r.drawForeground(&g, nil) }); got != 0 {
+			t.Fatalf("%s foreground repaint allocated %.1f objects", state, got)
+		}
 	}
 }
 
@@ -103,9 +107,9 @@ func TestScoreText(t *testing.T) {
 }
 
 func TestScoreFormattingAllocations(t *testing.T) {
-	s := benchmarkCanvas()
+	s := benchmarkRenderer().score
 	// Measure Turbo's own cost so this also works with allocation-free fills.
-	fill := testing.AllocsPerRun(100, func() { s.FillRectangle(52, 206, 236, 236, night) })
+	fill := testing.AllocsPerRun(100, func() { s.FillRectangle(14, 40, 198, 70, night) })
 	g := game{score: math.MaxInt, lines: 123, clearStreak: 1234,
 		lastAward: award{lines: 4, points: math.MaxInt, perfect: true}}
 	panel := testing.AllocsPerRun(100, func() { drawScore(s, &g, nil) })
@@ -115,16 +119,16 @@ func TestScoreFormattingAllocations(t *testing.T) {
 }
 
 func TestScorePanelClearsLongLabels(t *testing.T) {
-	screen, want := benchmarkCanvas(), benchmarkCanvas()
+	r, want := benchmarkRenderer(), benchmarkRenderer()
 	prev := game{score: 1234567, lines: 150, clearStreak: 101,
 		lastAward: award{lines: 4, points: 141000, perfect: true}}
-	drawScore(screen, &prev, nil)
+	drawScore(r.score, &prev, nil)
 	g := game{}
-	drawScore(screen, &g, &prev)
-	drawScore(want, &g, nil)
+	drawScore(r.score, &g, &prev)
+	drawScore(want.score, &g, nil)
 	for y := range height {
 		for x := range width {
-			if screen.GetPixel(x, y) != want.GetPixel(x, y) {
+			if r.screen.GetPixel(x, y) != want.screen.GetPixel(x, y) {
 				t.Fatalf("stale score panel pixel at (%d,%d)", x, y)
 			}
 		}

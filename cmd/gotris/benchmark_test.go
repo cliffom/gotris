@@ -33,15 +33,16 @@ func benchmarkCanvas() *graphics.Canvas {
 	if err != nil {
 		panic(err)
 	}
-	backdrop(screen, sunset)
 	return screen
 }
 
 func benchmarkRenderer() *renderer {
-	return newRenderer(benchmarkCanvas())
+	r := newRenderer(benchmarkCanvas())
+	r.backdrop(sunset)
+	return r
 }
 
-// Measure the one-time cost of attaching all eight views to an existing screen.
+// Measure the one-time cost of attaching all eleven views to an existing screen.
 func BenchmarkNewRenderer(b *testing.B) {
 	screen := benchmarkCanvas()
 	for b.Loop() {
@@ -165,24 +166,43 @@ func BenchmarkGameplay(b *testing.B) {
 	}
 }
 
+// Measure the panel and its text without repainting the playfield underneath.
+func BenchmarkDrawOverlay(b *testing.B) {
+	r := benchmarkRenderer()
+	for _, tc := range []struct {
+		name string
+		g    game
+	}{
+		{"Help", game{help: true}},
+		{"Pause", game{paused: true}},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			for b.Loop() {
+				r.drawOverlay(&tc.g)
+			}
+		})
+	}
+}
+
 // Isolate the 5×7 sprite draws from the panel and title in the pause prompt.
 func BenchmarkLabel2x(b *testing.B) {
-	screen := benchmarkCanvas()
+	prompt := benchmarkRenderer().prompt
+	center := prompt.Size().X / 2
 	for b.Loop() {
-		label(screen, width/2, 319, 2, pausedHelp, ivoryFont)
+		label(prompt, center, 65, 2, pausedHelp, ivoryFont)
 	}
 }
 
 // Exercise all dynamic labels with values outside single-digit and small
 // integer formatting shortcuts. Include the three panel background fills.
 func BenchmarkDrawScore(b *testing.B) {
-	screen := benchmarkCanvas()
+	score := benchmarkRenderer().score
 	g := game{
 		score: 1234567, lines: 123, clearStreak: 13, backToBack: true,
 		lastAward: award{lines: 2, spin: fullSpin, points: 18000},
 	}
 	b.ReportAllocs()
 	for b.Loop() {
-		drawScore(screen, &g, nil)
+		drawScore(score, &g, nil)
 	}
 }
