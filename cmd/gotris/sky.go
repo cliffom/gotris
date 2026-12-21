@@ -180,14 +180,17 @@ var (
 
 // Corrupt the title and landscape before any gameplay UI is drawn.
 func corruptSky(s *graphics.Canvas) {
+	const tileSize = 16
+	const fieldMargin = 24
 	rng := rand.New(rand.NewPCG(0xff, 0))
-	// Keep a clear margin around the playfield and leave the logo legible.
-	for y := 0; y < height; y += 16 {
-		for x := 0; x < width; x += 16 {
-			if x >= left-24 && x < width-left+24 {
+	for y := 0; y < height; y += tileSize {
+		// Protect the entire band from the left edge through the title.
+		titleRow := y+tileSize > titleTop && y < titleTop+titleHeight
+		for x := 0; x < width; x += tileSize {
+			if x >= left-fieldMargin && x < left+cols*cell+fieldMargin {
 				continue
 			}
-			if x < 256 && (y >= 56 && y < 128 || x >= 16*rng.IntN(7)) {
+			if x < titleLeft+titleWidth && (titleRow || x >= tileSize*rng.IntN(7)) {
 				continue
 			}
 			if rng.IntN(3) == 0 {
@@ -195,12 +198,12 @@ func corruptSky(s *graphics.Canvas) {
 			}
 			ink := glitchColors[rng.IntN(len(glitchColors))]
 			if rng.IntN(5) == 0 {
-				s.FillRectangle(x, y, x+15, y+15, ink)
+				s.FillRectangle(x, y, x+tileSize-1, y+tileSize-1, ink)
 				ink = night
 			}
 			ch := glitchTiles[rng.IntN(len(glitchTiles))]
 			drawGlyph(glitchGlyph, glyphs[rune(ch)], ink)
-			s.DrawCanvas(x+8-glyphWidth, y+8-glyphHeight, glitchGlyph, 2)
+			s.DrawCanvas(x+tileSize/2-glyphWidth, y+tileSize/2-glyphHeight, glitchGlyph, 2)
 		}
 	}
 

@@ -8,19 +8,25 @@ import (
 )
 
 const (
-	width, height                = 900, 612
-	cell                         = 28
-	left, top                    = (width - cols*cell) / 2, (height - visibleRows*cell) / 2
-	night         graphics.Color = 0x10132d
-	ivory         graphics.Color = 0xfff3d4
-	gold          graphics.Color = 0xffcf62
-	lilac         graphics.Color = 0xb8baf9
+	width, height           = 900, 612
+	cell                    = 28
+	left, top               = (width - cols*cell) / 2, (height - visibleRows*cell) / 2
+	frameInset              = 10
+	titleLeft, titleTop     = 34, 73
+	titleWidth, titleHeight = 220, 50
+
+	night graphics.Color = 0x10132d
+	ivory graphics.Color = 0xfff3d4
+	gold  graphics.Color = 0xffcf62
+	lilac graphics.Color = 0xb8baf9
 )
 
 // Each view shares the screen's pixels for the lifetime of the renderer.
 // Only the root screen is presented to the window.
 type renderer struct {
 	screen      *graphics.Canvas
+	title       *graphics.Canvas
+	frame       *graphics.Canvas
 	field       *graphics.Canvas
 	score       *graphics.Canvas
 	helpOverlay *graphics.Canvas
@@ -45,7 +51,8 @@ func newRenderer(screen *graphics.Canvas) *renderer {
 	button := func(y int) *graphics.Canvas {
 		return view(screen, 82, y, 124, 44)
 	}
-	field := view(screen, left, top, cols*cell, visibleRows*cell)
+	frame := view(screen, left-frameInset, top-frameInset, cols*cell+2*frameInset, visibleRows*cell+2*frameInset)
+	field := view(frame, frameInset, frameInset, cols*cell, visibleRows*cell)
 	// Both overlays are centered in playfield coordinates.
 	overlay := func(w, h int) *graphics.Canvas {
 		size := field.Size()
@@ -53,6 +60,8 @@ func newRenderer(screen *graphics.Canvas) *renderer {
 	}
 	r := &renderer{
 		screen:      screen,
+		title:       view(screen, titleLeft, titleTop, titleWidth, titleHeight),
+		frame:       frame,
 		field:       field,
 		score:       view(screen, 38, 166, 212, 232),
 		helpOverlay: overlay(field.Size().X, 412),
@@ -141,16 +150,31 @@ func clearTile(s *graphics.Canvas, px, py, halfHeight int) {
 	s.FillRectangle(px+4, mid-halfHeight+1, px+cell-5, mid+halfHeight-2, ivory)
 }
 
+const panelCorner = 5
+
+var panelColors = [...]graphics.Color{0x0e0d28, 0x7b78bb, 0x302c5b, night}
+
 func panel(s *graphics.Canvas) {
 	size := s.Size()
-	panelAt(s, 0, 0, size.X, size.Y)
+	for i, c := range panelColors {
+		d := 2 * i
+		right, bottom := size.X-1-d, size.Y-1-d
+		s.FillRectangle(d+panelCorner, d, right-panelCorner, bottom, c)
+		s.FillRectangle(d, d+panelCorner, right, bottom-panelCorner, c)
+	}
 }
 
-func panelAt(s *graphics.Canvas, x, y, w, h int) {
-	for i, c := range []graphics.Color{0x0e0d28, 0x7b78bb, 0x302c5b, night} {
+// Keep the same stepped corners as panel, but stop each strip at the
+// playfield edge. Only drawField clears the interior for a full repaint.
+func drawFrame(s *graphics.Canvas) {
+	size := s.Size()
+	for i, c := range panelColors {
 		d := 2 * i
-		s.FillRectangle(x+d+5, y+d, x+w-d-6, y+h-d-1, c)
-		s.FillRectangle(x+d, y+d+5, x+w-d-1, y+h-d-6, c)
+		right, bottom := size.X-1-d, size.Y-1-d
+		s.FillRectangle(d+panelCorner, d, right-panelCorner, frameInset-1, c)
+		s.FillRectangle(d+panelCorner, size.Y-frameInset, right-panelCorner, bottom, c)
+		s.FillRectangle(d, d+panelCorner, frameInset-1, bottom-panelCorner, c)
+		s.FillRectangle(size.X-frameInset, d+panelCorner, right, bottom-panelCorner, c)
 	}
 }
 

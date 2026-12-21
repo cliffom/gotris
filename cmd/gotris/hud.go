@@ -61,24 +61,31 @@ var keyHints = [...]struct{ key, action string }{
 }
 
 func (r *renderer) backdrop(scene scenery) {
-	s := r.screen
-	landscape(s, scene)
+	landscape(r.screen, scene)
+	drawTitle(r.title, scene)
 	if scene == glitch {
-		label(s, 139, 73, 6, gameTitle, glitchCyanFont)
-		label(s, 149, 73, 6, gameTitle, glitchRedFont)
+		corruptSky(r.screen)
 	}
-	label(s, 144, 81, 6, gameTitle, nightFont)
-	label(s, 144, 77, 6, gameTitle, titleEdgeFont)
-	label(s, 72, 73, 6, titleStart, ivoryFont)
-	label(s, 180, 73, 6, titleEnd, goldFont)
-	if scene == glitch {
-		corruptSky(s)
-	}
-	panelAt(s, left-10, top-10, cols*cell+20, visibleRows*cell+20)
+	drawFrame(r.frame)
 	drawScoreFrame(r.score)
 	drawNextFrame(r.nextPanel)
 	panel(r.holdPanel)
 	drawButton(r.helpButton, helpKey, "HELP")
+}
+
+func drawTitle(s *graphics.Canvas, scene scenery) {
+	const scale = 6
+	const advance = (glyphWidth + 1) * scale
+	center := s.Size().X / 2
+	if scene == glitch {
+		label(s, center-5, 0, scale, gameTitle, glitchCyanFont)
+		label(s, center+5, 0, scale, gameTitle, glitchRedFont)
+	}
+	label(s, center, 8, scale, gameTitle, nightFont)
+	label(s, center, 4, scale, gameTitle, titleEdgeFont)
+	// Align both colors with the full title underneath.
+	label(s, center-len(titleEnd)*advance/2, 0, scale, titleStart, ivoryFont)
+	label(s, center+len(titleStart)*advance/2, 0, scale, titleEnd, goldFont)
 }
 
 func drawNextFrame(s *graphics.Canvas) {

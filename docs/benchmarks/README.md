@@ -1,5 +1,7 @@
 # Gotris benchmarks
 
+The [title and frame comparison](title-frame/README.md) separates the cost of adding two cached views from the savings of painting only the playfield border. It covers renderer setup, title lettering, the frame, all five scenery transitions and a gameplay replay.
+
 The [preview panel and button comparison](preview-panels/README.md) measures the move from eleven to fifteen cached views. It covers nested Next and Hold slots, toggling Mute and repainting the backdrop with the Help button.
 
 The [score and overlay comparison](hud-viewports/README.md) measures the cost of extending the renderer from eight to eleven cached views, including two nested playfield views for Help and game-state messages.

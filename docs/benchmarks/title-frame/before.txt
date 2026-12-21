@@ -1,0 +1,46 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkNewRenderer-16 1235071 288.7 ns/op 1448 B/op 31 allocs/op
+BenchmarkGameplay-16 2161 164890 ns/op 0 B/op 0 allocs/op
+BenchmarkSkyChange/Sunset-16 998 364839 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Moonlight-16 992 363336 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Aurora-16 696 522247 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Sunrise-16 973 375332 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Glitch-16 538 667333 ns/op 32 B/op 2 allocs/op
+BenchmarkNewRenderer-16 1258820 285.4 ns/op 1448 B/op 31 allocs/op
+BenchmarkGameplay-16 2173 167042 ns/op 0 B/op 0 allocs/op
+BenchmarkSkyChange/Sunset-16 960 377418 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Moonlight-16 958 374083 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Aurora-16 675 532869 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Sunrise-16 938 379513 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Glitch-16 541 666264 ns/op 32 B/op 2 allocs/op
+BenchmarkNewRenderer-16 1000000 312.9 ns/op 1448 B/op 31 allocs/op
+BenchmarkGameplay-16 2103 171848 ns/op 0 B/op 0 allocs/op
+BenchmarkSkyChange/Sunset-16 951 376050 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Moonlight-16 968 374420 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Aurora-16 684 533657 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Sunrise-16 974 374536 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Glitch-16 530 673174 ns/op 32 B/op 2 allocs/op
+BenchmarkNewRenderer-16 1000000 303.3 ns/op 1448 B/op 31 allocs/op
+BenchmarkGameplay-16 2092 170086 ns/op 0 B/op 0 allocs/op
+BenchmarkSkyChange/Sunset-16 961 377102 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Moonlight-16 964 383002 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Aurora-16 650 551081 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Sunrise-16 922 386972 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Glitch-16 532 692172 ns/op 32 B/op 2 allocs/op
+BenchmarkNewRenderer-16 1255502 286.4 ns/op 1448 B/op 31 allocs/op
+BenchmarkGameplay-16 2156 171402 ns/op 0 B/op 0 allocs/op
+BenchmarkSkyChange/Sunset-16 984 371480 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Moonlight-16 974 374020 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Aurora-16 670 536072 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Sunrise-16 957 376202 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Glitch-16 541 666368 ns/op 32 B/op 2 allocs/op
+BenchmarkNewRenderer-16 1000000 329.8 ns/op 1448 B/op 31 allocs/op
+BenchmarkGameplay-16 2151 170836 ns/op 0 B/op 0 allocs/op
+BenchmarkSkyChange/Sunset-16 962 378442 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Moonlight-16 964 374494 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Aurora-16 674 534201 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Sunrise-16 966 375924 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Glitch-16 540 669512 ns/op 32 B/op 2 allocs/op
