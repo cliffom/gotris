@@ -80,7 +80,11 @@ The frame starts at screen pixel (300, 16). The field starts at (10, 10) inside 
 
 The Next and Hold panels each center their preview slots using the panel width. Moving a panel moves its heading and slots together. [`drawPreviews`](../cmd/gotris/hud.go) clears only changed four-column, two-row slots. The Hold heading can dim independently of the held piece.
 
-Both buttons use [`drawButton`](../cmd/gotris/hud.go). The Help button is part of the backdrop. The Mute button redraws on a full foreground repaint or when the sound setting changes. Repainting its background clears the longer UNMUTE label when it switches back to MUTE.
+Both buttons use [`drawButton`](../cmd/gotris/hud.go). The Help button is part of the backdrop. The Mute button redraws on a full foreground repaint or when the sound setting changes.
+
+When Mute is the only visible change, [`drawForeground`](../cmd/gotris/draw.go) keeps the board and any open overlay in place. It updates the Mute button and, if Help is open, [`redrawMuteHint`](../cmd/gotris/hud.go) erases the previous action and draws the new one in the same row. Clearing the old text width removes both ends of UNMUTE when the shorter MUTE label replaces it.
+
+The renderer compares the final state of a batch of ticks with the last drawn state. [`redrawSince`](../cmd/gotris/main.go) already ignores changes to the fall and placement timers. If a move, row clear or overlay transition accompanies Mute, the renderer follows its usual incremental path. A scenery change still repaints the whole screen. See the [Mute redraw measurements](benchmarks/mute-redraw/README.md) for the cost in each game state.
 
 The score panel uses one view for its border, headings and values. [`drawScoreFrame`](../cmd/gotris/hud.go) draws the static parts with the backdrop. During play, `drawScore` clears only changed groups of values and scales long labels to fit.
 

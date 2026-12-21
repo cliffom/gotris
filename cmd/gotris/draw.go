@@ -243,8 +243,26 @@ func (r *renderer) drawChanges(g, prev *game) {
 
 func (r *renderer) drawForeground(g, prev *game) {
 	r.drawPanels(g, prev)
+	if muteOnly(g, prev) {
+		// drawPanels updated the button. Only Help also shows the action.
+		if g.help {
+			redrawMuteHint(r.helpOverlay, g.muted)
+		}
+		return
+	}
 	drawField(r.field, g, prev)
 	r.drawOverlay(g)
+}
+
+// A draw can cover several ticks. Keep the normal repaint path if any
+// other state changed, or if the backdrop invalidated the previous frame.
+func muteOnly(g, prev *game) bool {
+	if prev == nil || g.muted == prev.muted {
+		return false
+	}
+	before := *prev
+	before.muted = g.muted
+	return before == *g
 }
 
 func drawField(s *graphics.Canvas, g, prev *game) {
