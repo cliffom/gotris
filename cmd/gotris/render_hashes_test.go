@@ -8,8 +8,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	graphics "github.com/cliffom/turbo-graphics"
 )
 
 var updateRenderHashes = flag.Bool("update-render-hashes", false, "replace the expected Gotris frame hashes")
@@ -34,14 +32,14 @@ func TestRenderHashes(t *testing.T) {
 		}
 	}
 
-	screen := benchmarkCanvas()
+	r := benchmarkRenderer()
 	rgb := make([]byte, width*height*3)
 	var got []string
 	record := func(scene string) {
 		t.Helper()
 		for y := range height {
 			for x := range width {
-				c := screen.GetPixel(x, y)
+				c := r.screen.GetPixel(x, y)
 				i := (y*width + x) * 3
 				rgb[i], rgb[i+1], rgb[i+2] = byte(c>>16), byte(c>>8), byte(c)
 			}
@@ -53,7 +51,7 @@ func TestRenderHashes(t *testing.T) {
 		}
 		got = append(got, line)
 	}
-	renderHashFrames(t, screen, record)
+	renderHashFrames(t, r, record)
 	if len(got) != frameCount {
 		t.Fatalf("rendered %d frames, want %d", len(got), frameCount)
 	}
@@ -64,10 +62,10 @@ func TestRenderHashes(t *testing.T) {
 	}
 }
 
-func renderHashFrames(t *testing.T, screen *graphics.Canvas, record func(string)) {
+func renderHashFrames(t *testing.T, r *renderer, record func(string)) {
 	var g game
 	for i := range cycle {
-		replay(screen, &g, i, false)
+		replay(r, &g, i, false)
 		record(fmt.Sprintf("replay step %d", i))
 	}
 
@@ -86,22 +84,22 @@ func renderHashFrames(t *testing.T, screen *graphics.Canvas, record func(string)
 		g.backToBack = i%2 == 0
 		g.holdUsed = !g.backToBack
 		g.lastAward = award{lines: i % 4, points: 123 + i*10000, spin: spins[i%len(spins)], perfect: i == 3}
-		draw(screen, &g)
+		r.draw(&g)
 		record(fmt.Sprintf("piece %d playing", kind))
 
 		g.paused = true
-		draw(screen, &g)
+		r.draw(&g)
 		record(fmt.Sprintf("piece %d paused", kind))
 
 		g.paused, g.over = false, true
-		draw(screen, &g)
+		r.draw(&g)
 		record(fmt.Sprintf("piece %d game over", kind))
 
 		g = game{ready: true}
 		for j := range g.next {
 			g.next[j] = allShapes[(i+j)%len(allShapes)]
 		}
-		draw(screen, &g)
+		r.draw(&g)
 		record(fmt.Sprintf("piece %d ready", kind))
 	}
 
@@ -112,7 +110,7 @@ func renderHashFrames(t *testing.T, screen *graphics.Canvas, record func(string)
 	}
 	for elapsed := time.Duration(0); elapsed < clearDuration; elapsed += 5 * time.Millisecond {
 		g.clearLeft = clearDuration - elapsed
-		draw(screen, &g)
+		r.draw(&g)
 		record(fmt.Sprintf("four-row clear at %s", elapsed))
 	}
 
@@ -120,19 +118,19 @@ func renderHashFrames(t *testing.T, screen *graphics.Canvas, record func(string)
 	g = benchmarkGame(4)
 	for _, lines := range []int{60, 90, 120} {
 		g.lines = lines
-		draw(screen, &g)
+		r.draw(&g)
 		record(fmt.Sprintf("scenery at level %d", g.level()))
 	}
 
-	g.frame(screen, controls{mute: true, help: true}, frameStep)
+	g.frame(r, controls{mute: true, help: true}, frameStep)
 	record("muted controls and unmute prompt")
 
 	g = benchmarkGame(8)
 	g.active = shapeT.piece().shifted(3, hiddenRows+3)
 	g.next = nextQueue{shapeS, shapeJ, shapeL, shapeI, shapeZ, shapeT}
 	g.score, g.lines = 2580, 13
-	draw(screen, &g)
+	r.draw(&g)
 	record("solid pieces and dashed ghost")
-	g.frame(screen, controls{help: true}, frameStep)
+	g.frame(r, controls{help: true}, frameStep)
 	record("controls with sound on")
 }

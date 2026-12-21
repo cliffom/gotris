@@ -36,10 +36,10 @@ func TestFixedTickTimers(t *testing.T) {
 
 func TestFixedWindowInput(t *testing.T) {
 	g := benchmarkGame(0)
-	loop := gameLoop{g: g, drawn: g, screen: benchmarkCanvas(), sounds: make(soundQueue, 8)}
+	loop := gameLoop{g: g, drawn: g, renderer: benchmarkRenderer(), sounds: make(soundQueue, 8)}
 	defer loop.display.update(false)
-	draw(loop.screen, &g)
-	driver, err := graphicstest.NewFixed(loop.screen, updateHz, loop.update, loop.draw)
+	loop.renderer.draw(&g)
+	driver, err := graphicstest.NewFixed(loop.renderer.screen, updateHz, loop.update, loop.draw)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,11 +77,11 @@ func TestFixedWindowInput(t *testing.T) {
 	if len(loop.sounds) != 1 || <-loop.sounds != turnSound || loop.g.fall != 4*time.Second/updateHz {
 		t.Fatalf("unexpected catch-up events or gravity: %v", loop.g.fall)
 	}
-	want := benchmarkCanvas()
-	draw(want, &loop.g)
+	want := benchmarkRenderer()
+	want.draw(&loop.g)
 	a, b := make([]byte, width*height*4), make([]byte, width*height*4)
-	loop.screen.ReadPixels(a)
-	want.ReadPixels(b)
+	loop.renderer.screen.ReadPixels(a)
+	want.screen.ReadPixels(b)
 	if !bytes.Equal(a, b) {
 		t.Fatal("batched draw differs from a full repaint")
 	}

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"image"
 	"time"
 
 	graphics "github.com/cliffom/turbo-graphics"
@@ -15,6 +16,40 @@ const (
 	gold          graphics.Color = 0xffcf62
 	lilac         graphics.Color = 0xb8baf9
 )
+
+// Each view shares the screen's pixels for the lifetime of the renderer.
+// Only the root screen is presented to the window.
+type renderer struct {
+	screen *graphics.Canvas
+	field  *graphics.Canvas
+	hold   *graphics.Canvas
+	next   [previewCount]*graphics.Canvas
+}
+
+func newRenderer(screen *graphics.Canvas) *renderer {
+	// All bounds come from the fixed layout. An invalid view is a programming error.
+	view := func(bounds image.Rectangle) *graphics.Canvas {
+		v, err := screen.View(bounds)
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	// Every spawn orientation fits in four columns and two rows.
+	slot := func(y, size int) *graphics.Canvas {
+		return view(image.Rect(previewX-2*size, y-size, previewX+2*size, y+size))
+	}
+	r := &renderer{
+		screen: screen,
+		field:  view(image.Rect(left, top, left+cols*cell, top+visibleRows*cell)),
+		hold:   slot(534, holdPreview),
+	}
+	r.next[0] = slot(122, largePreview)
+	for i := 1; i < len(r.next); i++ {
+		r.next[i] = slot(202+(i-1)*previewSpacing, smallPreview)
+	}
+	return r
+}
 
 var colors = [...]struct{ light, face, shade graphics.Color }{
 	shapeT: {0xffefa1, 0xffbc45, 0xcd642c},
@@ -91,19 +126,20 @@ func panel(s *graphics.Canvas, x, y, w, h int) {
 	}
 }
 
-func preview(s *graphics.Canvas, centerY, size int, kind shape) {
-	// All spawn orientations fit in four columns and two rows.
-	s.FillRectangle(previewX-2*size, centerY-size, previewX+2*size-1, centerY+size-1, night)
+func preview(s *graphics.Canvas, kind shape) {
+	s.Clear(night)
 	if kind == empty {
 		return
 	}
 	p := kind.piece()
-	y := centerY - size
+	slot := s.Size()
+	size := slot.Y / 2
+	x, y := (slot.X-p.size*size)/2, 0
 	if kind == shapeI {
-		y -= size / 2
+		y = -size / 2 // The I occupies only the second row.
 	}
 	for _, b := range p.blocks {
-		block(s, previewX-p.size*size/2+b.x*size, y+b.y*size, size, kind)
+		block(s, x+b.x*size, y+b.y*size, size, kind)
 	}
 }
 
@@ -140,26 +176,30 @@ func (g *game) visibleTiles() [visibleRows][cols]tile {
 	return tiles
 }
 
-func draw(s *graphics.Canvas, g *game) {
-	drawChanges(s, g, nil)
+func (r *renderer) draw(g *game) {
+	r.drawChanges(g, nil)
 }
 
 // The canvas retains pixels. A nil previous state requests a full repaint.
-func drawChanges(s *graphics.Canvas, g, prev *game) {
+func (r *renderer) drawChanges(g, prev *game) {
 	if prev == nil || g.scenery() != prev.scenery() {
-		backdrop(s, g.scenery())
+		backdrop(r.screen, g.scenery())
 		prev = nil // The new backdrop also covered every tile and panel.
 	}
-	drawForeground(s, g, prev)
+	r.drawForeground(g, prev)
 }
 
-func drawForeground(s *graphics.Canvas, g, prev *game) {
-	drawPanels(s, g, prev)
+func (r *renderer) drawForeground(g, prev *game) {
+	r.drawPanels(g, prev)
+	drawField(r.field, g, prev)
+	drawMessage(r.screen, g)
+}
 
+func drawField(s *graphics.Canvas, g, prev *game) {
 	// Clear the whole playfield on a full repaint or after a message.
 	var old [visibleRows][cols]tile
 	if prev == nil || prev.ready || prev.paused || prev.over || prev.help {
-		s.FillRectangle(left, top, width-left-1, height-top-1, night)
+		s.Clear(night)
 	} else {
 		old = prev.visibleTiles()
 	}
@@ -168,7 +208,7 @@ func drawForeground(s *graphics.Canvas, g, prev *game) {
 			if t == old[y][x] {
 				continue
 			}
-			px, py := left+x*cell, top+y*cell
+			px, py := x*cell, y*cell
 			if old[y][x] != (tile{}) {
 				s.FillRectangle(px, py, px+cell-1, py+cell-1, night)
 			}
@@ -183,5 +223,4 @@ func drawForeground(s *graphics.Canvas, g, prev *game) {
 			}
 		}
 	}
-	drawMessage(s, g)
 }

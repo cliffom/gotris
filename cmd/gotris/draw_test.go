@@ -6,24 +6,34 @@ import (
 	"testing"
 )
 
+// A full foreground repaint exercises the playfield and all seven preview
+// slots. Creating a fresh view for any of them would allocate on each draw.
+func TestForegroundReusesViews(t *testing.T) {
+	r := benchmarkRenderer()
+	g := benchmarkGame(8)
+	if got := testing.AllocsPerRun(100, func() { r.drawForeground(&g, nil) }); got != 0 {
+		t.Fatalf("foreground repaint allocated %.1f objects", got)
+	}
+}
+
 // A retained frame must match a full repaint, including pixels uncovered
 // when an outline moves, a row shrinks or a message goes away.
 func TestIncrementalDraw(t *testing.T) {
-	screen, full := benchmarkCanvas(), benchmarkCanvas()
+	r, full := benchmarkRenderer(), benchmarkRenderer()
 	var g game
 	check := func(frame int) {
 		t.Helper()
-		draw(full, &g)
+		full.draw(&g)
 		for y := range height {
 			for x := range width {
-				if got, want := screen.GetPixel(x, y), full.GetPixel(x, y); got != want {
+				if got, want := r.screen.GetPixel(x, y), full.screen.GetPixel(x, y); got != want {
 					t.Fatalf("frame %d at (%d,%d): got %06x, want %06x", frame, x, y, got, want)
 				}
 			}
 		}
 	}
 	for i := range cycle {
-		if replay(screen, &g, i, false) {
+		if replay(r, &g, i, false) {
 			check(i)
 		}
 	}
@@ -34,7 +44,7 @@ func TestIncrementalDraw(t *testing.T) {
 		{cycleSky: true}, {pause: true}, {cycleSky: true}, {restart: true}, {cycleSky: true},
 		{mute: true}, {cycleSky: true}, {help: true}, {mute: true}, {help: true},
 	} {
-		g.frame(screen, input, frameStep)
+		g.frame(r, input, frameStep)
 		check(frame)
 		frame++
 	}
@@ -44,17 +54,17 @@ func TestIncrementalDraw(t *testing.T) {
 	for i, scene := range []scenery{moonlight, aurora, sunrise, glitch, sunset} {
 		g = benchmarkGame(8)
 		g.lines = (i+1)*30 - 1
-		draw(screen, &g)
-		g.frame(screen, controls{rotate: clockwise, drop: true}, frameStep)
+		r.draw(&g)
+		g.frame(r, controls{rotate: clockwise, drop: true}, frameStep)
 		if g.scenery() != scenery(i) || g.clearLeft == 0 {
 			t.Fatalf("unexpected scene or missing clear at level %d", g.level())
 		}
-		g.frame(screen, controls{}, clearDuration)
+		g.frame(r, controls{}, clearDuration)
 		if g.scenery() != scene || g.level() != 4+i*3 {
 			t.Fatalf("got scene %d at level %d after clear", g.scenery(), g.level())
 		}
 		check(frame)
-		g.frame(screen, controls{restart: true}, frameStep)
+		g.frame(r, controls{restart: true}, frameStep)
 		check(frame + 1)
 		frame += 2
 	}

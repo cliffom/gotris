@@ -210,7 +210,8 @@ func message(s *graphics.Canvas, title, help string) {
 	label(s, width/2, 319, 2, help, ivoryFont)
 }
 
-func drawPanels(s *graphics.Canvas, g, prev *game) {
+func (r *renderer) drawPanels(g, prev *game) {
+	s := r.screen
 	drawScore(s, g, prev)
 	if prev == nil || g.muted != prev.muted {
 		panel(s, 82, 480, 124, 44)
@@ -224,17 +225,16 @@ func drawPanels(s *graphics.Canvas, g, prev *game) {
 		}
 		label(s, previewX, 486, 2, holdLabel, holdFont)
 	}
+	r.drawPreviews(g, prev)
+}
+
+func (r *renderer) drawPreviews(g, prev *game) {
 	if prev == nil || g.held != prev.held {
-		preview(s, 534, holdPreview, g.held)
+		preview(r.hold, g.held)
 	}
 	for i, kind := range g.next {
-		if prev != nil && kind == prev.next[i] {
-			continue
-		}
-		if i == 0 {
-			preview(s, 122, largePreview, kind)
-		} else {
-			preview(s, 202+(i-1)*previewSpacing, smallPreview, kind)
+		if prev == nil || kind != prev.next[i] {
+			preview(r.next[i], kind)
 		}
 	}
 }
