@@ -2,9 +2,55 @@ package main
 
 import (
 	"fmt"
+	"image"
 	"math"
 	"testing"
 )
+
+// A full game draw would hide any writes inside the frame under drawField.
+func TestPlayfieldFrame(t *testing.T) {
+	got, want := newRenderer(benchmarkCanvas()), newRenderer(benchmarkCanvas())
+	got.screen.Clear(gold)
+	want.screen.Clear(gold)
+	drawFrame(got.frame)
+	// The old filled panel defines the rim and its stepped corners. Restore
+	// the original pixels where the field must remain untouched.
+	panel(want.frame)
+	want.field.Clear(gold)
+	for y := range height {
+		for x := range width {
+			if got.screen.GetPixel(x, y) != want.screen.GetPixel(x, y) {
+				t.Fatalf("playfield frame differs at (%d,%d)", x, y)
+			}
+		}
+	}
+}
+
+// Check the title before the glitch scanlines shift any of its pixels.
+func TestTitleBounds(t *testing.T) {
+	r := newRenderer(benchmarkCanvas())
+	for _, tc := range []struct {
+		scene scenery
+		want  image.Rectangle
+	}{
+		{sunset, image.Rect(39, 73, 249, 123)},
+		{glitch, image.Rect(34, 73, 254, 123)},
+	} {
+		r.screen.Clear(lilac)
+		drawTitle(r.title, tc.scene)
+		var got image.Rectangle
+		for y := range height {
+			for x := range width {
+				if r.screen.GetPixel(x, y) != lilac {
+					got = got.Union(image.Rect(x, y, x+1, y+1))
+				}
+			}
+		}
+		if got != tc.want {
+			t.Errorf("scene %d title bounds %v, want %v", tc.scene, got, tc.want)
+		}
+	}
+}
 
 // Repaint both overlays as well as the score, playfield and previews.
 // Creating a fresh view for any of them would allocate on each draw.

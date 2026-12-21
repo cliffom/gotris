@@ -42,11 +42,37 @@ func benchmarkRenderer() *renderer {
 	return r
 }
 
-// Measure the one-time cost of attaching all fifteen views to an existing screen.
+// Measure the one-time cost of attaching all seventeen views to an existing screen.
 func BenchmarkNewRenderer(b *testing.B) {
 	screen := benchmarkCanvas()
 	for b.Loop() {
 		newRenderer(screen)
+	}
+}
+
+// Isolate the decorative border from the landscape and playfield repaint.
+func BenchmarkDrawFrame(b *testing.B) {
+	r := newRenderer(benchmarkCanvas())
+	for b.Loop() {
+		drawFrame(r.frame)
+	}
+}
+
+// Measure the lettering and shadows before any full-screen glitch effects.
+func BenchmarkDrawTitle(b *testing.B) {
+	r := newRenderer(benchmarkCanvas())
+	for _, tc := range []struct {
+		name  string
+		scene scenery
+	}{
+		{"Normal", sunset},
+		{"Glitch", glitch},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			for b.Loop() {
+				drawTitle(r.title, tc.scene)
+			}
+		})
 	}
 }
 

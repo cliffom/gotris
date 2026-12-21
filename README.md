@@ -44,5 +44,5 @@ Run `make` from the repository root to see commands grouped by task. Use `make c
 
 - [Keyboard and controller controls, game rules and scoring](docs/gameplay.md)
 - [Development, Turbo Go and visual regression tests](docs/development.md)
-- [Drawing the playfield, panels and buttons with Turbo Graphics viewports](docs/development.md#cached-viewports)
+- [Drawing the title, playfield frame and HUD with Turbo Graphics viewports](docs/development.md#cached-viewports)
 - [Benchmarks and performance measurements](docs/benchmarks/README.md)
