@@ -2,23 +2,26 @@ GO ?= go
 GAME := ./cmd/gotris
 BENCH = $(GO) test -run '^$$' -bench . -benchmem $(GAME)
 
-.PHONY: build clean test refresh update-render-hashes demo bench bench-all bench-compare run
+.PHONY: build help clean test refresh update-render-hashes demo bench bench-all bench-compare run
 
-build:
+build: ## Build Gotris in bin/ (default)
 	$(GO) build -o bin/ $(GAME)
 
-clean:
+help: ## List available targets and what they do
+	@awk -F ':.*## ' '/^[[:alnum:]_-]+:.*## / { printf "make %-21s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+
+clean: ## Remove Gotris binaries from bin/
 	$(RM) bin/gotris bin/gotris.exe
 
-test:
+test: ## Run all Go tests
 	$(GO) test ./...
 
-refresh: demo update-render-hashes
+refresh: demo update-render-hashes ## Regenerate hashes and both demos (requires FFmpeg)
 
-update-render-hashes:
+update-render-hashes: ## Regenerate the visual regression hashes
 	$(GO) test -count=1 -run '^TestRenderHashes$$' $(GAME) -args -update-render-hashes
 
-demo:
+demo: ## Regenerate the gameplay GIF and MP4 (requires FFmpeg)
 	@set -eu; \
 	command -v ffmpeg >/dev/null || { echo "make demo requires FFmpeg" >&2; exit 1; }; \
 	mkdir -p docs/images docs/videos; \
@@ -34,11 +37,11 @@ demo:
 	mv "$$dir/demo.gif" docs/images/gotris-gameplay.gif; \
 	mv "$$dir/demo.mp4" docs/videos/gotris-gameplay.mp4
 
-bench:
+bench: ## Run offscreen benchmarks with allocation stats
 	$(BENCH)
 
 bench-all: SHELL := /bin/bash
-bench-all:
+bench-all: ## Run all benchmarks and save results (needs display)
 	@set -euo pipefail; \
 	mkdir -p benchmark-results; \
 	stamp=$$(date -u +%Y-%m-%dT%H%M%SZ); \
@@ -60,8 +63,8 @@ bench-all:
 	mv "$$log.partial" "$$log"; \
 	echo "Saved results to $$log"
 
-bench-compare:
+bench-compare: ## Compare the last two saved bench-all runs
 	@$(GO) run ./cmd/benchcompare
 
-run:
+run: ## Launch Gotris from source
 	$(GO) run $(GAME)

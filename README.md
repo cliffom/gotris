@@ -24,6 +24,7 @@ If you have Make installed, run these commands from the repository root.
 
 | Command | Action |
 | --- | --- |
+| `make help` | List all available targets and what they do |
 | `make` or `make build` | Build Gotris in `bin/` |
 | `make run` | Launch the game from source |
 | `make test` | Run all Go tests |
