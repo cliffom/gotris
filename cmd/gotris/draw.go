@@ -20,13 +20,17 @@ const (
 // Each view shares the screen's pixels for the lifetime of the renderer.
 // Only the root screen is presented to the window.
 type renderer struct {
-	screen *graphics.Canvas
-	field  *graphics.Canvas
-	score  *graphics.Canvas
-	help   *graphics.Canvas
-	prompt *graphics.Canvas
-	hold   *graphics.Canvas
-	next   [previewCount]*graphics.Canvas
+	screen      *graphics.Canvas
+	field       *graphics.Canvas
+	score       *graphics.Canvas
+	helpOverlay *graphics.Canvas
+	prompt      *graphics.Canvas
+	nextPanel   *graphics.Canvas
+	holdPanel   *graphics.Canvas
+	nextSlots   [previewCount]*graphics.Canvas
+	holdSlot    *graphics.Canvas
+	muteButton  *graphics.Canvas
+	helpButton  *graphics.Canvas
 }
 
 func newRenderer(screen *graphics.Canvas) *renderer {
@@ -38,9 +42,8 @@ func newRenderer(screen *graphics.Canvas) *renderer {
 		}
 		return v
 	}
-	// Every spawn orientation fits in four columns and two rows.
-	slot := func(y, size int) *graphics.Canvas {
-		return view(screen, previewX-2*size, y-size, 4*size, 2*size)
+	button := func(y int) *graphics.Canvas {
+		return view(screen, 82, y, 124, 44)
 	}
 	field := view(screen, left, top, cols*cell, visibleRows*cell)
 	// Both overlays are centered in playfield coordinates.
@@ -49,16 +52,24 @@ func newRenderer(screen *graphics.Canvas) *renderer {
 		return view(field, (size.X-w)/2, (size.Y-h)/2, w, h)
 	}
 	r := &renderer{
-		screen: screen,
-		field:  field,
-		score:  view(screen, 38, 166, 212, 232),
-		help:   overlay(field.Size().X, 412),
-		prompt: overlay(274, 104),
-		hold:   slot(534, holdPreview),
+		screen:      screen,
+		field:       field,
+		score:       view(screen, 38, 166, 212, 232),
+		helpOverlay: overlay(field.Size().X, 412),
+		prompt:      overlay(274, 104),
+		nextPanel:   view(screen, 650, 36, 212, 416),
+		holdPanel:   view(screen, 650, 468, 212, 108),
+		muteButton:  button(480),
+		helpButton:  button(532),
 	}
-	r.next[0] = slot(122, largePreview)
-	for i := 1; i < len(r.next); i++ {
-		r.next[i] = slot(202+(i-1)*previewSpacing, smallPreview)
+	// Center each four-column, two-row slot within its preview panel.
+	slot := func(parent *graphics.Canvas, centerY, size int) *graphics.Canvas {
+		return view(parent, parent.Size().X/2-2*size, centerY-size, 4*size, 2*size)
+	}
+	r.holdSlot = slot(r.holdPanel, 66, holdPreview)
+	r.nextSlots[0] = slot(r.nextPanel, 86, largePreview)
+	for i := 1; i < len(r.nextSlots); i++ {
+		r.nextSlots[i] = slot(r.nextPanel, 166+(i-1)*previewSpacing, smallPreview)
 	}
 	return r
 }
@@ -130,7 +141,12 @@ func clearTile(s *graphics.Canvas, px, py, halfHeight int) {
 	s.FillRectangle(px+4, mid-halfHeight+1, px+cell-5, mid+halfHeight-2, ivory)
 }
 
-func panel(s *graphics.Canvas, x, y, w, h int) {
+func panel(s *graphics.Canvas) {
+	size := s.Size()
+	panelAt(s, 0, 0, size.X, size.Y)
+}
+
+func panelAt(s *graphics.Canvas, x, y, w, h int) {
 	for i, c := range []graphics.Color{0x0e0d28, 0x7b78bb, 0x302c5b, night} {
 		d := 2 * i
 		s.FillRectangle(x+d+5, y+d, x+w-d-6, y+h-d-1, c)

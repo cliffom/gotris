@@ -20,6 +20,46 @@ func TestForegroundReusesViews(t *testing.T) {
 	}
 }
 
+// Mark pixels that a panel fill or slot clear would overwrite. Comparing
+// final frames alone cannot detect redundant draws of unchanged controls.
+func TestSelectivePanelUpdates(t *testing.T) {
+	r := benchmarkRenderer()
+	prev := benchmarkGame(0)
+	r.draw(&prev)
+	r.helpButton.Pixel(8, 8, gold)
+	r.muteButton.Pixel(8, 8, gold)
+	r.holdSlot.Pixel(0, 0, gold)
+	for _, slot := range r.nextSlots {
+		slot.Pixel(0, 0, gold)
+	}
+
+	g := prev
+	g.holdUsed = true
+	g.next[0] = g.next[1]
+	r.drawPanels(&g, &prev)
+	if r.holdSlot.GetPixel(0, 0) != gold {
+		t.Error("dimming Hold repainted the held piece")
+	}
+	if r.nextSlots[0].GetPixel(0, 0) != night {
+		t.Error("changed Next slot was not cleared")
+	}
+	for i, slot := range r.nextSlots[1:] {
+		if slot.GetPixel(0, 0) != gold {
+			t.Errorf("unchanged Next slot %d was repainted", i+1)
+		}
+	}
+	if r.muteButton.GetPixel(8, 8) != gold {
+		t.Error("preview update repainted Mute")
+	}
+
+	prev = g
+	g.muted = true
+	r.drawPanels(&g, &prev)
+	if r.muteButton.GetPixel(8, 8) == gold || r.helpButton.GetPixel(8, 8) != gold {
+		t.Error("toggling sound should repaint only the Mute button")
+	}
+}
+
 // A retained frame must match a full repaint, including pixels uncovered
 // when an outline moves, a row shrinks or a message goes away.
 func TestIncrementalDraw(t *testing.T) {

@@ -1,0 +1,20 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkMuteButton-16 297861 2037 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 290727 2025 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 254743 2344 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 297296 2024 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 259818 2334 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 297913 2033 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 258381 2342 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 255868 2352 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 252825 2342 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 293883 2036 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 294510 2040 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 298534 2048 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 256492 2353 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 296743 2032 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 254514 2335 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteButton-16 255969 2345 ns/op 0 B/op 0 allocs/op
