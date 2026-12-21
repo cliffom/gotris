@@ -1,5 +1,7 @@
 # ![Gotris](docs/images/gotris-banner.png)
 
+[![Go checks](https://github.com/cliffom/gotris/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/cliffom/gotris/actions/workflows/check.yml)
+
 Yet another implementation of Tetris in Go, written as a proof of concept and demo for [Turbo Graphics](https://github.com/cliffom/turbo-graphics#first-drawing).
 
 ## Play
