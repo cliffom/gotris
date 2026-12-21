@@ -1,0 +1,40 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkSpriteCache-16 20454 17547 ns/op 44107 B/op 352 allocs/op
+BenchmarkDraw/Stack-16 6098 59977 ns/op 0 B/op 0 allocs/op
+BenchmarkMove-16 131022 2789 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2030 178675 ns/op 0 B/op 0 allocs/op
+BenchmarkSkyChange/Sunset-16 964 381247 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Glitch-16 519 687393 ns/op 32 B/op 2 allocs/op
+BenchmarkSpriteCache-16 18758 18649 ns/op 44107 B/op 352 allocs/op
+BenchmarkDraw/Stack-16 5452 62475 ns/op 0 B/op 0 allocs/op
+BenchmarkMove-16 125139 2838 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2010 178330 ns/op 0 B/op 0 allocs/op
+BenchmarkSkyChange/Sunset-16 938 382560 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Glitch-16 513 689878 ns/op 32 B/op 2 allocs/op
+BenchmarkSpriteCache-16 20662 17257 ns/op 44107 B/op 352 allocs/op
+BenchmarkDraw/Stack-16 6072 60688 ns/op 0 B/op 0 allocs/op
+BenchmarkMove-16 129525 2788 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2058 174594 ns/op 0 B/op 0 allocs/op
+BenchmarkSkyChange/Sunset-16 936 389166 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Glitch-16 529 683051 ns/op 32 B/op 2 allocs/op
+BenchmarkSpriteCache-16 19225 18118 ns/op 44107 B/op 352 allocs/op
+BenchmarkDraw/Stack-16 5694 61360 ns/op 0 B/op 0 allocs/op
+BenchmarkMove-16 128427 2793 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2048 178941 ns/op 0 B/op 0 allocs/op
+BenchmarkSkyChange/Sunset-16 933 388045 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Glitch-16 525 696893 ns/op 32 B/op 2 allocs/op
+BenchmarkSpriteCache-16 20976 17198 ns/op 44107 B/op 352 allocs/op
+BenchmarkDraw/Stack-16 5940 60945 ns/op 0 B/op 0 allocs/op
+BenchmarkMove-16 122540 2842 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 1992 179613 ns/op 0 B/op 0 allocs/op
+BenchmarkSkyChange/Sunset-16 946 384223 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Glitch-16 528 689733 ns/op 32 B/op 2 allocs/op
+BenchmarkSpriteCache-16 20754 17256 ns/op 44107 B/op 352 allocs/op
+BenchmarkDraw/Stack-16 6114 60936 ns/op 0 B/op 0 allocs/op
+BenchmarkMove-16 128857 2809 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2005 177413 ns/op 0 B/op 0 allocs/op
+BenchmarkSkyChange/Sunset-16 946 382227 ns/op 16 B/op 1 allocs/op
+BenchmarkSkyChange/Glitch-16 525 681308 ns/op 32 B/op 2 allocs/op

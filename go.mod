@@ -3,7 +3,7 @@ module github.com/cliffom/gotris
 go 1.27.5
 
 require (
-	github.com/cliffom/turbo-graphics v0.11.2
+	github.com/cliffom/turbo-graphics v0.16.0
 	github.com/ebitengine/oto/v3 v3.5.0
 	github.com/hajimehoshi/ebiten/v2 v2.10.7
 )

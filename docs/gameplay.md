@@ -29,6 +29,12 @@ Switching away from the Gotris window freezes play. The game also pauses if it s
 
 Press **H** to see the keyboard controls. Opening Help freezes play. If the game was already paused, closing Help leaves it paused.
 
+## Landing outline
+
+The ghost shows where the current piece will land. All seven pieces use the same dashed ivory outline. Move or rotate the piece to adjust its landing spot, then press **Space** or **D-pad ↑** to drop it there.
+
+![A falling T above its dashed ivory landing outline](images/gotris-dashed-ghost.png)
+
 ## Preview and hold
 
 The **Next** panel at the top right shows the next six pieces in order. The large piece above the divider comes first. The smaller **Hold** panel sits below the queue.

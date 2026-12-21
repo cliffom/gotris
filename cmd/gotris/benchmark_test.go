@@ -74,7 +74,7 @@ func BenchmarkSpriteCache(b *testing.B) {
 		newFont(glitchCyanFont.ink, gameTitle)
 		newFont(glitchRedFont.ink, gameTitle)
 		newSpriteCanvas(glyphWidth, glyphHeight)
-		newGhostSprites()
+		newDashedGhost()
 	}
 }
 
@@ -108,12 +108,11 @@ func BenchmarkDraw(b *testing.B) {
 // Draw the four ghost tiles of a vertical I without moving the active piece.
 func BenchmarkDrawGhost(b *testing.B) {
 	s := benchmarkCanvas()
-	sprite := ghostSprites[shapeI]
 	x := left + 5*cell + ghostInset
 	y := top + (visibleRows-4)*cell + ghostInset
 	for b.Loop() {
 		for i := range 4 {
-			s.DrawSprite(x, y+i*cell, sprite, ghostScale)
+			s.DrawSprite(x, y+i*cell, ghostSprite, 1)
 		}
 	}
 }

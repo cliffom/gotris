@@ -34,19 +34,19 @@ Gotris uses the standalone [Turbo Graphics](https://github.com/cliffom/turbo-gra
 
 Solid blocks on the board and in the Next and Hold previews share the [block renderer](../cmd/gotris/draw.go). It draws six overlapping rectangles per block. The first two form the side edges. The remaining four draw the bottom lip, light center, colored face and ivory highlight. See the [v0.4.1 benchmarks](benchmarks/graphics-v0.4.1/README.md) for the effects of the library upgrade and the renderer change.
 
-At startup the renderer draws each cached 5×7 glyph and 11×11 ghost outline on a small Turbo Graphics canvas. It calls `ClearTransparent` before each drawing and `Sprite` to save an independent copy. The title and dimmed Hold label cache only the characters they need.
+At startup the renderer draws each cached 5×7 glyph and 22×22 ghost outline on a small Turbo Graphics canvas. It calls `ClearTransparent` before each drawing and `Sprite` to save an independent copy. The title and dimmed Hold label cache only the characters they need.
 
 [Turbo Graphics v0.11.1](https://github.com/cliffom/turbo-graphics/releases/tag/v0.11.1) processes fully visible, unflipped 2× draws in groups of four source pixels starting at a width of four. The existing 5×7 glyphs qualify in both `DrawSprite` and `DrawCanvas`. `BenchmarkLabel2x` measures the pause prompt lettering alone.
 
-The ghost uses one sprite per piece color at 2× scale. Each 12×11 sprite holds an 11×11 outline and one transparent column on the right. This lets Turbo Graphics draw each row in three groups of four source pixels. Keep the outline and its position independent of the padded width. `BenchmarkDrawGhost` measures the four sprite draws alone and `BenchmarkMove` measures the whole move. See the [v0.5.1 benchmarks](benchmarks/graphics-v0.5.1/README.md) for the comparison.
+All seven pieces share one [dashed ivory ghost](gameplay.md#landing-outline) sprite. At startup, `newDashedGhost` pairs one-pixel strokes to draw three short dashes along each edge. The renderer draws the sprite at 1× in each landing cell. `BenchmarkDrawGhost` measures the four sprite draws alone and `BenchmarkMove` measures the whole move.
 
 The arcade glitch background reuses one 5×7 canvas for all its colored tiles. Each time the scene is painted, `drawGlyph` clears that canvas and draws a character. `DrawCanvas` immediately copies the opaque pixels to the screen at 2× scale. The renderer can then reuse the canvas for the next tile. The cyan and red title lettering still uses cached sprites.
 
-`BenchmarkSpriteCache` measures construction of eight fonts, seven outlines and the reusable canvas. Keep its font subsets in sync with the initializers in `font.go`, `hud.go` and `sky.go`. `BenchmarkSkyChange/Glitch` measures the transition that draws the tiles. See the [v0.4.0 benchmarks](benchmarks/graphics-v0.4.0/README.md) for memory use and timings.
+`BenchmarkSpriteCache` measures construction of eight fonts, one outline and the reusable canvas. Keep its font subsets in sync with the initializers in `font.go`, `hud.go` and `sky.go`. `BenchmarkSkyChange/Glitch` measures the transition that draws the tiles. See the [v0.4.0 benchmarks](benchmarks/graphics-v0.4.0/README.md) for memory use and timings.
 
 ## Checking a Turbo Graphics upgrade
 
-Run `go test -count=1 -run '^TestRenderHashes$' ./cmd/gotris` before and after upgrading. The test runs without a window and compares 216 offscreen frames against the [saved SHA-256 hashes](../cmd/gotris/testdata/render_hashes.txt). Each hash covers the full canvas in row-major RGB order.
+Run `go test -count=1 -run '^TestRenderHashes$' ./cmd/gotris` before and after upgrading. The test runs without a window and compares 218 offscreen frames against the [saved SHA-256 hashes](../cmd/gotris/testdata/render_hashes.txt). Each hash covers the full canvas in row-major RGB order.
 
 | Frame indices | Coverage |
 | --- | --- |
@@ -55,6 +55,7 @@ Run `go test -count=1 -run '^TestRenderHashes$' ./cmd/gotris` before and after u
 | 148–211 | Four-row clear animation sampled every 5 ms |
 | 212–214 | Northern lights, sunrise and arcade glitch at levels 7, 10 and 13 |
 | 215 | Help screen and unmute prompt with sound muted |
+| 216–217 | A T piece above its dashed landing outline, then Help with sound on |
 
 The first mismatch reports the frame, scene and both hashes. Investigate unexpected differences before changing the baseline. For an intentional visual change, inspect the new rendering, then regenerate and review the affected entries.
 

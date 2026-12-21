@@ -1,5 +1,7 @@
 # Gotris benchmarks
 
+The [v0.16.0 rendering comparison](graphics-v0.16.0/README.md) covers the upgrade from v0.11.2, a custom fill experiment with the 5×7 font and possible uses for the new drawing APIs.
+
 The [v0.11.2 release comparison](graphics-v0.11.2/README.md) measures window allocations and controller latency against v0.11.1 using both published releases.
 
 The [controller latency comparison](periodic-input/README.md) measures scheduled gamepad presses through Metal presentation at 120 FPS with stock Turbo Graphics v0.11.1 and periodic redraw.

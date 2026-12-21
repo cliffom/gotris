@@ -48,23 +48,21 @@ func newSpriteCanvas(w, h int) *graphics.Canvas {
 	return canvas
 }
 
-const ghostInset, ghostScale = 3, 2
+const ghostInset = 3
 
-var ghostSprites = newGhostSprites()
+var ghostSprite = newDashedGhost()
 
-func newGhostSprites() [len(colors)]*graphics.Sprite {
-	const side = (cell - 2*ghostInset) / ghostScale
-	// Turbo Graphics expands 2× sprites four pixels at a time. Leave the
-	// extra column transparent so the outline keeps its original size.
-	const paddedWidth = (side + 3) / 4 * 4
-	canvas := newSpriteCanvas(paddedWidth, side)
-	var sprites [len(colors)]*graphics.Sprite
-	for _, kind := range allShapes {
-		canvas.ClearTransparent()
-		canvas.Rectangle(0, 0, side-1, side-1, colors[kind].shade)
-		sprites[kind] = canvas.Sprite()
+func newDashedGhost() *graphics.Sprite {
+	const side = cell - 2*ghostInset
+	canvas := newSpriteCanvas(side, side)
+	canvas.ClearTransparent()
+	style := graphics.LineStyle{Pattern: graphics.LineDashed}
+	// Pair one-pixel strokes to keep three short dashes on each side.
+	for _, edge := range []int{0, 1, side - 2, side - 1} {
+		canvas.LineWithStyle(1, edge, side-2, edge, style, ivory)
+		canvas.LineWithStyle(edge, 1, edge, side-2, style, ivory)
 	}
-	return sprites
+	return canvas.Sprite()
 }
 
 // Flash together, then collapse each pair of tiles from the center out.
@@ -111,8 +109,9 @@ func preview(s *graphics.Canvas, centerY, size int, kind shape) {
 
 // Keep the ghost and the solid block separate. They can overlap at touchdown.
 type tile struct {
-	kind, ghost shape
-	flash       int
+	kind  shape
+	ghost bool
+	flash int
 }
 
 func (g *game) visibleTiles() [visibleRows][cols]tile {
@@ -131,7 +130,7 @@ func (g *game) visibleTiles() [visibleRows][cols]tile {
 		ghost := g.landing()
 		for i := range g.active.blocks {
 			if b := ghost.position(i); b.y >= hiddenRows {
-				tiles[b.y-hiddenRows][b.x].ghost = ghost.kind
+				tiles[b.y-hiddenRows][b.x].ghost = true
 			}
 			if b := g.active.position(i); b.y >= hiddenRows {
 				tiles[b.y-hiddenRows][b.x].kind = g.active.kind
@@ -187,8 +186,8 @@ func drawForeground(s *graphics.Canvas, g, prev *game) {
 			if t.flash > 0 {
 				clearTile(s, px, py, t.flash)
 			}
-			if t.ghost != empty {
-				s.DrawSprite(px+ghostInset, py+ghostInset, ghostSprites[t.ghost], ghostScale)
+			if t.ghost {
+				s.DrawSprite(px+ghostInset, py+ghostInset, ghostSprite, 1)
 			}
 			if t.kind != empty {
 				block(s, px, py, cell, t.kind)

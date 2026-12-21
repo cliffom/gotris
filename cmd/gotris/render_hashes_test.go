@@ -19,7 +19,7 @@ var updateRenderHashes = flag.Bool("update-render-hashes", false, "replace the e
 func TestRenderHashes(t *testing.T) {
 	const (
 		path       = "testdata/render_hashes.txt"
-		frameCount = 216
+		frameCount = 218
 	)
 	var want []string
 	if !*updateRenderHashes {
@@ -126,4 +126,13 @@ func renderHashFrames(t *testing.T, screen *graphics.Canvas, record func(string)
 
 	g.frame(screen, controls{mute: true, help: true}, frameStep)
 	record("muted controls and unmute prompt")
+
+	g = benchmarkGame(8)
+	g.active = shapeT.piece().shifted(3, hiddenRows+3)
+	g.next = nextQueue{shapeS, shapeJ, shapeL, shapeI, shapeZ, shapeT}
+	g.score, g.lines = 2580, 13
+	draw(screen, &g)
+	record("solid pieces and dashed ghost")
+	g.frame(screen, controls{help: true}, frameStep)
+	record("controls with sound on")
 }

@@ -1,0 +1,16 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkSpriteCache-16 17500 20368 ns/op 44107 B/op 352 allocs/op
+BenchmarkSkyChange/Glitch-16 512 701334 ns/op 32 B/op 2 allocs/op
+BenchmarkSpriteCache-16 18481 19105 ns/op 44107 B/op 352 allocs/op
+BenchmarkSkyChange/Glitch-16 519 684987 ns/op 32 B/op 2 allocs/op
+BenchmarkSpriteCache-16 18552 19185 ns/op 44107 B/op 352 allocs/op
+BenchmarkSkyChange/Glitch-16 517 691301 ns/op 32 B/op 2 allocs/op
+BenchmarkSpriteCache-16 18626 19330 ns/op 44107 B/op 352 allocs/op
+BenchmarkSkyChange/Glitch-16 520 690930 ns/op 32 B/op 2 allocs/op
+BenchmarkSpriteCache-16 18058 19390 ns/op 44107 B/op 352 allocs/op
+BenchmarkSkyChange/Glitch-16 524 684548 ns/op 32 B/op 2 allocs/op
+BenchmarkSpriteCache-16 19084 18784 ns/op 44106 B/op 352 allocs/op
+BenchmarkSkyChange/Glitch-16 519 694284 ns/op 32 B/op 2 allocs/op
