@@ -68,10 +68,12 @@ Run `go test -count=1 -run '^TestRenderHashes$' ./cmd/gotris` before and after u
 The first mismatch reports the frame, scene and both hashes. Investigate unexpected differences before changing the baseline. For an intentional visual change, inspect the new rendering, then regenerate and review the affected entries.
 
 ```sh
-go test -count=1 -run '^TestRenderHashes$' ./cmd/gotris -args -update-render-hashes
+make update-render-hashes
 git diff -- cmd/gotris/testdata/render_hashes.txt
-go test ./...
+make test
 ```
+
+Without Make, run `go test -count=1 -run '^TestRenderHashes$' ./cmd/gotris -args -update-render-hashes` to regenerate the hashes.
 
 ## Performance
 
