@@ -20,21 +20,23 @@ The [dashed ivory outline](docs/gameplay.md#landing-outline) shows where a hard 
 
 ## Make commands
 
-If you have Make installed, run these commands from the repository root.
+Run `make` from the repository root to see commands grouped by task. Use `make check` before committing and `make refresh` after reviewing intentional visual changes.
 
 | Command | Action |
 | --- | --- |
 | `make` or `make help` | List all available targets and what they do |
 | `make build` | Build Gotris in `bin/` |
 | `make run` | Launch the game from source |
+| `make clean` | Remove the Gotris binaries from `bin/` |
+| `make check` | Run all tests, check Go formatting and module files, and run `go vet` |
 | `make test` | Run all Go tests |
+| `make check-render-hashes` | [Compare rendered frames with the saved hashes](docs/development.md#checking-a-turbo-graphics-upgrade) |
 | `make refresh` | Regenerate the render hashes and both gameplay demos (requires FFmpeg) |
 | `make update-render-hashes` | Regenerate the [render hashes](docs/development.md#checking-a-turbo-graphics-upgrade) after an intentional visual change |
 | `make demo` | [Regenerate the gameplay GIF and MP4](docs/development.md#regenerate-the-gameplay-demo) with FFmpeg |
 | `make bench` | Run the offscreen benchmarks and report timing and memory allocations |
 | `make bench-all` | Run the full suite, including three windowed replays, and [save results](docs/benchmarks/README.md#compare-saved-runs) in `benchmark-results/` |
 | `make bench-compare` | Compare the two most recent completed `bench-all` runs and save the table in `benchmark-results/` |
-| `make clean` | Remove the Gotris binaries from `bin/` |
 
 ## Documentation
 

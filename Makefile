@@ -1,25 +1,51 @@
 GO ?= go
 GAME := ./cmd/gotris
+RENDER_TEST = $(GO) test -count=1 -run '^TestRenderHashes$$' $(GAME)
 BENCH = $(GO) test -run '^$$' -bench . -benchmem $(GAME)
 
-.PHONY: help build clean test refresh update-render-hashes demo bench bench-all bench-compare run
-
+.PHONY: help
 help: ## List available targets and what they do (default)
-	@awk -F ':.*## ' '/^[[:alnum:]_-]+:.*## / { printf "make %-21s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk -F ':.*## ' '\
+		/^## / { printf "\n%s\n", substr($$0, 4) } \
+		/^[[:alnum:]_-]+:.*## / { printf "make %-21s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+
+## Build and run
+.PHONY: build run clean
 
 build: ## Build Gotris in bin/
 	$(GO) build -o bin/ $(GAME)
 
+run: ## Launch Gotris from source
+	$(GO) run $(GAME)
+
 clean: ## Remove Gotris binaries from bin/
 	$(RM) bin/gotris bin/gotris.exe
+
+## Checks
+.PHONY: check test check-render-hashes
+
+check: test ## Run tests, check formatting and modules, and run vet
+	@files=$$(gofmt -l cmd) || exit 1; \
+	if [ -n "$$files" ]; then \
+		printf 'Run go fmt ./... to format these files\n%s\n' "$$files" >&2; \
+		exit 1; \
+	fi
+	$(GO) mod tidy -diff
+	$(GO) vet ./...
 
 test: ## Run all Go tests
 	$(GO) test ./...
 
+check-render-hashes: ## Compare rendered frames with the saved hashes
+	$(RENDER_TEST)
+
+## Refresh visual assets
+.PHONY: refresh update-render-hashes demo
+
 refresh: demo update-render-hashes ## Regenerate hashes and both demos (requires FFmpeg)
 
 update-render-hashes: ## Regenerate the visual regression hashes
-	$(GO) test -count=1 -run '^TestRenderHashes$$' $(GAME) -args -update-render-hashes
+	$(RENDER_TEST) -args -update-render-hashes
 
 demo: ## Regenerate the gameplay GIF and MP4 (requires FFmpeg)
 	@set -eu; \
@@ -36,6 +62,9 @@ demo: ## Regenerate the gameplay GIF and MP4 (requires FFmpeg)
 		-colorspace bt709 -c:a copy -movflags +faststart "$$dir/demo.mp4"; \
 	mv "$$dir/demo.gif" docs/images/gotris-gameplay.gif; \
 	mv "$$dir/demo.mp4" docs/videos/gotris-gameplay.mp4
+
+## Benchmarks
+.PHONY: bench bench-all bench-compare
 
 bench: ## Run offscreen benchmarks with allocation stats
 	$(BENCH)
@@ -65,6 +94,3 @@ bench-all: ## Run all benchmarks and save results (needs display)
 
 bench-compare: ## Compare the last two saved bench-all runs
 	@$(GO) run ./cmd/benchcompare
-
-run: ## Launch Gotris from source
-	$(GO) run $(GAME)

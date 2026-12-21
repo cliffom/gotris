@@ -16,6 +16,12 @@ cd cmd/gotris
 tgo main.go
 ```
 
+## Check a change
+
+Run `make check` to run all tests, check Go formatting with `gofmt -l cmd`, verify `go.mod` and `go.sum` with `go mod tidy -diff`, and run `go vet ./...`. The checks leave source files, module files and saved visual references unchanged. They require neither FFmpeg nor a game window.
+
+Use `make test` for just the test suite. It includes the render comparison and the gameplay replay.
+
 ## Regenerate the gameplay demo
 
 Run `make demo` from the repository root with `ffmpeg` on your `PATH`. The FFmpeg build needs the `libx264rgb`, `libx264` and AAC encoders and the `palettegen` and `paletteuse` filters.
@@ -54,7 +60,7 @@ The arcade glitch background reuses one 5×7 canvas for all its colored tiles. E
 
 ## Checking a Turbo Graphics upgrade
 
-Run `go test -count=1 -run '^TestRenderHashes$' ./cmd/gotris` before and after upgrading. The test runs without a window and compares 218 offscreen frames against the [saved SHA-256 hashes](../cmd/gotris/testdata/render_hashes.txt). Each hash covers the full canvas in row-major RGB order.
+Run `make check-render-hashes` before and after upgrading. It runs only `TestRenderHashes` with the test cache disabled. The test compares 218 offscreen frames against the [saved SHA-256 hashes](../cmd/gotris/testdata/render_hashes.txt). Each hash covers the full canvas in row-major RGB order.
 
 | Frame indices | Coverage |
 | --- | --- |
@@ -75,7 +81,7 @@ make test
 
 To update the [gameplay GIF and MP4](#regenerate-the-gameplay-demo) at the same time, use `make refresh` in place of `make update-render-hashes`. This requires FFmpeg.
 
-Without Make, run `go test -count=1 -run '^TestRenderHashes$' ./cmd/gotris -args -update-render-hashes` to regenerate the hashes.
+Without Make, run `go test -count=1 -run '^TestRenderHashes$' ./cmd/gotris` to check the hashes. Append `-args -update-render-hashes` to regenerate them.
 
 ## Performance
 
