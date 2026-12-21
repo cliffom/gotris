@@ -2,13 +2,13 @@ GO ?= go
 GAME := ./cmd/gotris
 BENCH = $(GO) test -run '^$$' -bench . -benchmem $(GAME)
 
-.PHONY: build help clean test refresh update-render-hashes demo bench bench-all bench-compare run
+.PHONY: help build clean test refresh update-render-hashes demo bench bench-all bench-compare run
 
-build: ## Build Gotris in bin/ (default)
-	$(GO) build -o bin/ $(GAME)
-
-help: ## List available targets and what they do
+help: ## List available targets and what they do (default)
 	@awk -F ':.*## ' '/^[[:alnum:]_-]+:.*## / { printf "make %-21s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+
+build: ## Build Gotris in bin/
+	$(GO) build -o bin/ $(GAME)
 
 clean: ## Remove Gotris binaries from bin/
 	$(RM) bin/gotris bin/gotris.exe
