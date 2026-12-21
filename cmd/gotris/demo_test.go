@@ -109,6 +109,7 @@ func demoRecorder(t *testing.T, dir string) func(*game, gameEvents) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	r := newRenderer(screen)
 	cmd := exec.Command("ffmpeg", "-v", "error", "-f", "rawvideo", "-pixel_format", "rgba",
 		"-video_size", fmt.Sprintf("%dx%d", width, height), "-framerate", fmt.Sprint(updateHz),
 		"-i", "-", "-c:v", "libx264rgb", "-preset", "ultrafast", "-crf", "0", filepath.Join(dir, "frames.mkv"))
@@ -140,7 +141,7 @@ func demoRecorder(t *testing.T, dir string) func(*game, gameEvents) {
 	queue := make(soundQueue, soundCount)
 	var playing [soundCount][]byte
 	return func(g *game, events gameEvents) {
-		draw(screen, g)
+		r.draw(g)
 		screen.ReadPixels(pixels)
 		if _, err := video.Write(pixels); err != nil {
 			t.Fatal(err)

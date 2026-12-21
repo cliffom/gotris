@@ -10,13 +10,13 @@ import (
 func BenchmarkSkyChange(b *testing.B) {
 	for idx, name := range []string{"Sunset", "Moonlight", "Aurora", "Sunrise", "Glitch"} {
 		b.Run(name, func(b *testing.B) {
-			s := benchmarkCanvas()
+			r := benchmarkRenderer()
 			before := benchmarkGame(8)
 			before.sceneOffset = (idx + len(landscapes) - 1) % len(landscapes)
-			draw(s, &before)
+			r.draw(&before)
 			for b.Loop() {
 				g := before
-				g.frame(s, controls{cycleSky: true}, 0)
+				g.frame(r, controls{cycleSky: true}, 0)
 			}
 		})
 	}

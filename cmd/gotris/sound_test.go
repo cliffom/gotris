@@ -173,7 +173,7 @@ func TestActionSounds(t *testing.T) {
 	// An O rotation can succeed without changing any visible pixels.
 	g = benchmarkGame(0)
 	g.enter(shapeO)
-	_, events := g.frame(benchmarkCanvas(), controls{rotate: counterclockwise}, 0)
+	_, events := g.frame(benchmarkRenderer(), controls{rotate: counterclockwise}, 0)
 	q.playEvents(events)
 	if len(q) != 1 || <-q != turnSound {
 		t.Fatal("missing in-place rotation sound")

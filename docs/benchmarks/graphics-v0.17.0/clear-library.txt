@@ -1,0 +1,12 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkDraw/FourRowClear-16 25173 48171 ns/op 0 B/op 0 allocs/op
+BenchmarkDraw/FourRowClear-16 25006 47997 ns/op 0 B/op 0 allocs/op
+BenchmarkDraw/FourRowClear-16 25021 47932 ns/op 0 B/op 0 allocs/op
+BenchmarkDraw/FourRowClear-16 25008 48251 ns/op 0 B/op 0 allocs/op
+BenchmarkDraw/FourRowClear-16 25021 48149 ns/op 0 B/op 0 allocs/op
+BenchmarkDraw/FourRowClear-16 25034 48071 ns/op 0 B/op 0 allocs/op
+BenchmarkDraw/FourRowClear-16 24970 50026 ns/op 0 B/op 0 allocs/op
+BenchmarkDraw/FourRowClear-16 23682 54529 ns/op 0 B/op 0 allocs/op

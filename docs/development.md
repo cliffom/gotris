@@ -48,6 +48,25 @@ The game is a single Go command in [cmd/gotris](../cmd/gotris/). Tests live besi
 
 Gotris uses the standalone [Turbo Graphics](https://github.com/cliffom/turbo-graphics) module for drawing, keyboard input and gamepad input. Import it as `graphics "github.com/cliffom/turbo-graphics"`. Turbo Go is optional. Gotris calls Ebitengine directly to manage VSync on macOS and plays synthesized sound effects through Oto.
 
+## Cached viewports
+
+[`newRenderer`](../cmd/gotris/draw.go) calls [`Canvas.View` in Turbo Graphics v0.17.0](https://github.com/cliffom/turbo-graphics/blob/v0.17.0/canvas.go#L88-L119) once for each region of the 900×612 screen below. Each view shares the screen's pixels, starts at local (0, 0) and clips drawing to its own bounds.
+
+| Region | Views | Pixels per view | Cell size |
+| --- | ---: | ---: | ---: |
+| Playfield | 1 | 280×560 | 28 |
+| First Next piece | 1 | 160×80 | 40 |
+| Remaining Next pieces | 5 | 96×48 | 24 |
+| Hold | 1 | 104×52 | 26 |
+
+`drawField` places each visible tile at `(x*cell, y*cell)`. It clears the field after a message or on a full repaint. During play it redraws only changed tiles. [`drawPreviews`](../cmd/gotris/hud.go) skips unchanged slots. Each updated preview clears its own four-column, two-row view and centers the piece using the view's dimensions.
+
+The backdrop, panel borders, labels and messages use screen coordinates. A backdrop change overwrites the shared pixels, so the renderer repaints the entire foreground using the same views. The game presents the root screen with `AnimateFixed`, and the demo recorder and render tests read that same full canvas.
+
+[`BenchmarkNewRenderer` and `BenchmarkDrawPreviews`](../cmd/gotris/benchmark_test.go) measure setup and redraws separately. See the [v0.17.0 comparison](benchmarks/graphics-v0.17.0/README.md) for timings and allocations.
+
+## Blocks, sprites and lettering
+
 Solid blocks on the board and in the Next and Hold previews share the [block renderer](../cmd/gotris/draw.go). It draws six overlapping rectangles per block. The first two form the side edges. The remaining four draw the bottom lip, light center, colored face and ivory highlight. See the [v0.4.1 benchmarks](benchmarks/graphics-v0.4.1/README.md) for the effects of the library upgrade and the renderer change.
 
 At startup the renderer draws each cached 5×7 glyph and 22×22 ghost outline on a small Turbo Graphics canvas. It calls `ClearTransparent` before each drawing and `Sprite` to save an independent copy. The title and dimmed Hold label cache only the characters they need.

@@ -22,7 +22,7 @@ func tickDuration(tick int) time.Duration {
 
 type gameLoop struct {
 	g, drawn game
-	screen   *graphics.Canvas
+	renderer *renderer
 	input    playerInput
 	display  controllerDisplay
 	sounds   soundQueue
@@ -48,17 +48,17 @@ func (l *gameLoop) update(in graphics.Input) bool {
 // A slow window frame can advance several ticks. Compare the final state
 // against the last picture so changes from earlier ticks are retained.
 func (l *gameLoop) draw() {
-	l.g.redrawSince(l.screen, &l.drawn)
+	l.renderer.redrawSince(&l.g, &l.drawn)
 }
 
 // redrawSince leaves before in sync with the retained canvas.
-func (g *game) redrawSince(screen *graphics.Canvas, before *game) bool {
+func (r *renderer) redrawSince(g, before *game) bool {
 	// The canvas retains the last frame between moves.
 	before.fall, before.placement = g.fall, g.placement
 	if *before == *g {
 		return false
 	}
-	drawChanges(screen, g, before)
+	r.drawChanges(g, before)
 	*before = *g
 	return true
 }
@@ -68,8 +68,8 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	loop := gameLoop{g: newGame(), screen: screen, sounds: make(soundQueue, 8)}
-	draw(screen, &loop.g)
+	loop := gameLoop{g: newGame(), renderer: newRenderer(screen), sounds: make(soundQueue, 8)}
+	loop.renderer.draw(&loop.g)
 	loop.drawn = loop.g
 	defer loop.display.update(false)
 	go loop.sounds.run()

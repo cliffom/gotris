@@ -64,7 +64,7 @@ func replayInput(i int) controls {
 	return input
 }
 
-func replay(s *graphics.Canvas, g *game, frame int, force bool) bool {
+func replay(s *renderer, g *game, frame int, force bool) bool {
 	i := frame % cycle
 	if i == 0 {
 		*g = benchmarkGame(8)
@@ -72,7 +72,7 @@ func replay(s *graphics.Canvas, g *game, frame int, force bool) bool {
 	input := replayInput(i)
 	if force || i == 0 {
 		g.update(input, frameStep)
-		drawForeground(s, g, nil)
+		s.drawForeground(g, nil)
 		return true
 	}
 	redrawn, _ := g.frame(s, input, frameStep)
@@ -97,19 +97,19 @@ func (r *fixedReplay) update(g *game, frame int) {
 	g.update(replayInput(i), frameStep)
 }
 
-func (r *fixedReplay) draw(s *graphics.Canvas, g *game) bool {
+func (r *fixedReplay) draw(s *renderer, g *game) bool {
 	r.ticks = 0
 	if r.full {
 		r.full = false
 		r.before = *g
-		drawForeground(s, g, nil)
+		s.drawForeground(g, nil)
 		return true
 	}
-	return g.redrawSince(s, &r.before)
+	return s.redrawSince(g, &r.before)
 }
 
 func TestReplay(t *testing.T) {
-	s := benchmarkCanvas()
+	s := benchmarkRenderer()
 	var g game
 	for i := range cycle {
 		replay(s, &g, i, false)
@@ -120,7 +120,7 @@ func TestReplay(t *testing.T) {
 }
 
 func TestFixedReplay(t *testing.T) {
-	screen, reference := benchmarkCanvas(), benchmarkCanvas()
+	actual, reference := benchmarkRenderer(), benchmarkRenderer()
 	var g, want game
 	var pending fixedReplay
 	// Include an idle tick, multiple updates per draw, and a batch that
@@ -131,13 +131,13 @@ func TestFixedReplay(t *testing.T) {
 		if frame >= 2 && (frame-1)%15 != 0 {
 			continue
 		}
-		redrawn := pending.draw(screen, &g)
+		redrawn := pending.draw(actual, &g)
 		if g != want || frame == 1 && redrawn {
 			t.Fatalf("frame %d: replay mismatch or redundant redraw", frame)
 		}
 		for y := range height {
 			for x := range width {
-				if screen.GetPixel(x, y) != reference.GetPixel(x, y) {
+				if actual.screen.GetPixel(x, y) != reference.screen.GetPixel(x, y) {
 					t.Fatalf("frame %d: batched draw differs at (%d,%d)", frame, x, y)
 				}
 			}
@@ -162,10 +162,10 @@ func (c *frameClock) advance(now time.Time) {
 	}
 }
 
-func (g *game) frame(screen *graphics.Canvas, input controls, dt time.Duration) (bool, gameEvents) {
+func (g *game) frame(r *renderer, input controls, dt time.Duration) (bool, gameEvents) {
 	before := *g
 	events := g.update(input, dt)
-	return g.redrawSince(screen, &before), events
+	return r.redrawSince(g, &before), events
 }
 
 func TestFrameClock(t *testing.T) {
@@ -187,10 +187,10 @@ func TestFrameClock(t *testing.T) {
 }
 
 func TestIdleFrameDoesNotRedraw(t *testing.T) {
-	screen := benchmarkCanvas()
+	r := benchmarkRenderer()
 	g := benchmarkGame(8)
 	allocs := testing.AllocsPerRun(100, func() {
-		if redrawn, _ := g.frame(screen, controls{}, time.Millisecond); redrawn {
+		if redrawn, _ := g.frame(r, controls{}, time.Millisecond); redrawn {
 			t.Fatal("unchanged frame redrew the canvas")
 		}
 	})
@@ -229,23 +229,23 @@ func summarize(label string, samples []time.Duration) {
 // One hour of simulated time at 60 Hz, deliberately redrawing every frame.
 func runSoak() {
 	const batch = 60 * 60 * 5
-	screen := benchmarkCanvas()
+	r := benchmarkRenderer()
 	var g game
 	samples := make([]time.Duration, batch)
 	for i := range 10 * cycle {
-		replay(screen, &g, i, true)
+		replay(r, &g, i, true)
 	}
 	memory(0)
 	for block := range 12 {
 		for i := range samples {
 			start := time.Now()
-			replay(screen, &g, i, true)
+			replay(r, &g, i, true)
 			samples[i] = time.Since(start)
 		}
 		summarize("forced", samples)
 		memory((block + 1) * batch)
 	}
-	runtime.KeepAlive(screen)
+	runtime.KeepAlive(r)
 	runtime.KeepAlive(samples)
 }
 
@@ -259,7 +259,7 @@ func runReplay(mode string) {
 		// Keep the focused window session short at 60 Hz.
 		frames = 10 * cycle
 	}
-	screen := benchmarkCanvas()
+	r := benchmarkRenderer()
 	var g game
 	gaps, work := make([]time.Duration, frames), make([]time.Duration, frames)
 	var prev time.Time
@@ -308,7 +308,7 @@ func runReplay(mode string) {
 			}
 			pending.update(&g, i+warm)
 		} else {
-			redrawn = replay(screen, &g, i+warm, false)
+			redrawn = replay(r, &g, i+warm, false)
 		}
 		if i >= 0 {
 			work[i] = time.Since(start)
@@ -321,7 +321,7 @@ func runReplay(mode string) {
 	}
 	drawBatch := func() {
 		start := time.Now()
-		redrawn := pending.draw(screen, &g)
+		redrawn := pending.draw(r, &g)
 		if i > 0 {
 			work[i-1] += time.Since(start)
 			if redrawn {
@@ -343,9 +343,9 @@ func runReplay(mode string) {
 		var err error
 		if fixed {
 			options.MaxFPS = maxFPS
-			err = screen.AnimateFixed(updateHz, next, drawBatch, options)
+			err = r.screen.AnimateFixed(updateHz, next, drawBatch, options)
 		} else {
-			err = screen.AnimateWithOptions(next, options)
+			err = r.screen.AnimateWithOptions(next, options)
 		}
 		if err != nil {
 			panic(err)

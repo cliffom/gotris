@@ -37,6 +37,27 @@ func benchmarkCanvas() *graphics.Canvas {
 	return screen
 }
 
+func benchmarkRenderer() *renderer {
+	return newRenderer(benchmarkCanvas())
+}
+
+// Measure the one-time cost of attaching all eight views to an existing screen.
+func BenchmarkNewRenderer(b *testing.B) {
+	screen := benchmarkCanvas()
+	for b.Loop() {
+		newRenderer(screen)
+	}
+}
+
+// Repaint Hold and all six Next slots using the same cached views.
+func BenchmarkDrawPreviews(b *testing.B) {
+	r := benchmarkRenderer()
+	g := benchmarkGame(0)
+	for b.Loop() {
+		r.drawPreviews(&g, nil)
+	}
+}
+
 func BenchmarkUpdate(b *testing.B) {
 	start := benchmarkGame(8)
 	for _, tc := range []struct {
@@ -79,7 +100,7 @@ func BenchmarkSpriteCache(b *testing.B) {
 }
 
 func BenchmarkDraw(b *testing.B) {
-	screen := benchmarkCanvas()
+	r := benchmarkRenderer()
 	for _, tc := range []struct {
 		name     string
 		height   int
@@ -99,7 +120,7 @@ func BenchmarkDraw(b *testing.B) {
 				}
 			}
 			for b.Loop() {
-				drawForeground(screen, &g, nil)
+				r.drawForeground(&g, nil)
 			}
 		})
 	}
@@ -107,9 +128,9 @@ func BenchmarkDraw(b *testing.B) {
 
 // Draw the four ghost tiles of a vertical I without moving the active piece.
 func BenchmarkDrawGhost(b *testing.B) {
-	s := benchmarkCanvas()
-	x := left + 5*cell + ghostInset
-	y := top + (visibleRows-4)*cell + ghostInset
+	s := benchmarkRenderer().field
+	x := 5*cell + ghostInset
+	y := (visibleRows-4)*cell + ghostInset
 	for b.Loop() {
 		for i := range 4 {
 			s.DrawSprite(x, y+i*cell, ghostSprite, 1)
@@ -120,14 +141,14 @@ func BenchmarkDrawGhost(b *testing.B) {
 // Shift a vertical I back and forth over the well. Every move redraws all
 // four ghost tiles and the active piece without advancing the fall timer.
 func BenchmarkMove(b *testing.B) {
-	s := benchmarkCanvas()
+	r := benchmarkRenderer()
 	g := benchmarkGame(8)
 	g.rotate(clockwise)
 	g.move(0, 6)
-	draw(s, &g)
+	r.draw(&g)
 	dx := -1
 	for b.Loop() {
-		g.frame(s, controls{dx: dx}, 0)
+		g.frame(r, controls{dx: dx}, 0)
 		dx = -dx
 	}
 }
@@ -135,11 +156,11 @@ func BenchmarkMove(b *testing.B) {
 // One operation includes an initial full repaint and all subsequent
 // incremental frames in the same two-second replay as the window test.
 func BenchmarkGameplay(b *testing.B) {
-	s := benchmarkCanvas()
+	r := benchmarkRenderer()
 	var g game
 	for b.Loop() {
 		for i := range cycle {
-			replay(s, &g, i, false)
+			replay(r, &g, i, false)
 		}
 	}
 }
