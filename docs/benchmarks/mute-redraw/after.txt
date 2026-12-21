@@ -1,0 +1,52 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkMuteFrame/Playing-16 167518 2148 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Pause-16 171722 2107 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Help-16 156391 2285 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/PausedHelp-16 156639 2287 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Ready-16 171021 2124 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/GameOver-16 168444 2120 ns/op 0 B/op 0 allocs/op
+BenchmarkMove-16 104718 3428 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2103 171388 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Playing-16 170612 2125 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Pause-16 170500 2126 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Help-16 158299 2301 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/PausedHelp-16 157240 2322 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Ready-16 174286 2132 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/GameOver-16 167313 2132 ns/op 0 B/op 0 allocs/op
+BenchmarkMove-16 104950 3430 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2082 173010 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Playing-16 168901 2172 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Pause-16 172003 2117 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Help-16 157569 2317 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/PausedHelp-16 157033 2303 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Ready-16 169338 2131 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/GameOver-16 163260 2225 ns/op 0 B/op 0 allocs/op
+BenchmarkMove-16 105207 3457 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2083 174264 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Playing-16 145119 2471 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Pause-16 146922 2460 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Help-16 135568 2644 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/PausedHelp-16 136411 2657 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Ready-16 147993 2455 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/GameOver-16 147618 2455 ns/op 0 B/op 0 allocs/op
+BenchmarkMove-16 103240 3457 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2079 174046 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Playing-16 144076 2480 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Pause-16 144300 2460 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Help-16 136050 2640 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/PausedHelp-16 136285 2683 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Ready-16 143785 2469 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/GameOver-16 147732 2455 ns/op 0 B/op 0 allocs/op
+BenchmarkMove-16 106011 3443 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2054 178385 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Playing-16 139786 2525 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Pause-16 143503 2503 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Help-16 133400 2675 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/PausedHelp-16 134395 2670 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/Ready-16 148875 2445 ns/op 0 B/op 0 allocs/op
+BenchmarkMuteFrame/GameOver-16 148322 2399 ns/op 0 B/op 0 allocs/op
+BenchmarkMove-16 105489 3449 ns/op 0 B/op 0 allocs/op
+BenchmarkGameplay-16 2076 177276 ns/op 0 B/op 0 allocs/op

@@ -98,6 +98,45 @@ func BenchmarkMuteButton(b *testing.B) {
 	}
 }
 
+func muteFrameCases() []struct {
+	name string
+	g    game
+} {
+	playing := benchmarkGame(8)
+	paused, help, over := playing, playing, playing
+	paused.paused, help.help, over.over = true, true, true
+	pausedHelp := paused
+	pausedHelp.help = true
+	return []struct {
+		name string
+		g    game
+	}{
+		{"Playing", playing},
+		{"Pause", paused},
+		{"Help", help},
+		{"PausedHelp", pausedHelp},
+		{"Ready", game{ready: true, next: playing.next}},
+		{"GameOver", over},
+	}
+}
+
+// Include the game update and retained frame comparison. A zero time step
+// keeps gravity from moving the active piece during the playing case.
+func BenchmarkMuteFrame(b *testing.B) {
+	for _, tc := range muteFrameCases() {
+		b.Run(tc.name, func(b *testing.B) {
+			g := tc.g
+			r := benchmarkRenderer()
+			r.draw(&g)
+			before := g
+			for b.Loop() {
+				g.update(controls{mute: true}, 0)
+				r.redrawSince(&g, &before)
+			}
+		})
+	}
+}
+
 func BenchmarkUpdate(b *testing.B) {
 	start := benchmarkGame(8)
 	for _, tc := range []struct {

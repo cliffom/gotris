@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"image"
 	"math"
@@ -106,6 +107,47 @@ func TestSelectivePanelUpdates(t *testing.T) {
 	}
 }
 
+func TestMuteOnlyRedraw(t *testing.T) {
+	got, want := benchmarkRenderer(), benchmarkRenderer()
+	a, b := make([]byte, width*height*4), make([]byte, width*height*4)
+	// Mark the exposed field and the center of any overlay. Repainting
+	// either would erase a mark even if the final artwork looked identical.
+	mark := func(r *renderer) {
+		r.field.Pixel(0, 0, 0x010203)
+		r.field.Pixel(cols*cell/2, visibleRows*cell/2, 0x010203)
+	}
+	for _, tc := range muteFrameCases() {
+		t.Run(tc.name, func(t *testing.T) {
+			g := tc.g
+			got.draw(&g)
+			mark(got)
+			before := g
+			for _, muted := range []bool{true, false} {
+				g.update(controls{mute: true}, frameStep)
+				if g.muted != muted || !got.redrawSince(&g, &before) || before != g {
+					t.Fatalf("muted=%t: retained state out of sync", muted)
+				}
+				want.draw(&g)
+				mark(want)
+				got.screen.ReadPixels(a)
+				want.screen.ReadPixels(b)
+				if !bytes.Equal(a, b) {
+					t.Fatalf("muted=%t: incorrect labels or redundant repaint", muted)
+				}
+				if got.redrawSince(&g, &before) {
+					t.Fatal("idle frame redrew after Mute")
+				}
+			}
+			if allocs := testing.AllocsPerRun(100, func() {
+				g.muted = !g.muted
+				got.redrawSince(&g, &before)
+			}); allocs != 0 {
+				t.Fatalf("Mute redraw allocated %.1f objects", allocs)
+			}
+		})
+	}
+}
+
 // A retained frame must match a full repaint, including pixels uncovered
 // when an outline moves, a row shrinks or a message goes away.
 func TestIncrementalDraw(t *testing.T) {
@@ -129,6 +171,8 @@ func TestIncrementalDraw(t *testing.T) {
 	}
 	frame := cycle
 	for _, input := range []controls{
+		{mute: true, dx: -1}, {mute: true, pause: true}, {mute: true, help: true},
+		{mute: true, cycleSky: true}, {mute: true, help: true}, {mute: true, pause: true},
 		{help: true}, {help: true}, {pause: true}, {help: true}, {help: true}, {pause: true},
 		{drop: true}, {restart: true}, {help: true}, {help: true}, {start: true}, {hold: true},
 		{cycleSky: true}, {pause: true}, {cycleSky: true}, {restart: true}, {cycleSky: true},
@@ -138,6 +182,16 @@ func TestIncrementalDraw(t *testing.T) {
 		check(frame)
 		frame++
 	}
+
+	// A hard drop and Mute can arrive on separate ticks before one draw.
+	g = benchmarkGame(8)
+	r.draw(&g)
+	before := g
+	g.update(controls{drop: true}, frameStep)
+	g.update(controls{mute: true}, frameStep)
+	r.redrawSince(&g, &before)
+	check(frame)
+	frame++
 
 	// Cross each scenery boundary with a four-row clear. The held piece,
 	// score panel and remaining stack must survive the full repaint.

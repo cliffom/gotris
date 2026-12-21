@@ -118,18 +118,37 @@ func muteAction(muted bool) string {
 	return "MUTE"
 }
 
+const hintActionX = 185
+
+func hintY(row int) int { return 76 + row*23 }
+
+func redrawMuteHint(s *graphics.Canvas, muted bool) {
+	for i, hint := range keyHints {
+		if hint.key != muteKey {
+			continue
+		}
+		y := hintY(i)
+		// At 2× scale the unscaled width is half the displayed width.
+		// Erase the previous action, including the ends of UNMUTE.
+		half := textWidth(muteAction(!muted))
+		s.FillRectangle(hintActionX-half, y, hintActionX+half-1, y+2*glyphHeight-1, night)
+		label(s, hintActionX, y, 2, muteAction(muted), ivoryFont)
+		return
+	}
+}
+
 func drawHelp(s *graphics.Canvas, muted bool) {
 	size := s.Size()
 	panel(s)
 	label(s, size.X/2, 25, 3, helpTitle, goldFont)
 	s.Line(32, 62, size.X-33, 62, 0x38375f)
 	for i, hint := range keyHints {
-		y := 76 + i*23
+		y := hintY(i)
 		if hint.key == muteKey {
 			hint.action = muteAction(muted)
 		}
 		label(s, 73, y, 2, hint.key, goldFont)
-		label(s, 185, y, 2, hint.action, ivoryFont)
+		label(s, hintActionX, y, 2, hint.action, ivoryFont)
 	}
 	s.Line(32, 357, size.X-33, 357, 0x38375f)
 	label(s, size.X/2, 374, 2, helpKey+" TO CLOSE", lilacFont)
