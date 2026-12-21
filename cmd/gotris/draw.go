@@ -140,17 +140,6 @@ func (g *game) visibleTiles() [visibleRows][cols]tile {
 	return tiles
 }
 
-func grid(s *graphics.Canvas) {
-	const line = 0x1b2040
-	s.FillRectangle(left, top, width-left-1, height-top-1, night)
-	for x := left; x < width-left; x += cell {
-		s.FillRectangle(x, top, x, height-top-1, line)
-	}
-	for y := top; y < height-top; y += cell {
-		s.FillRectangle(left, y, width-left-1, y, line)
-	}
-}
-
 func draw(s *graphics.Canvas, g *game) {
 	drawChanges(s, g, nil)
 }
@@ -167,10 +156,10 @@ func drawChanges(s *graphics.Canvas, g, prev *game) {
 func drawForeground(s *graphics.Canvas, g, prev *game) {
 	drawPanels(s, g, prev)
 
-	// A message covers both the tiles and the grid lines underneath it.
+	// Clear the whole playfield on a full repaint or after a message.
 	var old [visibleRows][cols]tile
 	if prev == nil || prev.ready || prev.paused || prev.over || prev.help {
-		grid(s)
+		s.FillRectangle(left, top, width-left-1, height-top-1, night)
 	} else {
 		old = prev.visibleTiles()
 	}
@@ -181,7 +170,7 @@ func drawForeground(s *graphics.Canvas, g, prev *game) {
 			}
 			px, py := left+x*cell, top+y*cell
 			if old[y][x] != (tile{}) {
-				s.FillRectangle(px+1, py+1, px+cell-1, py+cell-1, night)
+				s.FillRectangle(px, py, px+cell-1, py+cell-1, night)
 			}
 			if t.flash > 0 {
 				clearTile(s, px, py, t.flash)
