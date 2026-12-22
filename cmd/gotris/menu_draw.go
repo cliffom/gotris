@@ -37,7 +37,7 @@ func newMenuRenderer(screen *graphics.Canvas) *menuRenderer {
 		logo:     view(screen, 0, 54, versusWidth, 92),
 		status:   view(screen, 398, 508, 364, 48),
 		settings: view(screen, 420, 204, 320, dialogHeight),
-		credits:  view(screen, 320, 166, 520, 368),
+		credits:  view(screen, 300, 110, 560, 480),
 	}
 	for i := range r.options {
 		r.options[i] = view(screen, 146+i*302, 230, 264, 236)
@@ -158,7 +158,11 @@ func drawCredits(s *graphics.Canvas, connected bool) {
 	label(s, center, 178, 2, "CC BY 4.0", goldFont)
 	label(s, center, 219, 2, "AI-GENERATED PIXEL ART", ivoryFont)
 	label(s, center, 244, 2, "NEW COLORS AND ANIMATIONS", ivoryFont)
-	label(s, center, 287, 2, "SEE NOTICE FOR THE SOURCE AND LICENSE", lilacFont)
+	s.Line(18, 278, w-19, 278, 0x38375f)
+	label(s, center, 300, 2, "INDEPENDENT TURBO GRAPHICS DEMO", goldFont)
+	label(s, center, 337, 2, "NOT AFFILIATED WITH OR ENDORSED BY", ivoryFont)
+	label(s, center, 361, 2, "THE TETRIS COMPANY OR TETRIS HOLDING, LLC", ivoryFont)
+	label(s, center, 398, 2, "SEE NOTICE FOR LICENSES AND TRADEMARKS", lilacFont)
 	s.Line(18, h-48, w-19, h-48, 0x38375f)
 	if connected {
 		drawPadHint(s, center, h-27, padB, "BACK")
