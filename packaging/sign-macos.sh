@@ -19,6 +19,9 @@ work=$(mktemp -d "${RUNNER_TEMP:?}/gotris-signing.XXXXXXXX")
 keychain="$work/signing.keychain-db"
 cleanup() {
     security delete-keychain "$keychain" >/dev/null 2>&1 || true
+    if [[ -s "$work/search-list" ]]; then
+        xargs security list-keychains -d user -s < "$work/search-list" || true
+    fi
     rm -rf "$work"
 }
 trap cleanup EXIT
@@ -34,8 +37,16 @@ printf '%s' "$APPLE_CERTIFICATE_BASE64" | base64 -D > "$work/signing.p12"
 printf '%s\n' "$APPLE_API_KEY" > "$work/AuthKey.p8"
 unset APPLE_CERTIFICATE_BASE64 APPLE_API_KEY
 password=$(openssl rand -hex 32)
+security list-keychains -d user > "$work/search-list"
 security create-keychain -p "$password" "$keychain"
 security unlock-keychain -p "$password" "$keychain"
+# codesign resolves identities and builds the certificate chain through
+# the user search list. security prints each existing path in double quotes.
+if [[ -s "$work/search-list" ]]; then
+    xargs security list-keychains -d user -s "$keychain" < "$work/search-list"
+else
+    security list-keychains -d user -s "$keychain"
+fi
 security import "$work/signing.p12" -k "$keychain" -f pkcs12 -x \
     -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign >/dev/null
 unset APPLE_CERTIFICATE_PASSWORD
@@ -49,7 +60,7 @@ if [[ ! "$identity" =~ ^[[:xdigit:]]{40}$ ]]; then
     exit 1
 fi
 
-codesign --force --keychain "$keychain" --sign "$identity" --options runtime --timestamp "$app"
+codesign --force --sign "$identity" --options runtime --timestamp "$app"
 codesign --verify --strict --all-architectures "$app"
 
 # A completed request can still be rejected. Only an accepted request may
