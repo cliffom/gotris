@@ -4,9 +4,21 @@
 
 Yet another implementation of Tetris in Go, written as a proof of concept and demo for [Turbo Graphics](https://github.com/cliffom/turbo-graphics#first-drawing).
 
+## Download
+
+Download a prebuilt game from the [latest release](https://github.com/cliffom/gotris/releases/latest). Choose `amd64` for an Intel or AMD PC and `arm64` for an Arm PC. The Mac download includes both architectures.
+
+| Platform | Archive | Launch |
+| --- | --- | --- |
+| macOS | `macos-universal.zip` | Unzip and open **Gotris.app** |
+| Windows | `windows-amd64.zip` or `windows-arm64.zip` | Extract and run **Gotris.exe** |
+| Linux | `linux-amd64.tar.gz` or `linux-arm64.tar.gz` | Extract and run `./gotris` in the extracted directory |
+
+The Mac app is ad hoc signed and unnotarized. The Windows build is unsigned. Your OS may warn on first launch. Each release includes `SHA256SUMS` for the archives. Linux users can [install the application menu icon](docs/development.md#linux-launcher).
+
 ## Play
 
-Install [Go](https://go.dev/dl/) 1.27.5 or newer, then run the game from the repository root.
+To run from source, install [Go](https://go.dev/dl/) 1.27.5 or newer and run the game from the repository root.
 
 ```sh
 go run ./cmd/gotris

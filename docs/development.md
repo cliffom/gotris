@@ -24,6 +24,26 @@ The [Go checks workflow](../.github/workflows/check.yml) runs `make check` on ma
 
 Use `make test` for just the test suite. It includes the render comparison and the gameplay replay.
 
+## Desktop releases
+
+Publishing a GitHub release for a tag such as `v0.2.0` starts [Release binaries](../.github/workflows/release.yml). The workflow builds the tagged game, runs the checks, launches the archives on Intel and Apple silicon Macs and on x64 and Arm64 Windows and Linux runners, then attaches five archives and `SHA256SUMS` to that release. Only the upload job has write access. It verifies the tag still points to the built commit. Pull requests that change packaging run the same builds and launch checks without publishing.
+
+For an older release without binaries, run **Actions → Release binaries → Run workflow** on `main` and enter its existing tag. The workflow uses the selected branch's packaging tools and icon with the game's tagged source and dependencies. It never moves tags or overwrites existing assets.
+
+To test packaging on macOS with Xcode command line tools, run `bash packaging/build.sh` for the current commit or `bash packaging/build.sh v0.1.0` for that tag. Look in `bin/release/<tag>/` (`v0.0.0` for the untagged test). Run `shasum -a 256 -c SHA256SUMS` there to verify the archives.
+
+The [app icon](../cmd/gotris/icon.png) uses the blue menu gopher. The build embeds it in the Mac app bundle and Windows executable and ships it alongside the Linux desktop entry. Source builds set the Dock or window icon once at startup. Some Linux desktops use only the launcher icon.
+
+### Linux launcher
+
+To add Gotris to your application menu, run these commands inside the extracted Linux directory with `~/.local/bin` on your PATH.
+
+```sh
+install -Dm755 gotris ~/.local/bin/gotris
+install -Dm644 gotris.png ~/.local/share/icons/hicolor/256x256/apps/gotris.png
+install -Dm644 gotris.desktop ~/.local/share/applications/gotris.desktop
+```
+
 ## Regenerate the gameplay demo
 
 Run `make demo` from the repository root with `ffmpeg` on your `PATH`. The FFmpeg build needs the `libx264rgb`, `libx264` and AAC encoders and the `palettegen` and `paletteuse` filters.
