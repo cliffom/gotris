@@ -5,14 +5,22 @@ import graphics "github.com/cliffom/turbo-graphics"
 // The title and pause screens share the same Options panel. In play, the
 // first row of Pause is always Resume, including after an automatic pause.
 type dialog struct {
-	row     int
-	options bool
+	row  int
+	page dialogPage
 
 	// Keep the previous menu and its selection intact under the prompt.
 	prompt         confirmation
 	actionSelected bool
 	resumeOnCancel bool
 }
+
+type dialogPage uint8
+
+const (
+	rootPage dialogPage = iota
+	optionsPage
+	helpPage
+)
 
 type confirmation uint8
 
@@ -26,6 +34,7 @@ const (
 const (
 	resumeRow = iota
 	optionsRow
+	helpRow
 	restartRow
 	mainMenuRow
 )
@@ -62,7 +71,7 @@ func readMenu(pressed func(graphics.Key) bool, b padButtons) menuCommand {
 
 // A direct shortcut or focus change takes priority over menu navigation.
 func (g *game) resolveMenu(c controls, over bool) controls {
-	if g.help || c.help || c.pause || c.restart || c.interrupted {
+	if c.pause || c.restart || c.interrupted {
 		c.menu = 0
 		return c
 	}
@@ -110,7 +119,11 @@ func (d *dialog) confirm(cmd menuCommand) controls {
 }
 
 func (d dialog) showingOptions() bool {
-	return d.options && d.prompt == noPrompt
+	return d.page == optionsPage && d.prompt == noPrompt
+}
+
+func (d dialog) showingHelp() bool {
+	return d.page == helpPage && d.prompt == noPrompt
 }
 
 // Return the underlying action so that the normal pause, sound and restart
@@ -119,8 +132,14 @@ func (d *dialog) choose(cmd menuCommand) controls {
 	if d.prompt != noPrompt {
 		return d.confirm(cmd)
 	}
+	if d.page == helpPage {
+		if cmd == menuBack || cmd == menuAccept {
+			d.page = rootPage
+		}
+		return controls{}
+	}
 	rows := mainMenuRow + 1
-	if d.options {
+	if d.page == optionsPage {
 		rows = 2
 	}
 	switch cmd {
@@ -129,15 +148,15 @@ func (d *dialog) choose(cmd menuCommand) controls {
 	case menuDown:
 		d.row = (d.row + 1) % rows
 	case menuToggle:
-		return controls{mute: d.options && d.row == 0}
+		return controls{mute: d.page == optionsPage && d.row == 0}
 	case menuOptions:
-		if d.options {
+		if d.page == optionsPage {
 			*d = dialog{row: optionsRow}
 		} else {
-			*d = dialog{options: true}
+			*d = dialog{page: optionsPage}
 		}
 	case menuBack, menuAccept:
-		if d.options {
+		if d.page == optionsPage {
 			if cmd == menuAccept && d.row == 0 {
 				return controls{mute: true}
 			}
@@ -145,7 +164,9 @@ func (d *dialog) choose(cmd menuCommand) controls {
 		} else if cmd == menuBack || d.row == resumeRow {
 			return controls{pause: true}
 		} else if d.row == optionsRow {
-			*d = dialog{options: true}
+			*d = dialog{page: optionsPage}
+		} else if d.row == helpRow {
+			d.page = helpPage
 		} else if d.row == restartRow {
 			d.prompt = restartPrompt
 		} else {
@@ -177,7 +198,7 @@ func drawMuteState(s *graphics.Canvas, muted bool) {
 func (d dialog) draw(s *graphics.Canvas, connected, muted bool) {
 	center := s.Size().X / 2
 	title := pausedTitle
-	rows := []string{"RESUME", "OPTIONS", "RESTART", "MAIN MENU"}
+	rows := []string{"RESUME", "OPTIONS", "HELP", "RESTART", "MAIN MENU"}
 	selected, mid := d.row, dialogCenterY
 	spacing, halfHeight := rowSpacing, 19
 	switch {
@@ -194,12 +215,12 @@ func (d dialog) draw(s *graphics.Canvas, connected, muted bool) {
 		if d.actionSelected {
 			selected = 1
 		}
-	case d.options:
+	case d.page == optionsPage:
 		title = "OPTIONS"
 		rows = []string{"MUTE", "BACK"}
 	default:
-		// Fit all four pause choices between the header and footer.
-		mid, spacing, halfHeight = 145, 38, 16
+		// Center the five pause choices between the header and footer.
+		mid, spacing, halfHeight = 145, 30, 13
 	}
 	drawDialogFrame(s, title, connected)
 	if d.prompt == quitPrompt {

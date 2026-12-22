@@ -37,7 +37,7 @@ type placementPlan struct {
 const topOutValue = -1 << 20
 
 func (bot *computer) read(g *game, dt time.Duration, level difficulty) controls {
-	if level == noCPU || g.ready || g.help || g.paused || g.over || g.clearLeft > 0 {
+	if level == noCPU || g.ready || g.paused || g.over || g.clearLeft > 0 {
 		return controls{}
 	}
 	// A new queue also catches a gravity lock before the plan finished.

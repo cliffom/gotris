@@ -134,7 +134,7 @@ func (p *playerInput) readKeys(g *game, dt time.Duration, pressed, held func(gra
 			p.usingPad = fromPad
 		}
 	}
-	playing := !g.ready && !g.paused && !g.help && !over
+	playing := !g.ready && !g.paused && !over
 	autoPause := pad.disconnected && p.usingPad && playing
 	if pad.disconnected {
 		p.usingPad = false
@@ -146,7 +146,7 @@ func (p *playerInput) readKeys(g *game, dt time.Duration, pressed, held func(gra
 	start := b&padStart != 0
 	// Consume the shortcut before gameplay bindings. Only a fresh selection
 	// followed by Enter or the bottom face button can abandon a live game.
-	if !g.ready && !g.help && (pressed(graphics.KeyR) || b&padY != 0) {
+	if !g.ready && (pressed(graphics.KeyR) || b&padY != 0) {
 		return controls{menu: menuReturn}
 	}
 	if g.dialog.prompt != noPrompt {
@@ -157,7 +157,6 @@ func (p *playerInput) readKeys(g *game, dt time.Duration, pressed, held func(gra
 	}
 	c := controls{
 		cycleSky: solo && p.shortcut.cycle(pressed, b, playing),
-		help:     pressed(graphics.KeyH) || b&padBack != 0,
 		start:    pressed(graphics.KeyEnter) || g.ready && start,
 		drop:     pressed(keys.drop) || b&padUp != 0,
 		hold:     pressed(keys.hold) || b&(padLB|padRB) != 0,
@@ -165,14 +164,14 @@ func (p *playerInput) readKeys(g *game, dt time.Duration, pressed, held func(gra
 	}
 	// Only new presses move or accept a menu choice. A held soft drop
 	// or turn must not select an action when the match ends.
-	if (g.paused || over) && !g.help && !c.pause && !c.help {
+	if (g.paused || over) && !c.pause {
 		// Once unlocked, B cycles the sky on the Solo pause screen.
-		// It still means Back in Options and confirmation prompts.
-		if g.paused && !g.dialog.options && c.cycleSky && b&padB != 0 {
+		// It still means Back in Help, Options and confirmation prompts.
+		if g.paused && g.dialog.page == rootPage && c.cycleSky && b&padB != 0 {
 			return controls{cycleSky: true}
 		}
 		c.menu = readMenu(pressed, b)
-		if !over && !g.dialog.options && (c.menu == menuBack || c.menu == menuAccept && g.dialog.row == resumeRow) {
+		if !over && g.dialog.page == rootPage && (c.menu == menuBack || c.menu == menuAccept && g.dialog.row == resumeRow) {
 			menuDevice(b&(padA|padB) != 0)
 		}
 		return c

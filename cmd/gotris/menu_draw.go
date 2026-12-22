@@ -63,7 +63,7 @@ func (r *menuRenderer) draw(m menu, motion menuMotion, full bool) {
 	if full {
 		r.backdrop(m)
 	}
-	if m.dialog.options || m.dialog.prompt != noPrompt {
+	if m.dialog.showingOptions() || m.dialog.prompt != noPrompt {
 		return
 	}
 	for i := range r.portraits {
@@ -89,7 +89,7 @@ func (r *menuRenderer) backdrop(m menu) {
 		{-8, 433}, {186, 494}, {338, 477}, {566, 503}, {830, 461}, {978, 507}, {1108, 426},
 	})
 	drawLogo(r.logo, sunset, 12)
-	if m.dialog.options || m.dialog.prompt != noPrompt {
+	if m.dialog.showingOptions() || m.dialog.prompt != noPrompt {
 		m.dialog.draw(r.settings, m.connected, m.muted)
 		return
 	}

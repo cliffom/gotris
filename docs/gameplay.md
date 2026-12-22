@@ -23,7 +23,7 @@ In Solo, watch the blue gopher above your score. It jumps when you clear a row a
 | S or ↓ | D-pad ↓ | D-pad ↓ | Lower one row or hold to fall faster |
 | Space | D-pad ↑ | D-pad ↑ | Drop to the outline and lock |
 | C | LB or RB | L1 or R1 | Hold or swap pieces |
-| H | View | Share / Create | Show or close Help |
+| Enter or Backspace | A or B | ✕ or ○ | Close Help and return to Pause |
 | O | X | □ | Open or close Options on the title or pause screen |
 | P | Menu | Options | Open the pause menu or resume |
 | R | Y | △ | Return to the main menu (confirm during play) |
@@ -53,7 +53,7 @@ Move through the menus with **↑ / ↓**, **W / S** or the D-pad. Confirm with 
 
 Switching away from the Gotris window freezes play. The game also pauses if it stalls for more than a quarter of a second. Press **P** or **Start** to resume. The start screen, Help, an existing pause and the game-over screen stay as you left them.
 
-Press **H** or the controller's **View**, **Share** or **Create** button to open or close Help. When a controller is connected, Help shows its buttons alongside the keyboard shortcuts. Help freezes play and hides the same pieces as Pause. If the game was already paused, closing Help leaves it paused.
+Choose **Help** in the pause menu to see the controls for your game mode. When a controller is connected, Help shows its buttons alongside the keyboard shortcuts. Press **Enter**, **Backspace** or the bottom or right face button to return to Pause with **Help** still selected. The boards stay hidden and the game stays paused until you resume.
 
 ## Quitting Gotris
 

@@ -120,7 +120,7 @@ func TestVersusReactions(t *testing.T) {
 	if jump.dy >= 0 {
 		t.Fatal("expected the celebrating gopher to jump")
 	}
-	for _, c := range []controls{{pause: true}, {}, {pause: true}, {help: true}, {}, {help: true}} {
+	for _, c := range []controls{{pause: true}, {}, {menu: menuDown}, {menu: menuDown}, {menu: menuAccept}, {}, {menu: menuBack}, {pause: true}} {
 		m.update([2]controls{c}, time.Second)
 		if m.pose(0) != jump {
 			t.Fatal("pause or help advanced the celebration")
@@ -302,19 +302,22 @@ func TestVersusFixedInput(t *testing.T) {
 	if !a.paused || !b.paused {
 		t.Fatal("returning to focus should pause the match")
 	}
-	keys(graphics.KeyP)
-	for range resumeTicks {
-		keys()
-	}
-	keys(graphics.KeyH)
+	press := menuPress(frame, false)
+	press(graphics.KeyDown, graphics.ButtonDPadDown)
+	press(graphics.KeyDown, graphics.ButtonDPadDown)
+	press(graphics.KeyEnter, graphics.ButtonSouth)
 	frozen, bot := l.m, l.bot
 	for range 2 * updateHz {
 		keys()
 	}
-	if !a.help || !b.help || l.m != frozen || l.bot != bot {
+	if !a.dialog.showingHelp() || !b.dialog.showingHelp() || l.m != frozen || l.bot != bot {
 		t.Fatal("Help should freeze both players and the computer's plan")
 	}
-	keys(graphics.KeyH)
+	press(graphics.KeyBackspace, graphics.ButtonEast)
+	press(graphics.KeyP, graphics.ButtonStart)
+	for range resumeTicks {
+		keys()
+	}
 	for range 3 * updateHz {
 		keys()
 	}
@@ -391,7 +394,7 @@ func TestVersusRetainedViews(t *testing.T) {
 	m.update([2]controls{}, clearDuration)
 	m.update([2]controls{{}, {drop: true}}, frameStep)
 	check()
-	for _, c := range []controls{{pause: true}, {help: true}, {mute: true}, {help: true}, {pause: true}} {
+	for _, c := range []controls{{pause: true}, {menu: menuDown}, {menu: menuDown}, {menu: menuAccept}, {mute: true}, {menu: menuBack}, {pause: true}} {
 		m.update([2]controls{c}, frameStep)
 		check()
 	}

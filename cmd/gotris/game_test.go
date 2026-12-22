@@ -58,7 +58,7 @@ func gameWithT() game {
 
 func TestFocusReturn(t *testing.T) {
 	interrupt := controls{interrupted: true}
-	for _, g := range []game{newGame(), {help: true}, {over: true}, {paused: true}, {paused: true, help: true}} {
+	for _, g := range []game{newGame(), {over: true}, {paused: true}, {paused: true, dialog: dialog{page: helpPage, row: helpRow}}} {
 		before := g
 		if events := g.update(interrupt, frameStep); g != before || events != (gameEvents{}) {
 			t.Fatalf("focus return changed inactive game %+v: %+v", before, events)
@@ -211,19 +211,23 @@ func TestHelpPreservesGame(t *testing.T) {
 	clearing := benchmarkGame(16)
 	clearing.update(controls{rotate: clockwise, drop: true}, frameStep)
 	for name, initial := range map[string]game{
-		"ready": newGame(), "playing": playing, "clearing": clearing,
-		"paused": {paused: true}, "game over": {over: true},
+		"playing": playing, "clearing": clearing,
 	} {
 		t.Run(name, func(t *testing.T) {
 			g := initial
-			g.update(controls{help: true}, time.Second)
-			if !g.help {
+			g.update(controls{pause: true}, 0)
+			g.dialog.row = helpRow
+			g.update(controls{menu: menuAccept}, time.Second)
+			if !g.paused || !g.dialog.showingHelp() {
 				t.Fatal("help did not open")
 			}
 			g.update(controls{}, time.Second)
-			g.update(controls{start: true, pause: true, drop: true, hold: true}, time.Second)
-			g.update(controls{restart: true}, time.Second)
-			g.update(controls{help: true}, time.Second)
+			g.update(controls{start: true, drop: true, hold: true}, time.Second)
+			g.update(controls{menu: menuBack}, time.Second)
+			if !g.paused || g.dialog != (dialog{row: helpRow}) {
+				t.Fatal("closing Help should restore the pause menu selection")
+			}
+			g.update(controls{pause: true}, time.Second)
 			if g != initial {
 				t.Fatal("closing help should restore the original game and timers")
 			}

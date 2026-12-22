@@ -57,7 +57,6 @@ const (
 	padLB    padButtons = 1 << graphics.ButtonLeftShoulder
 	padRB    padButtons = 1 << graphics.ButtonRightShoulder
 	padRT    padButtons = 1 << graphics.ButtonRightTrigger
-	padBack  padButtons = 1 << graphics.ButtonBack
 	padStart padButtons = 1 << graphics.ButtonStart
 )
 

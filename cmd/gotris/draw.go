@@ -29,12 +29,30 @@ type renderer struct {
 	title       *graphics.Canvas
 	portrait    playerPortrait
 	score       *graphics.Canvas
-	pauseButton *graphics.Canvas
+	pauseButton skyPatch
 	menuButton  *graphics.Canvas
 	pausePanel  *graphics.Canvas
 	readyPanel  *graphics.Canvas
-	helpButton  *graphics.Canvas
 	connected   bool
+}
+
+// Save the bare landscape under a control or portrait so it can be
+// erased without repainting the rest of the screen.
+type skyPatch struct {
+	area  *graphics.Canvas
+	sky   *graphics.Sprite
+	scene scenery
+}
+
+func (p *skyPatch) saveSky(scene scenery) {
+	if p.sky == nil || p.scene != scene {
+		p.sky = p.area.Sprite()
+		p.scene = scene
+	}
+}
+
+func (p *skyPatch) restoreSky() {
+	p.area.DrawSprite(0, 0, p.sky, 1)
 }
 
 type boardViews struct {
@@ -95,12 +113,11 @@ func newRenderer(root *graphics.Canvas) *renderer {
 		boardViews:  newBoardViews(screen, left-frameInset, top-frameInset, next, hold),
 		screen:      root,
 		title:       view(screen, titleLeft, titleTop, titleWidth, titleHeight),
-		portrait:    playerPortrait{area: view(screen, portraitLeft, portraitTop, portraitWidth, portraitHeight)},
 		score:       view(screen, 38, portraitTop+portraitHeight, 212, 232),
-		pauseButton: view(screen, 82, 428, 124, 44),
-		menuButton:  view(screen, 82, 480, 124, 44),
-		helpButton:  view(screen, 82, 532, 124, 44),
+		pauseButton: skyPatch{area: view(screen, 82, 490, 124, 44)},
+		menuButton:  view(screen, 82, 542, 124, 44),
 	}
+	r.portrait.area = view(screen, portraitLeft, portraitTop, portraitWidth, portraitHeight)
 	r.pausePanel = centeredView(r.field, 274, dialogHeight)
 	r.readyPanel = centeredView(r.field, 274, 104)
 	r.holdSlot = slot(r.holdPanel, 66, holdPreview)
@@ -278,7 +295,7 @@ func (r *renderer) drawForeground(g, prev *game) {
 	r.portrait.draw(g.pose(0), &blueGopher, g.paused, prev == nil)
 	r.drawPanels(g, prev)
 	if muteOnly(g, prev) {
-		if g.paused && !g.help && g.dialog.showingOptions() {
+		if g.paused && g.dialog.showingOptions() {
 			drawMuteState(r.pausePanel, g.muted)
 		}
 		return
@@ -299,15 +316,14 @@ func muteOnly(g, prev *game) bool {
 }
 
 func drawField(s *graphics.Canvas, g, prev *game) {
-	// Both Pause and Help stop play. Leave no stack, ghost, active piece
-	// or line-clear animation visible while either overlay is open.
-	if g.paused || g.help {
+	// Hide all pieces and line-clear effects on every page of Pause.
+	if g.paused {
 		s.Clear(night)
 		return
 	}
 	// Clear the whole playfield on a full repaint or after a message.
 	var old [visibleRows][cols]tile
-	if prev == nil || prev.ready || prev.paused || prev.over || prev.help {
+	if prev == nil || prev.ready || prev.paused || prev.over {
 		s.Clear(night)
 	} else {
 		old = prev.visibleTiles()

@@ -28,9 +28,9 @@ Choose **Solo**, **PvP** (two local players) or **VS CPU** with **← / →**. O
 
 ![Gotris mode selection](docs/images/gotris.png)
 
-Use **A** and **D** to move, **W** and **Z** to rotate, **S** to soft drop, and **Space** to hard drop. Press **C** to hold a piece or **H** for help.
+Use **A** and **D** to move, **W** and **Z** to rotate, **S** to soft drop, and **Space** to hard drop. Press **C** to hold a piece.
 
-Press **P** or controller **Start** to pause. Pause hides the boards, held pieces and upcoming pieces. Choose **Resume**, **Options**, **Restart** or **Main Menu**. To mute sound, open **Options** from Pause or press **O** on the title screen.
+Press **P** or controller **Start** to pause. Pause hides the boards, held pieces and upcoming pieces. Choose **Resume**, **Options**, **Help**, **Restart** or **Main Menu**. To mute sound, open **Options** from Pause or press **O** on the title screen.
 
 When you resume, the gophers wake up during a **3, 2, 1** countdown. You can see the boards and previews while the pieces and the CPU stay frozen.
 
@@ -40,7 +40,7 @@ After game over, use **↑ / ↓** or the D-pad to choose **Restart** or **Main 
 
 To quit, press **Esc**, close the window or use the right face button on the title screen. Choose **Quit** to confirm. **Cancel** is selected by default.
 
-Connect a [controller](docs/gameplay.md#controls) at any time. The menu shows which player it controls, and Help shows the buttons alongside the keyboard shortcuts.
+Connect a [controller](docs/gameplay.md#controls) at any time. The menu shows which player it controls, and **Pause → Help** shows the buttons alongside the keyboard shortcuts.
 
 The [dashed ivory outline](docs/gameplay.md#landing-outline) shows where a hard drop will land.
 

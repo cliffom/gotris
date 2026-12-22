@@ -115,8 +115,10 @@ func TestForegroundReusesViews(t *testing.T) {
 	r := benchmarkRenderer()
 	g := benchmarkGame(8)
 	for _, state := range []string{"playing", "paused", "help"} {
-		g.paused = state == "paused"
-		g.help = state == "help"
+		g.paused = state != "playing"
+		if state == "help" {
+			g.dialog = dialog{page: helpPage, row: helpRow}
+		}
 		if got := testing.AllocsPerRun(100, func() { r.drawForeground(&g, nil) }); got != 0 {
 			t.Fatalf("%s foreground repaint allocated %.1f objects", state, got)
 		}
@@ -129,7 +131,7 @@ func TestSelectivePanelUpdates(t *testing.T) {
 	r := benchmarkRenderer()
 	prev := benchmarkGame(0)
 	r.draw(&prev)
-	r.helpButton.Pixel(8, 8, gold)
+	r.pauseButton.area.Pixel(8, 8, gold)
 	r.menuButton.Pixel(8, 8, gold)
 	r.holdSlot.Pixel(0, 0, gold)
 	for _, slot := range r.nextSlots {
@@ -158,7 +160,7 @@ func TestSelectivePanelUpdates(t *testing.T) {
 	prev = g
 	g.muted = true
 	r.drawPanels(&g, &prev)
-	if r.menuButton.GetPixel(8, 8) != gold || r.helpButton.GetPixel(8, 8) != gold {
+	if r.menuButton.GetPixel(8, 8) != gold || r.pauseButton.area.GetPixel(8, 8) != gold {
 		t.Error("changing sound repainted static controls")
 	}
 }
@@ -227,12 +229,13 @@ func TestIncrementalDraw(t *testing.T) {
 	}
 	frame := cycle
 	for _, input := range []controls{
-		{mute: true, dx: -1}, {mute: true, pause: true}, {mute: true, help: true},
-		{mute: true, cycleSky: true}, {mute: true, help: true}, {mute: true, pause: true},
-		{help: true}, {help: true}, {pause: true}, {help: true}, {help: true}, {pause: true},
-		{drop: true}, {restart: true}, {help: true}, {help: true}, {start: true}, {hold: true},
+		{mute: true, dx: -1}, {mute: true, pause: true},
+		{menu: menuDown}, {menu: menuDown}, {menu: menuAccept},
+		{mute: true, cycleSky: true}, {menu: menuBack}, {mute: true, pause: true},
+		{drop: true}, {restart: true}, {start: true}, {hold: true},
 		{cycleSky: true}, {pause: true}, {cycleSky: true}, {restart: true}, {cycleSky: true},
-		{mute: true}, {cycleSky: true}, {help: true}, {mute: true}, {help: true},
+		{mute: true}, {cycleSky: true}, {start: true}, {pause: true},
+		{menu: menuDown}, {menu: menuDown}, {menu: menuAccept}, {mute: true}, {menu: menuAccept},
 	} {
 		g.frame(r, input, frameStep)
 		check(frame)

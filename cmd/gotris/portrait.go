@@ -9,10 +9,8 @@ import (
 const portraitWidth, portraitHeight = 112, 100
 
 type playerPortrait struct {
-	area       *graphics.Canvas
+	skyPatch
 	flip       graphics.Flip
-	sky        *graphics.Sprite
-	scene      scenery
 	drawn      gopherPose
 	pauseTicks int
 }
@@ -87,14 +85,6 @@ var sweat = graphics.MustNewSprite([]string{
 	" bbs ",
 }, map[rune]graphics.Color{'h': 0x92edff, 'w': ivory, 'b': 0x29c6ed, 's': 0x1686b7})
 
-// Save the bare sky after the landscape and any glitch effects are drawn.
-func (p *playerPortrait) saveSky(scene scenery) {
-	if p.sky == nil || p.scene != scene {
-		p.sky = p.area.Sprite()
-		p.scene = scene
-	}
-}
-
 // Count fixed updates independently from play time and the display rate.
 func (p *playerPortrait) tickPause(paused bool) {
 	if paused {
@@ -143,7 +133,7 @@ func (p *playerPortrait) draw(pose gopherPose, frames *gopherSprites, paused, fu
 		return false
 	}
 	s := p.area
-	s.DrawSprite(0, 0, p.sky, 1)
+	p.restoreSky()
 	s.DrawSpriteFlipped(17+pose.dx, 23+pose.dy, frames[pose.face], 3, p.flip)
 	switch pose.face {
 	case cheering:
