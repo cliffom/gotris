@@ -6,6 +6,7 @@ import (
 	"image"
 	"math"
 	"testing"
+	"time"
 )
 
 // A full game draw would hide any writes inside the frame under drawField.
@@ -27,6 +28,61 @@ func TestPlayfieldFrame(t *testing.T) {
 	}
 }
 
+func TestSoloPortrait(t *testing.T) {
+	r := newRenderer(newSpriteCanvas(versusWidth, versusHeight))
+	g := benchmarkGame(16)
+	g.lines = 26 // The clear changes the sky mid-jump.
+	r.draw(&g)
+	before := g
+	if r.portrait.drawn.face != nervous {
+		t.Fatal("expected a nervous gopher at the fifth visible row")
+	}
+	check := func(want gopherFace) {
+		t.Helper()
+		if !r.redrawSince(&g, &before) || r.portrait.drawn.face != want {
+			t.Fatalf("got pose %+v, want face %d", r.portrait.drawn, want)
+		}
+		// A fresh render has no cached sky or previous pose to leak through.
+		fresh := newRenderer(newSpriteCanvas(versusWidth, versusHeight))
+		fresh.draw(&g)
+		a, b := make([]byte, portraitWidth*portraitHeight*4), make([]byte, portraitWidth*portraitHeight*4)
+		r.portrait.area.ReadPixels(a)
+		fresh.portrait.area.ReadPixels(b)
+		if !bytes.Equal(a, b) {
+			t.Fatalf("stale portrait pixels on scene %d", g.scenery())
+		}
+	}
+	g.update(controls{rotate: clockwise, drop: true}, frameStep)
+	check(cheering)
+	g.update(controls{}, clearDuration)
+	check(cheering)
+	if r.portrait.scene != moonlight {
+		t.Fatal("the celebration should continue against the new sky")
+	}
+	g.update(controls{}, cheerDuration-clearDuration)
+	check(openEyes)
+	g.over = true
+	check(knockedOut)
+	g.update(controls{restart: true}, frameStep)
+	check(openEyes)
+}
+
+func TestSoloBlinkRedraw(t *testing.T) {
+	r := benchmarkRenderer()
+	g := benchmarkGame(0)
+	g.elapsed = 2 * time.Second
+	r.draw(&g)
+	before := g
+	r.score.Pixel(12, 12, gold)
+	g.update(controls{}, 70*time.Millisecond)
+	if !r.redrawSince(&g, &before) || r.portrait.drawn.face != closedEyes {
+		t.Fatal("a blink should redraw the gopher between gravity steps")
+	}
+	if r.score.GetPixel(12, 12) != gold || r.redrawSince(&g, &before) {
+		t.Fatal("blink repainted the score or redrew an unchanged pose")
+	}
+}
+
 // Check the title before the glitch scanlines shift any of its pixels.
 func TestTitleBounds(t *testing.T) {
 	r := newRenderer(benchmarkCanvas())
@@ -34,8 +90,8 @@ func TestTitleBounds(t *testing.T) {
 		scene scenery
 		want  image.Rectangle
 	}{
-		{sunset, image.Rect(39, 73, 249, 123)},
-		{glitch, image.Rect(34, 73, 254, 123)},
+		{sunset, image.Rect(39, 16, 249, 66)},
+		{glitch, image.Rect(34, 16, 254, 66)},
 	} {
 		r.screen.Clear(lilac)
 		drawTitle(r.title, tc.scene)
@@ -74,7 +130,7 @@ func TestSelectivePanelUpdates(t *testing.T) {
 	prev := benchmarkGame(0)
 	r.draw(&prev)
 	r.helpButton.Pixel(8, 8, gold)
-	r.muteButton.Pixel(8, 8, gold)
+	r.menuButton.Pixel(8, 8, gold)
 	r.holdSlot.Pixel(0, 0, gold)
 	for _, slot := range r.nextSlots {
 		slot.Pixel(0, 0, gold)
@@ -95,15 +151,15 @@ func TestSelectivePanelUpdates(t *testing.T) {
 			t.Errorf("unchanged Next slot %d was repainted", i+1)
 		}
 	}
-	if r.muteButton.GetPixel(8, 8) != gold {
-		t.Error("preview update repainted Mute")
+	if r.menuButton.GetPixel(8, 8) != gold {
+		t.Error("preview update repainted Menu")
 	}
 
 	prev = g
 	g.muted = true
 	r.drawPanels(&g, &prev)
-	if r.muteButton.GetPixel(8, 8) == gold || r.helpButton.GetPixel(8, 8) != gold {
-		t.Error("toggling sound should repaint only the Mute button")
+	if r.menuButton.GetPixel(8, 8) != gold || r.helpButton.GetPixel(8, 8) != gold {
+		t.Error("changing sound repainted static controls")
 	}
 }
 

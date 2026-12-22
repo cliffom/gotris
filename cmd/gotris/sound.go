@@ -23,6 +23,7 @@ const (
 	gameOverSound
 	turnSound
 	dropSound
+	settleSound
 	holdSound
 	singleSound
 	doubleSound
@@ -58,6 +59,9 @@ func (q soundQueue) stop() {
 func (q soundQueue) playEvents(events gameEvents) {
 	if events.restarted {
 		q.stop()
+		if events.started {
+			q.play(startSound)
+		}
 		return
 	}
 	if events.gameOver {
@@ -79,6 +83,9 @@ func (q soundQueue) playEvents(events gameEvents) {
 	if events.hardDropped {
 		q.play(dropSound)
 	}
+	if events.settled {
+		q.play(settleSound)
+	}
 	if events.held {
 		q.play(holdSound)
 	}
@@ -96,6 +103,7 @@ func soundClips() [soundCount][]byte {
 		gameOverSound: gameOverJingle(),
 		turnSound:     sweep(42, 480, 920, 3600),
 		dropSound:     sweep(125, 260, 55, 10500),
+		settleSound:   sweep(72, 380, 135, 5700),
 		holdSound:     melody(35, 2, 523.25, 261.63),
 		singleSound:   melody(120, 1, 783.99),
 		doubleSound:   melody(70, 2, 587.33, 987.77),

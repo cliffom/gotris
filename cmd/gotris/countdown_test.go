@@ -1,0 +1,170 @@
+package main
+
+import (
+	"bytes"
+	"testing"
+	"time"
+
+	graphics "github.com/cliffom/turbo-graphics"
+	"github.com/cliffom/turbo-graphics/graphicstest"
+)
+
+func TestResumeCountdown(t *testing.T) {
+	for _, mode := range []gameMode{soloMode, pvpMode, cpuMode} {
+		t.Run([]string{"Solo", "PvP", "CPU"}[mode], func(t *testing.T) {
+			a, frame := testArcade(t, mode)
+			pad := mode == pvpMode
+			idle := graphicstest.Sample{Connected: pad}
+			press := menuPress(frame, pad)
+			press(graphics.KeyEnter, graphics.ButtonSouth)
+			press(graphics.KeyP, graphics.ButtonStart)
+			for range updateHz {
+				frame(idle)
+			}
+			if mode == cpuMode {
+				press(graphics.KeyEnter, graphics.ButtonSouth)
+			} else {
+				press(graphics.KeyP, graphics.ButtonStart)
+			}
+			portraits := []*playerPortrait{&a.solo.renderer.portrait}
+			if mode != soloMode {
+				sides := &a.versus.renderer.sides
+				portraits = []*playerPortrait{&sides[0].portrait, &sides[1].portrait}
+			}
+			solo, versus, bot := a.solo.g, a.versus.m, a.versus.bot
+			for tick := range 3 * updateHz {
+				if a.resumeLeft != 3*updateHz-tick {
+					t.Fatalf("tick %d has %d countdown ticks left", tick, a.resumeLeft)
+				}
+				if solo != a.solo.g || versus != a.versus.m || bot != a.versus.bot {
+					t.Fatalf("game advanced during countdown at tick %d", tick)
+				}
+				if tick == 32 || tick == 92 || tick == 132 {
+					want := [...]gopherFace{halfEyes, openEyes, cheering}[tick/updateHz]
+					for _, p := range portraits {
+						if p.drawn.face != want {
+							t.Fatalf("tick %d has face %d, want %d", tick, p.drawn.face, want)
+						}
+					}
+				}
+				sample := idle
+				if tick%2 == 0 {
+					sample.Keys = []graphics.Key{graphics.KeySpace, graphics.KeyK, graphics.KeyC}
+					sample.Buttons = []graphics.GamepadButton{graphics.ButtonDPadUp}
+				}
+				frame(sample)
+			}
+			if a.resumeLeft != 0 || solo != a.solo.g || versus != a.versus.m || bot != a.versus.bot {
+				t.Fatal("the last countdown tick must restore the frozen frame")
+			}
+			before := a.currentGame().active
+			frame(graphicstest.Sample{Connected: pad, Keys: []graphics.Key{graphics.KeyA}})
+			if a.currentGame().active != before.shifted(-1, 0) {
+				t.Fatal("missed the first movement after the countdown")
+			}
+		})
+	}
+}
+
+func TestInterruptResume(t *testing.T) {
+	a, frame := testArcade(t, cpuMode)
+	idle := graphicstest.Sample{Connected: true}
+	start := graphicstest.Sample{Connected: true, Buttons: []graphics.GamepadButton{graphics.ButtonStart}}
+	frame(idle)
+	frame(start)
+	frame(idle)
+	frame(start)
+	for _, interrupt := range []graphicstest.Sample{start, {Unfocused: true}, {}} {
+		frame(idle)
+		frame(start)
+		frame(idle)
+		if a.resumeLeft != resumeTicks-1 {
+			t.Fatal("expected a fresh countdown")
+		}
+		frame(interrupt)
+		frame(idle)
+		if a.resumeLeft != 0 || !a.versus.m.players[0].paused || !a.versus.m.players[1].paused {
+			t.Fatal("interruption should pause both boards")
+		}
+	}
+}
+
+func TestCancelQuit(t *testing.T) {
+	for _, mode := range []gameMode{soloMode, pvpMode, cpuMode} {
+		t.Run([]string{"Solo", "PvP", "CPU"}[mode], func(t *testing.T) {
+			a, frame := testArcade(t, mode)
+			press := menuPress(frame, false)
+			press(graphics.KeyEnter, graphics.ButtonSouth)
+			press(graphics.KeyP, graphics.ButtonStart)
+			press(graphics.KeyDown, graphics.ButtonDPadDown)
+			press(graphics.KeyEnter, graphics.ButtonSouth)
+			before := snapshot(a.title.screen)
+			solo, versus, bot := a.solo.g, a.versus.m, a.versus.bot
+			a.RequestClose()
+			frame(graphicstest.Sample{Keys: []graphics.Key{graphics.KeyEnter}})
+			if a.quit.prompt != quitPrompt || a.quit.actionSelected || bytes.Equal(before, snapshot(a.title.screen)) {
+				t.Fatal("a close request should open on Cancel and consume simultaneous input")
+			}
+			press(graphics.KeyDown, graphics.ButtonDPadDown)
+			a.RequestClose()
+			frame(graphicstest.Sample{})
+			if a.quit.actionSelected || a.quit.prompt != quitPrompt {
+				t.Fatal("repeating the shortcut should reset to Cancel")
+			}
+			press(graphics.KeyEnter, graphics.ButtonSouth)
+			if a.quit.prompt != noPrompt || a.resumeLeft != 0 || !bytes.Equal(before, snapshot(a.title.screen)) ||
+				solo != a.solo.g || versus != a.versus.m || bot != a.versus.bot {
+				t.Fatal("Cancel should restore the exact paused Options screen")
+			}
+		})
+	}
+}
+
+func TestQuitDuringPlay(t *testing.T) {
+	a, frame := testArcade(t, cpuMode)
+	idle := graphicstest.Sample{}
+	frame(idle)
+	a.start(false)
+	m, bot := a.versus.m, a.versus.bot
+	a.RequestClose()
+	frame(idle)
+	frame(graphicstest.Sample{Keys: []graphics.Key{graphics.KeySpace}})
+	frame(graphicstest.Sample{Keys: []graphics.Key{graphics.KeyBackspace}})
+	if a.quit.prompt != noPrompt || a.resumeLeft != resumeTicks || a.versus.m != m || a.versus.bot != bot {
+		t.Fatal("cancelling Quit during play must give both players time to get ready")
+	}
+}
+
+func TestConfirmQuit(t *testing.T) {
+	for _, pad := range []bool{false, true} {
+		a := newArcade(newSpriteCanvas(versusWidth, versusHeight), nil, soloMode)
+		driver, err := graphicstest.NewFixed(a.title.screen, updateHz, a.update, a.draw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		tick := 0
+		frame := func(keys []graphics.Key, buttons []graphics.GamepadButton) bool {
+			now := time.Unix(0, int64(tick)*int64(time.Second)/updateHz)
+			tick++
+			return driver.Frame(now, graphicstest.Sample{Connected: pad, Keys: keys, Buttons: buttons})
+		}
+		frame(nil, nil)
+		if !pad {
+			a.RequestClose()
+		}
+		if !frame(nil, []graphics.GamepadButton{graphics.ButtonEast}) || a.quit.prompt != quitPrompt || a.quit.actionSelected {
+			t.Fatal("opening Quit on the title should default to Cancel")
+		}
+		if pad {
+			frame(nil, []graphics.GamepadButton{graphics.ButtonDPadDown})
+			if frame(nil, []graphics.GamepadButton{graphics.ButtonSouth}) {
+				t.Fatal("controller confirmation should stop the window")
+			}
+		} else {
+			frame([]graphics.Key{graphics.KeyDown}, nil)
+			if frame([]graphics.Key{graphics.KeyEnter}, nil) {
+				t.Fatal("keyboard confirmation should stop the window")
+			}
+		}
+	}
+}

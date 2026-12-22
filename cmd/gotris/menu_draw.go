@@ -1,0 +1,205 @@
+package main
+
+import graphics "github.com/cliffom/turbo-graphics"
+
+const (
+	selectedFill graphics.Color = 0x252051
+	modeScale                   = 4
+	detailScale                 = 2
+	jumpRoom                    = 8
+)
+
+var disabledArrowFont = newFont(0x595582, "^v")
+
+// Center the resting artwork and the two text rows as one group. The
+// extra space used by the bounce is outside the visible portrait.
+func cardRows(s *graphics.Canvas) (avatar, name, detail int) {
+	const gap = 20
+	avatarHeight := blueGopher[openEyes].Height() * modeScale
+	contentHeight := avatarHeight + (modeScale+detailScale)*glyphHeight + 2*gap
+	avatar = (s.Size().Y - contentHeight) / 2
+	name = avatar + avatarHeight + gap
+	detail = name + modeScale*glyphHeight + gap
+	return avatar, name, detail
+}
+
+type menuRenderer struct {
+	screen, logo     *graphics.Canvas
+	status, settings *graphics.Canvas
+	options          [modeCount]*graphics.Canvas
+	portraits        [4]menuPortrait
+}
+
+func newMenuRenderer(screen *graphics.Canvas) *menuRenderer {
+	r := &menuRenderer{
+		screen:   screen,
+		logo:     view(screen, 0, 54, versusWidth, 92),
+		status:   view(screen, 398, 508, 364, 48),
+		settings: view(screen, 420, 204, 320, dialogHeight),
+	}
+	for i := range r.options {
+		r.options[i] = view(screen, 146+i*302, 230, 264, 236)
+	}
+	// The two PvP portraits straddle the center with eight pixels between them.
+	w := blueGopher[openEyes].Width() * modeScale
+	h := blueGopher[openEyes].Height() * modeScale
+	pairOffset := (w + 8) / 2
+	portrait := func(mode gameMode, offset int) *graphics.Canvas {
+		card := r.options[mode]
+		y, _, _ := cardRows(card)
+		return view(card, (card.Size().X-w)/2+offset, y-jumpRoom, w, h+jumpRoom+4)
+	}
+	r.portraits = [4]menuPortrait{
+		{area: portrait(soloMode, 0), mode: soloMode, frames: blueGopher, firstBlink: 52, period: 239},
+		{area: portrait(pvpMode, -pairOffset), mode: pvpMode, frames: blueGopher, firstBlink: 122, period: 271},
+		{area: portrait(pvpMode, pairOffset), mode: pvpMode, frames: coralGopher,
+			flip: graphics.FlipHorizontal, firstBlink: 166, period: 223, delay: 3},
+		{area: portrait(cpuMode, 0), mode: cpuMode, frames: robotGopher, firstBlink: 213, period: 291},
+	}
+	return r
+}
+
+func (r *menuRenderer) draw(m menu, motion menuMotion, full bool) {
+	if full {
+		r.backdrop(m)
+	}
+	if m.dialog.options || m.dialog.prompt != noPrompt {
+		return
+	}
+	for i := range r.portraits {
+		p := &r.portraits[i]
+		selected := m.mode == p.mode
+		pose := p.pose(motion, selected)
+		if !full && pose == p.drawn {
+			continue
+		}
+		fill := night
+		if selected {
+			fill = selectedFill
+		}
+		p.area.Clear(fill)
+		p.area.DrawSpriteFlipped(0, jumpRoom+pose.dy, p.frames[pose.eyes], modeScale, p.flip)
+		p.drawn = pose
+	}
+}
+
+func (r *menuRenderer) backdrop(m menu) {
+	s := r.screen
+	drawLandscape(s, sunset, 104, []point{
+		{-8, 433}, {186, 494}, {338, 477}, {566, 503}, {830, 461}, {978, 507}, {1108, 426},
+	})
+	drawLogo(r.logo, sunset, 12)
+	if m.dialog.options || m.dialog.prompt != noPrompt {
+		m.dialog.draw(r.settings, m.connected, m.muted)
+		return
+	}
+	label(s, versusWidth/2, 176, 3, "SELECT MODE", ivoryFont)
+	s.FillRectangle(386, 185, 454, 187, gold)
+	s.FillRectangle(705, 185, 773, 187, gold)
+	for i, option := range r.options {
+		drawOption(option, gameMode(i), m)
+	}
+	keys := goldFont
+	if m.connected {
+		panel(r.status)
+		r.status.DrawSprite(18, 13, gamepadIcon, 2)
+		label(r.status, 190, 17, 2, "CONTROLLER CONNECTED", ivoryFont)
+		player := "P1"
+		if m.padPlayer() == 2 {
+			player = "P2"
+		}
+		label(r.status, 334, 17, 2, player, goldFont)
+		keys = lilacFont
+	}
+	hints := [...]struct {
+		key, action string
+		pad         padButtons
+	}{
+		{"< >", "MODE", padLeft | padRight}, {"^ v", "CPU LEVEL", padUp | padDown},
+		{"ENTER", "START", padA}, {"O", "OPTIONS", padX}, {"ESC", "QUIT", padB},
+	}
+	const gap = 48
+	width := (len(hints) - 1) * gap
+	for _, hint := range hints {
+		width += 2*textWidth(hint.key) + 18 + 2*textWidth(hint.action)
+		if m.connected {
+			width += 38
+		}
+	}
+	x := (s.Size().X - width) / 2
+	for _, hint := range hints {
+		if m.connected {
+			drawPadIcon(s, x+12, 605, hint.pad)
+			x += 38
+		}
+		label(s, x+textWidth(hint.key), 598, 2, hint.key, keys)
+		x += 2*textWidth(hint.key) + 18
+		label(s, x+textWidth(hint.action), 598, 2, hint.action, ivoryFont)
+		x += 2*textWidth(hint.action) + gap
+	}
+}
+
+func drawOption(s *graphics.Canvas, mode gameMode, m menu) {
+	center := s.Size().X / 2
+	_, nameY, detailY := cardRows(s)
+	font := ivoryFont
+	if m.mode == mode {
+		drawPanel(s, [4]graphics.Color{night, gold, 0xb86639, selectedFill})
+		arrowY := nameY + (modeScale-detailScale)*glyphHeight/2
+		label(s, center-100, arrowY, detailScale, ">", goldFont)
+		label(s, center+100, arrowY, detailScale, "<", goldFont)
+		font = goldFont
+	} else {
+		panel(s)
+	}
+	var name, detail string
+	switch mode {
+	case soloMode:
+		name, detail = "SOLO", "1 PLAYER"
+	case pvpMode:
+		name, detail = "PVP", "2 PLAYERS"
+	case cpuMode:
+		name, detail = "VS CPU", cpuLevels[m.level].name
+		if m.mode == mode {
+			// Keep both arrows in place at the ends of the difficulty range.
+			up, down := goldFont, goldFont
+			if m.level == hard {
+				up = disabledArrowFont
+			}
+			if m.level == easy {
+				down = disabledArrowFont
+			}
+			label(s, center-64, detailY, detailScale, "^", up)
+			label(s, center+64, detailY, detailScale, "v", down)
+		}
+	}
+	label(s, center, nameY, modeScale, name, font)
+	label(s, center, detailY, detailScale, detail, lilacFont)
+}
+
+type portraitPose struct {
+	dy   int
+	eyes gopherFace
+}
+
+type menuPortrait struct {
+	area               *graphics.Canvas
+	mode               gameMode
+	frames             gopherSprites
+	flip               graphics.Flip
+	firstBlink, period int
+	delay              int
+	drawn              portraitPose
+}
+
+func (p *menuPortrait) pose(motion menuMotion, selected bool) portraitPose {
+	var pose portraitPose
+	if selected && motion.selectedAt != 0 {
+		t := motion.tick - motion.selectedAt - p.delay
+		if t >= 0 && t < len(gopherBounce) {
+			pose.dy = gopherBounce[t]
+		}
+	}
+	pose.eyes = blink(motion.tick, p.firstBlink, p.period)
+	return pose
+}

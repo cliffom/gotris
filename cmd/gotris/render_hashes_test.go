@@ -88,10 +88,13 @@ func renderHashFrames(t *testing.T, r *renderer, record func(string)) {
 		record(fmt.Sprintf("piece %d playing", kind))
 
 		g.paused = true
+		r.portrait.pauseTicks = i * 18 // Sample the eyelids, breathing and rising Zs.
 		r.draw(&g)
 		record(fmt.Sprintf("piece %d paused", kind))
 
 		g.paused, g.over = false, true
+		r.portrait.pauseTicks = 0
+		g.dialog.row = i % 2
 		r.draw(&g)
 		record(fmt.Sprintf("piece %d game over", kind))
 
@@ -108,10 +111,11 @@ func renderHashFrames(t *testing.T, r *renderer, record func(string)) {
 	if g.clearLeft != clearDuration {
 		t.Fatal("expected the start of the four-row clear animation")
 	}
-	for elapsed := time.Duration(0); elapsed < clearDuration; elapsed += 5 * time.Millisecond {
-		g.clearLeft = clearDuration - elapsed
+	const step = 5 * time.Millisecond
+	for elapsed := time.Duration(0); elapsed < clearDuration; elapsed += step {
 		r.draw(&g)
 		record(fmt.Sprintf("four-row clear at %s", elapsed))
+		g.update(controls{}, step)
 	}
 
 	// Check the first level of each of the three later scenes.
@@ -122,8 +126,10 @@ func renderHashFrames(t *testing.T, r *renderer, record func(string)) {
 		record(fmt.Sprintf("scenery at level %d", g.level()))
 	}
 
-	g.frame(r, controls{mute: true, help: true}, frameStep)
-	record("muted controls and unmute prompt")
+	g.frame(r, controls{pause: true}, frameStep)
+	g.frame(r, controls{menu: menuOptions}, frameStep)
+	g.frame(r, controls{menu: menuAccept}, frameStep)
+	record("paused Options with Mute on")
 
 	g = benchmarkGame(8)
 	g.active = shapeT.piece().shifted(3, hiddenRows+3)

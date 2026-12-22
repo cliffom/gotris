@@ -12,7 +12,7 @@ const (
 	cell                    = 28
 	left, top               = (width - cols*cell) / 2, (height - visibleRows*cell) / 2
 	frameInset              = 10
-	titleLeft, titleTop     = 34, 73
+	titleLeft, titleTop     = 34, 16
 	titleWidth, titleHeight = 220, 50
 
 	night graphics.Color = 0x10132d
@@ -24,57 +24,85 @@ const (
 // Each view shares the screen's pixels for the lifetime of the renderer.
 // Only the root screen is presented to the window.
 type renderer struct {
+	boardViews
 	screen      *graphics.Canvas
 	title       *graphics.Canvas
+	portrait    playerPortrait
+	score       *graphics.Canvas
+	pauseButton *graphics.Canvas
+	menuButton  *graphics.Canvas
+	pausePanel  *graphics.Canvas
+	readyPanel  *graphics.Canvas
+	helpButton  *graphics.Canvas
+	connected   bool
+}
+
+type boardViews struct {
 	frame       *graphics.Canvas
 	field       *graphics.Canvas
-	score       *graphics.Canvas
 	helpOverlay *graphics.Canvas
-	prompt      *graphics.Canvas
+	result      *graphics.Canvas
 	nextPanel   *graphics.Canvas
 	holdPanel   *graphics.Canvas
 	nextSlots   [previewCount]*graphics.Canvas
 	holdSlot    *graphics.Canvas
-	muteButton  *graphics.Canvas
-	helpButton  *graphics.Canvas
 }
 
-func newRenderer(screen *graphics.Canvas) *renderer {
-	// All bounds come from the fixed layout. An invalid view is a programming error.
-	view := func(parent *graphics.Canvas, x, y, w, h int) *graphics.Canvas {
-		v, err := parent.View(image.Rect(x, y, x+w, y+h))
-		if err != nil {
-			panic(err)
-		}
-		return v
+// All bounds come from fixed layouts. An invalid view is a programming error.
+func view(parent *graphics.Canvas, x, y, w, h int) *graphics.Canvas {
+	v, err := parent.View(image.Rect(x, y, x+w, y+h))
+	if err != nil {
+		panic(err)
 	}
-	button := func(y int) *graphics.Canvas {
-		return view(screen, 82, y, 124, 44)
-	}
-	frame := view(screen, left-frameInset, top-frameInset, cols*cell+2*frameInset, visibleRows*cell+2*frameInset)
+	return v
+}
+
+func centeredView(parent *graphics.Canvas, w, h int) *graphics.Canvas {
+	size := parent.Size()
+	return view(parent, (size.X-w)/2, (size.Y-h)/2, w, h)
+}
+
+// Center each four-column, two-row slot within its preview panel.
+func slot(parent *graphics.Canvas, centerY, size int) *graphics.Canvas {
+	return view(parent, parent.Size().X/2-2*size, centerY-size, 4*size, 2*size)
+}
+
+func newBoardViews(screen *graphics.Canvas, x, y int, next, hold *graphics.Canvas) boardViews {
+	frame := view(screen, x, y, cols*cell+2*frameInset, visibleRows*cell+2*frameInset)
 	field := view(frame, frameInset, frameInset, cols*cell, visibleRows*cell)
-	// Both overlays are centered in playfield coordinates.
-	overlay := func(w, h int) *graphics.Canvas {
-		size := field.Size()
-		return view(field, (size.X-w)/2, (size.Y-h)/2, w, h)
-	}
-	r := &renderer{
-		screen:      screen,
-		title:       view(screen, titleLeft, titleTop, titleWidth, titleHeight),
+	return boardViews{
 		frame:       frame,
 		field:       field,
-		score:       view(screen, 38, 166, 212, 232),
-		helpOverlay: overlay(field.Size().X, 412),
-		prompt:      overlay(274, 104),
-		nextPanel:   view(screen, 650, 36, 212, 416),
-		holdPanel:   view(screen, 650, 468, 212, 108),
-		muteButton:  button(480),
-		helpButton:  button(532),
+		helpOverlay: centeredView(field, field.Size().X, 412),
+		result:      centeredView(field, 274, resultHeight),
+		nextPanel:   next,
+		holdPanel:   hold,
 	}
-	// Center each four-column, two-row slot within its preview panel.
-	slot := func(parent *graphics.Canvas, centerY, size int) *graphics.Canvas {
-		return view(parent, parent.Size().X/2-2*size, centerY-size, 4*size, 2*size)
+}
+
+func newRenderer(root *graphics.Canvas) *renderer {
+	// Center the original solo layout in the shared window. The sky still
+	// fills the root, including the margins around the playfield and HUD.
+	screen := root
+	if size := root.Size(); size != image.Pt(width, height) {
+		screen = view(root, (size.X-width)/2, (size.Y-height)/2, width, height)
 	}
+	next := view(screen, 650, 36, 212, 416)
+	hold := view(screen, 650, 468, 212, 108)
+	const portraitLeft = titleLeft + (titleWidth-portraitWidth)/2
+	const portraitTop = titleTop + titleHeight
+	r := &renderer{
+		boardViews:  newBoardViews(screen, left-frameInset, top-frameInset, next, hold),
+		screen:      root,
+		title:       view(screen, titleLeft, titleTop, titleWidth, titleHeight),
+		portrait:    playerPortrait{area: view(screen, portraitLeft, portraitTop, portraitWidth, portraitHeight)},
+		score:       view(screen, 38, portraitTop+portraitHeight, 212, 232),
+		pauseButton: view(screen, 82, 428, 124, 44),
+		menuButton:  view(screen, 82, 480, 124, 44),
+		helpButton:  view(screen, 82, 532, 124, 44),
+	}
+	r.pausePanel = centeredView(r.field, 274, dialogHeight)
+	r.readyPanel = centeredView(r.field, 274, 104)
 	r.holdSlot = slot(r.holdPanel, 66, holdPreview)
 	r.nextSlots[0] = slot(r.nextPanel, 86, largePreview)
 	for i := 1; i < len(r.nextSlots); i++ {
@@ -84,13 +112,14 @@ func newRenderer(screen *graphics.Canvas) *renderer {
 }
 
 var colors = [...]struct{ light, face, shade graphics.Color }{
-	shapeT: {0xffefa1, 0xffbc45, 0xcd642c},
-	shapeS: {0xa3fff3, 0x45dfcf, 0x168da3},
-	shapeO: {0xffb2dc, 0xf960a2, 0xae366f},
-	shapeJ: {0xe0c6ff, 0xb184fa, 0x7042b3},
-	shapeI: {0xb9e9ff, 0x5eb0ff, 0x3455bf},
-	shapeZ: {0xffc698, 0xff7c60, 0xcc3d4b},
-	shapeL: {0xe4ffae, 0x99e86a, 0x459856},
+	shapeT:  {0xffefa1, 0xffbc45, 0xcd642c},
+	shapeS:  {0xa3fff3, 0x45dfcf, 0x168da3},
+	shapeO:  {0xffb2dc, 0xf960a2, 0xae366f},
+	shapeJ:  {0xe0c6ff, 0xb184fa, 0x7042b3},
+	shapeI:  {0xb9e9ff, 0x5eb0ff, 0x3455bf},
+	shapeZ:  {0xffc698, 0xff7c60, 0xcc3d4b},
+	shapeL:  {0xe4ffae, 0x99e86a, 0x459856},
+	garbage: {0xa2a9cb, 0x686e99, 0x3e4168},
 }
 
 func block(s *graphics.Canvas, x, y, size int, kind shape) {
@@ -155,8 +184,12 @@ const panelCorner = 5
 var panelColors = [...]graphics.Color{0x0e0d28, 0x7b78bb, 0x302c5b, night}
 
 func panel(s *graphics.Canvas) {
+	drawPanel(s, panelColors)
+}
+
+func drawPanel(s *graphics.Canvas, inks [4]graphics.Color) {
 	size := s.Size()
-	for i, c := range panelColors {
+	for i, c := range inks {
 		d := 2 * i
 		right, bottom := size.X-1-d, size.Y-1-d
 		s.FillRectangle(d+panelCorner, d, right-panelCorner, bottom, c)
@@ -242,11 +275,11 @@ func (r *renderer) drawChanges(g, prev *game) {
 }
 
 func (r *renderer) drawForeground(g, prev *game) {
+	r.portrait.draw(g.pose(0), &blueGopher, g.paused, prev == nil)
 	r.drawPanels(g, prev)
 	if muteOnly(g, prev) {
-		// drawPanels updated the button. Only Help also shows the action.
-		if g.help {
-			redrawMuteHint(r.helpOverlay, g.muted)
+		if g.paused && !g.help && g.dialog.showingOptions() {
+			drawMuteState(r.pausePanel, g.muted)
 		}
 		return
 	}
@@ -266,6 +299,12 @@ func muteOnly(g, prev *game) bool {
 }
 
 func drawField(s *graphics.Canvas, g, prev *game) {
+	// Both Pause and Help stop play. Leave no stack, ghost, active piece
+	// or line-clear animation visible while either overlay is open.
+	if g.paused || g.help {
+		s.Clear(night)
+		return
+	}
 	// Clear the whole playfield on a full repaint or after a message.
 	var old [visibleRows][cols]tile
 	if prev == nil || prev.ready || prev.paused || prev.over || prev.help {

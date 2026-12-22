@@ -2,6 +2,7 @@
 package main
 
 import (
+	"flag"
 	"log"
 	"time"
 
@@ -34,12 +35,17 @@ func (l *gameLoop) update(in graphics.Input) bool {
 	l.display.update(pad.Connected())
 	dt := tickDuration(l.tick)
 	l.tick = (l.tick + 1) % updateHz
-	c := l.input.read(&l.g, dt, in.KeyPressed, in.KeyDown, samplePad(pad))
+	buttons := samplePad(pad)
+	c := l.input.read(&l.g, dt, in.KeyPressed, in.KeyDown, buttons)
 	c.interrupted = in.Interrupted()
+	wasMuted := l.g.muted
 	events := l.g.update(c, dt)
+	if events.restarted && events.started {
+		l.input = playerInput{shortcut: l.input.shortcut, usingPad: buttons.pressed&padA != 0}
+	}
 	if !l.g.muted {
 		l.sounds.playEvents(events)
-	} else if c.mute {
+	} else if !wasMuted {
 		l.sounds.stop()
 	}
 	return true
@@ -51,12 +57,18 @@ func (l *gameLoop) draw() {
 	l.renderer.redrawSince(&l.g, &l.drawn)
 }
 
+// These timers do not change board pixels. Portraits compare their own
+// poses, so a blink or bounce can repaint just the portrait view.
+func (before *game) syncTimers(g *game) {
+	before.fall, before.placement = g.fall, g.placement
+	before.elapsed, before.cheerUntil = g.elapsed, g.cheerUntil
+}
+
 // redrawSince leaves before in sync with the retained canvas.
 func (r *renderer) redrawSince(g, before *game) bool {
-	// The canvas retains the last frame between moves.
-	before.fall, before.placement = g.fall, g.placement
+	before.syncTimers(g)
 	if *before == *g {
-		return false
+		return r.portrait.draw(g.pose(0), &blueGopher, g.paused, false)
 	}
 	r.drawChanges(g, before)
 	*before = *g
@@ -64,23 +76,28 @@ func (r *renderer) redrawSince(g, before *game) bool {
 }
 
 func main() {
-	screen, err := graphics.New(width, height)
+	versus := flag.Bool("versus", false, "select local PvP on the title screen")
+	cpu := flag.Bool("cpu", false, "select VS CPU on the title screen")
+	flag.Parse()
+	mode := soloMode
+	if *cpu {
+		mode = cpuMode
+	} else if *versus {
+		mode = pvpMode
+	}
+	screen, err := graphics.New(versusWidth, versusHeight)
 	if err != nil {
 		log.Fatal(err)
 	}
-	loop := gameLoop{g: newGame(), renderer: newRenderer(screen), sounds: make(soundQueue, 8)}
-	loop.renderer.draw(&loop.g)
-	loop.drawn = loop.g
-	defer loop.display.update(false)
-	go loop.sounds.run()
-	defer close(loop.sounds)
-	loop.input.shortcut.onUnlock = func() {
-		if !loop.g.muted {
-			loop.sounds.play(unlockSound)
-		}
-	}
-	options := graphics.WindowOptions{Title: "Gotris", MaxFPS: maxFPS}
-	if err := screen.AnimateFixed(updateHz, loop.update, loop.draw, options); err != nil {
+	sounds := make(soundQueue, 8)
+	go sounds.run()
+	defer close(sounds)
+	app := newArcade(screen, sounds, mode)
+	defer app.solo.display.update(false)
+	defer app.versus.display.update(false)
+	app.draw()
+	options := graphics.WindowOptions{Title: "Gotris", MaxFPS: maxFPS, CloseHandler: app}
+	if err := screen.AnimateFixed(updateHz, app.update, app.draw, options); err != nil {
 		log.Fatal(err)
 	}
 }

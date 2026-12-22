@@ -13,6 +13,7 @@ const (
 	rows             = hiddenRows + visibleRows
 	spawnY           = hiddenRows - 2
 	clearDuration    = 320 * time.Millisecond
+	cheerDuration    = 900 * time.Millisecond
 	lockDelay        = 500 * time.Millisecond
 	moveLimit        = 15
 	linesPerLevel    = 10
@@ -35,16 +36,19 @@ type game struct {
 	held                shape
 	holdUsed            bool
 	score, lines        int
+	incoming            int // Garbage waiting for a lock without a clear.
 	lastKick            int // 1–5 for a successful SRS turn, zero after translation.
 	clearStreak         int
 	backToBack          bool
 	lastAward           award
 	ready, paused, over bool
 	help, muted         bool
+	dialog              dialog
 	sceneOffset         int
 	fall                time.Duration
 	placement           placement
 	clearLeft           time.Duration
+	elapsed, cheerUntil time.Duration
 }
 
 type placement struct {
@@ -54,7 +58,7 @@ type placement struct {
 }
 
 func newGame() game {
-	g := game{ready: true}
+	g := game{ready: true, bag: newBag()}
 	for i := range g.next {
 		g.next[i] = g.bag.draw()
 	}
@@ -123,6 +127,17 @@ func (g *game) lock() {
 		}
 	}
 	g.scoreLock(0, g.tSpin(), false)
+	if g.incoming > 0 {
+		g.raiseGarbage()
+		if g.over {
+			return
+		}
+	}
+	g.spawn()
+}
+
+func (g *game) start() {
+	g.ready = false
 	g.spawn()
 }
 
@@ -173,6 +188,7 @@ func (g *game) clearRows() {
 }
 
 type controls struct {
+	menu                        menuCommand
 	dx                          int
 	rotate                      rotation
 	down, drop, hold            bool
@@ -208,11 +224,14 @@ func (g *game) checkPlacement(adjusted bool) bool {
 	return false
 }
 
-func (g *game) advanceLock(dt time.Duration) {
+// Report the lock on the tick it happens, after any last adjustments.
+func (g *game) advanceLock(dt time.Duration) bool {
 	g.placement.elapsed += dt
-	if g.placement.elapsed >= lockDelay {
-		g.lock()
+	if g.placement.elapsed < lockDelay {
+		return false
 	}
+	g.lock()
+	return true
 }
 
 // Report actions that actually happened, including turns that lock a piece
@@ -221,6 +240,7 @@ type gameEvents struct {
 	started, paused, resumed   bool
 	gameOver, restarted        bool
 	rotated, hardDropped, held bool
+	settled                    bool // Locked by the timer or move limit.
 	clearing                   int
 }
 
@@ -229,6 +249,9 @@ func (g *game) update(c controls, dt time.Duration) (events gameEvents) {
 	wasOver := g.over
 	defer func() { events.gameOver = !wasOver && g.over }()
 
+	if c.menu != 0 {
+		c = g.resolveMenu(c, g.over)
+	}
 	if c.cycleSky {
 		g.sceneOffset = (g.sceneOffset + 1) % len(landscapes)
 	}
@@ -247,12 +270,10 @@ func (g *game) update(c controls, dt time.Duration) (events gameEvents) {
 		*g = newGame()
 		g.muted = muted
 		events.restarted = true
-		return
 	}
 	if g.ready {
 		if c.start {
-			g.ready = false
-			g.spawn()
+			g.start()
 			events.started = true
 		}
 		return
@@ -266,6 +287,9 @@ func (g *game) update(c controls, dt time.Duration) (events gameEvents) {
 	}
 	if c.pause {
 		g.paused = !g.paused
+		if !g.paused {
+			g.dialog = dialog{}
+		}
 		events.paused = g.paused
 		events.resumed = !g.paused
 		return
@@ -273,6 +297,7 @@ func (g *game) update(c controls, dt time.Duration) (events gameEvents) {
 	if g.paused {
 		return
 	}
+	g.elapsed += dt
 	if g.clearLeft > 0 {
 		g.clearLeft = max(0, g.clearLeft-dt)
 		if g.clearLeft == 0 {
@@ -291,6 +316,7 @@ func (g *game) update(c controls, dt time.Duration) (events gameEvents) {
 	// Signal a clear on the first flash. Scoring and collapse still wait
 	// for the animation, and subsequent updates take the clearLeft path.
 	if g.clearLeft > 0 {
+		g.cheerUntil = g.elapsed + cheerDuration
 		for _, r := range g.board {
 			if r.full() {
 				events.clearing++
@@ -304,11 +330,13 @@ func (g *game) updatePiece(c controls, dt time.Duration) (events gameEvents) {
 	// Process each action separately: move 15 must lock before a second
 	// input in the same frame can change the placement.
 	if g.checkPlacement(false) {
+		events.settled = true
 		return
 	}
 	lockTime := dt
 	if c.dx != 0 && g.move(c.dx, 0) {
 		if g.checkPlacement(true) {
+			events.settled = true
 			return
 		}
 		lockTime = 0
@@ -316,6 +344,7 @@ func (g *game) updatePiece(c controls, dt time.Duration) (events gameEvents) {
 	if c.rotate != 0 && g.rotate(c.rotate) {
 		events.rotated = true
 		if g.checkPlacement(true) {
+			events.settled = true
 			return
 		}
 		lockTime = 0
@@ -325,9 +354,9 @@ func (g *game) updatePiece(c controls, dt time.Duration) (events gameEvents) {
 		g.hardDrop()
 		events.hardDropped = true
 	case g.grounded():
-		g.advanceLock(lockTime)
+		events.settled = g.advanceLock(lockTime)
 	default:
-		g.advanceFall(dt, c.down)
+		events.settled = g.advanceFall(dt, c.down)
 	}
 	return events
 }
@@ -342,8 +371,9 @@ func (g *game) hardDrop() {
 	g.lock()
 }
 
-// advanceFall handles gravity and soft drops while the piece is airborne.
-func (g *game) advanceFall(dt time.Duration, softDrop bool) {
+// advanceFall handles gravity and soft drops and reports a lock if the
+// remaining time after touchdown is enough to finish the lock delay.
+func (g *game) advanceFall(dt time.Duration, softDrop bool) bool {
 	interval := g.fallInterval()
 	g.fall += dt
 	if softDrop {
@@ -358,11 +388,11 @@ func (g *game) advanceFall(dt time.Duration, softDrop bool) {
 		// Only the part of the frame after touchdown counts toward locking.
 		remaining := g.fall
 		if g.checkPlacement(false) {
-			return
+			return true
 		}
 		if g.grounded() {
-			g.advanceLock(remaining)
-			return
+			return g.advanceLock(remaining)
 		}
 	}
+	return false
 }

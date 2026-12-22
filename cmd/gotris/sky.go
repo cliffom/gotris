@@ -62,6 +62,15 @@ func (scene scenery) skyColor(t float64) graphics.Color {
 }
 
 func landscape(s *graphics.Canvas, scene scenery) {
+	if s.Size().X == versusWidth {
+		drawLandscape(s, scene, 270, []point{{-14, 474}, {118, 513}, {365, 478}, {810, 501}, {964, 486}, {1160, 437}})
+		return
+	}
+	drawLandscape(s, scene, 178, []point{{-14, 474}, {118, 513}, {240, 452}, {680, 501}, {808, 486}, {920, 437}})
+}
+
+func drawLandscape(s *graphics.Canvas, scene scenery, sunX int, peaks []point) {
+	width, height := s.Size().X, s.Size().Y
 	c := landscapes[scene]
 	// Keep the constellations, ridgeline and tree silhouettes in place.
 	rng := rand.New(rand.NewPCG(7, 13))
@@ -86,8 +95,8 @@ func landscape(s *graphics.Canvas, scene scenery) {
 	}
 	switch scene {
 	case sunset:
-		s.FillCircle(178, 463, 38, 0xffaa84)
-		s.FillCircle(178, 463, 32, 0xffde98)
+		s.FillCircle(sunX, 463, 38, 0xffaa84)
+		s.FillCircle(sunX, 463, 32, 0xffde98)
 	case moonlight:
 		moonlitSky(s)
 	case sunrise:
@@ -98,7 +107,7 @@ func landscape(s *graphics.Canvas, scene scenery) {
 		s.FillCircle(178, 463, 34, 0xfff38a)
 	}
 
-	for _, p := range []point{{-14, 474}, {118, 513}, {240, 452}, {680, 501}, {808, 486}, {920, 437}} {
+	for _, p := range peaks {
 		for i := range 68 {
 			y := p.y + 3*i
 			x := p.x + 3*(rng.IntN(3)-1)
@@ -131,7 +140,7 @@ func moonlitSky(s *graphics.Canvas) {
 			}
 		}
 	}
-	for _, p := range []point{{206, 432}, {229, 36}, {614, 322}, {873, 270}} {
+	for _, p := range []point{{206, 432}, {22, 133}, {614, 322}, {873, 270}} {
 		for i := range 28 {
 			x, y := p.x+2*i, p.y-i
 			s.FillRectangle(x, y, x+1, y+1, blend(ivory, s.GetPixel(x, y), float64(i)/28))
@@ -143,7 +152,7 @@ func moonlitSky(s *graphics.Canvas) {
 
 func northernLights(s *graphics.Canvas) {
 	for band, ink := range []graphics.Color{0x967bff, 0x59ffcb} {
-		for x := 0; x < width; x += 4 {
+		for x := 0; x < s.Size().X; x += 4 {
 			wave := float64(x)/42 + float64(band)
 			base := 390 + band*50 + int(24*math.Sin(wave)+12*math.Sin(wave*2))
 			h := 84 + int(30*math.Cos(wave*3)) + x%7*5
@@ -183,14 +192,16 @@ func corruptSky(s *graphics.Canvas) {
 	const tileSize = 16
 	const fieldMargin = 24
 	rng := rand.New(rand.NewPCG(0xff, 0))
-	for y := 0; y < height; y += tileSize {
+	size := s.Size()
+	ox, oy := (size.X-width)/2, (size.Y-height)/2
+	for y := 0; y < size.Y; y += tileSize {
 		// Protect the entire band from the left edge through the title.
-		titleRow := y+tileSize > titleTop && y < titleTop+titleHeight
-		for x := 0; x < width; x += tileSize {
-			if x >= left-fieldMargin && x < left+cols*cell+fieldMargin {
+		titleRow := y+tileSize > oy+titleTop && y < oy+titleTop+titleHeight
+		for x := 0; x < size.X; x += tileSize {
+			if x >= ox+left-fieldMargin && x < ox+left+cols*cell+fieldMargin {
 				continue
 			}
-			if x < titleLeft+titleWidth && (titleRow || x >= tileSize*rng.IntN(7)) {
+			if x < ox+titleLeft+titleWidth && (titleRow || x >= ox+tileSize*rng.IntN(7)) {
 				continue
 			}
 			if rng.IntN(3) == 0 {
@@ -214,12 +225,12 @@ func corruptSky(s *graphics.Canvas) {
 		{478, 3, -20}, {510, 5, 10}, {588, 6, -26},
 	} {
 		for y := strip.y; y < strip.y+strip.h; y++ {
-			var line [width]graphics.Color
-			for x := range width {
+			var line [versusWidth]graphics.Color
+			for x := range size.X {
 				line[x] = s.GetPixel(x, y)
 			}
-			for x, ink := range line {
-				s.Pixel((x+strip.dx+width)%width, y, ink)
+			for x, ink := range line[:size.X] {
+				s.Pixel((x+strip.dx+size.X)%size.X, y, ink)
 			}
 		}
 	}

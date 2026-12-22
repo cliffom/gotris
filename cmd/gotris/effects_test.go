@@ -45,6 +45,7 @@ func BenchmarkSoundQueue(b *testing.B) {
 	}{
 		{"Idle", gameEvents{}},
 		{"Rotation", gameEvents{rotated: true}},
+		{"Settle", gameEvents{settled: true}},
 		{"DropAndClear", gameEvents{hardDropped: true, clearing: 4}},
 	} {
 		b.Run(tc.name, func(b *testing.B) {

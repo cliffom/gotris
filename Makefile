@@ -10,13 +10,19 @@ help: ## List available targets and what they do (default)
 		/^[[:alnum:]_-]+:.*## / { printf "make %-21s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 ## Build and run
-.PHONY: build run clean
+.PHONY: build run versus cpu clean
 
 build: ## Build Gotris in bin/
 	$(GO) build -o bin/ $(GAME)
 
 run: ## Launch Gotris from source
 	$(GO) run $(GAME)
+
+versus: ## Launch a local two-player match
+	$(GO) run $(GAME) -versus
+
+cpu: ## Play against the computer
+	$(GO) run $(GAME) -cpu
 
 clean: ## Remove Gotris binaries from bin/
 	$(RM) bin/gotris bin/gotris.exe
@@ -35,6 +41,7 @@ check: test ## Run tests, check formatting and modules, and run vet
 
 test: ## Run all Go tests
 	$(GO) test ./...
+	cd third_party/turbo-graphics && $(GO) test ./...
 
 check-render-hashes: ## Compare rendered frames with the saved hashes
 	$(RENDER_TEST)

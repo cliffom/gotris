@@ -60,8 +60,8 @@ func TestControllerBindings(t *testing.T) {
 		{graphics.ButtonDPadUp, controls{drop: true}},
 		{graphics.ButtonSouth, controls{rotate: clockwise}},
 		{graphics.ButtonEast, controls{rotate: counterclockwise}},
-		{graphics.ButtonWest, controls{mute: true}},
-		{graphics.ButtonNorth, controls{restart: true}},
+		{graphics.ButtonWest, controls{}},
+		{graphics.ButtonNorth, controls{menu: menuReturn}},
 		{graphics.ButtonLeftShoulder, controls{hold: true}},
 		{graphics.ButtonRightShoulder, controls{hold: true}},
 		{graphics.ButtonBack, controls{help: true}},
@@ -136,18 +136,18 @@ func TestControllerAndKeyboard(t *testing.T) {
 func TestDisconnectFollowsGameplayInput(t *testing.T) {
 	g := benchmarkGame(0)
 	var input playerInput
-	mute := func(k graphics.Key) bool { return k == graphics.KeyM }
+	unbound := func(k graphics.Key) bool { return k == graphics.KeyM }
 	left := func(k graphics.Key) bool { return k == graphics.KeyA }
 	disconnect := padInput{disconnected: true}
 	input.read(&g, frameStep, noKey, noKey, padInput{pressed: padA, held: padA})
-	input.read(&g, frameStep, mute, mute, padInput{})
+	input.read(&g, frameStep, unbound, unbound, padInput{})
 	if !input.read(&g, frameStep, noKey, noKey, disconnect).pause {
-		t.Error("keyboard mute disabled controller disconnect pause")
+		t.Error("an unbound keyboard key disabled controller disconnect pause")
 	}
 	input.read(&g, frameStep, left, left, padInput{})
 	input.read(&g, frameStep, noKey, noKey, padInput{pressed: padX, held: padX})
 	if input.read(&g, frameStep, noKey, noKey, disconnect).pause {
-		t.Error("controller mute interrupted keyboard play on disconnect")
+		t.Error("an unbound controller button interrupted keyboard play on disconnect")
 	}
 }
 
