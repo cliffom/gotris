@@ -6,9 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing release tag to package
+        description: Existing version tag on main to sign and test
         required: true
         type: string
+      publish:
+        description: Attach the verified archives to the existing release
+        type: boolean
+        default: false
   pull_request:
     paths:
       - .github/workflows/release.yml
@@ -36,17 +40,25 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+      - name: Test macOS signing safeguards with dummy credentials
+        run: bash packaging/test-sign-macos.sh
       - id: package
         name: Check the game and build desktop archives
         run: |
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             bash packaging/build.sh
           else
-            bash packaging/build.sh "$TAG"
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" != refs/heads/main ]]; then
+              echo "::error::Run this workflow from main."
+              exit 1
+            fi
+            [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
             commit=$(git rev-parse --verify "refs/tags/$TAG^{commit}")
+            git merge-base --is-ancestor "$commit" refs/remotes/origin/main
             if [[ "$GITHUB_EVENT_NAME" == release ]]; then
               test "$commit" = "$GITHUB_SHA"
             fi
+            bash packaging/build.sh "$TAG"
             echo "commit=$commit" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/upload-artifact@v7
@@ -57,8 +69,57 @@ jobs:
           compression-level: 0
           retention-days: 7
 
-  launch:
+  sign:
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     needs: build
+    runs-on: macos-latest
+    environment: macos-signing
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: packaging
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: gotris-desktop
+          path: input
+      - name: Verify the input and stage the unchanged Windows and Linux archives
+        working-directory: input
+        run: |
+          shasum -a 256 -c SHA256SUMS
+          mkdir ../dist
+          for arch in amd64 arm64; do
+            cp "gotris-$TAG-windows-$arch.zip" "gotris-$TAG-linux-$arch.tar.gz" ../dist/
+          done
+      - name: Sign and notarize Gotris.app
+        env:
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+        run: |
+          archive="gotris-$TAG-macos-universal.zip"
+          bash packaging/sign-macos.sh "input/$archive" "dist/$archive"
+      - name: Checksum the final archives
+        working-directory: dist
+        run: shasum -a 256 *.zip *.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: gotris-release
+          path: dist/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  launch:
+    needs: [build, sign]
+    # Only PRs may use the ad hoc build when signing was skipped.
+    if: >-
+      !cancelled() && needs.build.result == 'success' &&
+      (github.event_name == 'pull_request' || needs.sign.result == 'success')
     strategy:
       fail-fast: false
       matrix:
@@ -78,12 +139,16 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: gotris-desktop
+          name: ${{ github.event_name == 'pull_request' && 'gotris-desktop' || 'gotris-release' }}
       - name: Check both Mac slices and launch the app
         if: runner.os == 'macOS'
         run: |
           ditto -xk gotris-*-macos-universal.zip .
           codesign --verify --strict --all-architectures Gotris.app
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            xcrun stapler validate Gotris.app
+            spctl --assess --type execute --verbose=2 Gotris.app
+          fi
           Gotris.app/Contents/MacOS/Gotris &
           pid=$!
           trap 'kill "$pid" || true' EXIT
@@ -132,8 +197,8 @@ jobs:
           EOF
 
   publish:
-    if: github.event_name != 'pull_request'
-    needs: [build, launch]
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish)
+    needs: [build, sign, launch]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -141,7 +206,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: gotris-desktop
+          name: gotris-release
       - name: Verify the tag and attach binaries to the existing release
         env:
           GH_TOKEN: ${{ github.token }}

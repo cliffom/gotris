@@ -14,7 +14,7 @@ Download a prebuilt game from the [latest release](https://github.com/cliffom/go
 | Windows | `windows-amd64.zip` or `windows-arm64.zip` | Extract and run **Gotris.exe** |
 | Linux | `linux-amd64.tar.gz` or `linux-arm64.tar.gz` | Extract and run `./gotris` in the extracted directory |
 
-The Mac app is ad hoc signed and unnotarized. The Windows build is unsigned. Your OS may warn on first launch. Each release includes `SHA256SUMS` for the archives. Linux users can [install the application menu icon](docs/development.md#linux-launcher).
+The original v0.1.0 Mac download is ad hoc signed and unnotarized. New releases use [Developer ID signing and Apple notarization](docs/macos-signing.md). Windows builds remain unsigned. Your OS may warn on first launch. Each release includes `SHA256SUMS` for the archives. Linux users can [install the application menu icon](docs/development.md#linux-launcher).
 
 ## Play
 

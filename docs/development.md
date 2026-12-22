@@ -26,11 +26,11 @@ Use `make test` for just the test suite. It includes the render comparison and t
 
 ## Desktop releases
 
-Publishing a GitHub release for a tag such as `v0.2.0` starts [Release binaries](../.github/workflows/release.yml). The workflow builds the tagged game, runs the checks, launches the archives on Intel and Apple silicon Macs and on x64 and Arm64 Windows and Linux runners, then attaches five archives and `SHA256SUMS` to that release. Only the upload job has write access. It verifies the tag still points to the built commit. Pull requests that change packaging run the same builds and launch checks without publishing.
+Publishing a GitHub release for a version tag on `main` starts [Release binaries](../.github/workflows/release.yml). The workflow builds and checks the tagged game, [signs and notarizes the Mac app](macos-signing.md), then generates `SHA256SUMS` from the final archives. It launches the downloads on Intel and Apple silicon Macs and on x64 and Arm64 Windows and Linux runners. Only the publish job has repository write access. It verifies the tag still points to the built commit before attaching the five archives and checksums.
 
-For an older release without binaries, run **Actions → Release binaries → Run workflow** on `main` and enter its existing tag. The workflow uses the selected branch's packaging tools and icon with the game's tagged source and dependencies. It never moves tags or overwrites existing assets.
+For an older release without binaries, run **Actions → Release binaries → Run workflow** on `main` and enter its existing tag. The workflow uses the current packaging tools and icon with the tagged game's source and dependencies. Manual runs sign, notarize and test by default. Select **Attach the verified archives to the existing release** only when ready to publish. The workflow never moves tags or overwrites existing assets.
 
-To test packaging on macOS with Xcode command line tools, run `bash packaging/build.sh` for the current commit or `bash packaging/build.sh v0.1.0` for that tag. Look in `bin/release/<tag>/` (`v0.0.0` for the untagged test). Run `shasum -a 256 -c SHA256SUMS` there to verify the archives.
+Local packages and pull requests use ad hoc Mac signatures. On macOS with Xcode command line tools, run `bash packaging/build.sh` for the current commit or `bash packaging/build.sh v0.1.0` for that tag. Look in `bin/release/<tag>/` (`v0.0.0` for the untagged test). Run `shasum -a 256 -c SHA256SUMS` there to verify the archives. Use `bash packaging/test-sign-macos.sh` to test signing failure paths with simulated Apple tools and dummy credentials.
 
 The [app icon](../cmd/gotris/icon.png) uses the blue menu gopher. The build embeds it in the Mac app bundle and Windows executable and ships it alongside the Linux desktop entry. Source builds set the Dock or window icon once at startup. Some Linux desktops use only the launcher icon.
 
