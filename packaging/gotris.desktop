@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Gotris
+Comment=Play a falling-block game solo or in split screen
+Exec=gotris
+Icon=gotris
+Terminal=false
+Categories=Game;BlocksGame;

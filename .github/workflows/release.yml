@@ -1,0 +1,154 @@
+name: Release binaries
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to package
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - packaging/**
+      - cmd/gotris/icon*
+      - go.mod
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    outputs:
+      commit: ${{ steps.package.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - id: package
+        name: Check the game and build desktop archives
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            bash packaging/build.sh
+          else
+            bash packaging/build.sh "$TAG"
+            commit=$(git rev-parse --verify "refs/tags/$TAG^{commit}")
+            if [[ "$GITHUB_EVENT_NAME" == release ]]; then
+              test "$commit" = "$GITHUB_SHA"
+            fi
+            echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gotris-desktop
+          path: bin/release/${{ env.TAG || 'v0.0.0' }}/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  launch:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+          - os: macos-15-intel
+          - os: windows-latest
+            arch: amd64
+          - os: windows-11-arm
+            arch: arm64
+          - os: ubuntu-24.04
+            arch: amd64
+          - os: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: gotris-desktop
+      - name: Check both Mac slices and launch the app
+        if: runner.os == 'macOS'
+        run: |
+          ditto -xk gotris-*-macos-universal.zip .
+          codesign --verify --strict --all-architectures Gotris.app
+          Gotris.app/Contents/MacOS/Gotris &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          sleep 5
+          kill -0 "$pid"
+      - name: Launch Windows with software rendering
+        if: runner.os == 'Windows'
+        env:
+          ARCH: ${{ matrix.arch }}
+          EBITENGINE_DIRECTX: warp
+        run: |
+          Expand-Archive -Path "gotris-*-windows-$env:ARCH.zip" -DestinationPath game
+          if ((Get-Item .\game\Gotris.exe).VersionInfo.ProductName -ne "Gotris") {
+            throw "Missing Windows resources"
+          }
+          $game = Start-Process -FilePath .\game\Gotris.exe -PassThru
+          try {
+            for ($i = 0; $i -lt 30; $i++) {
+              Start-Sleep -Milliseconds 500
+              $game.Refresh()
+              if ($game.HasExited) { throw "Gotris exited during startup" }
+              if ($game.MainWindowTitle -eq "Gotris") { break }
+            }
+            if ($game.MainWindowTitle -ne "Gotris") { throw "Missing game window" }
+          } finally {
+            if (!$game.HasExited) { Stop-Process -Id $game.Id }
+          }
+      - name: Launch Linux under Xvfb
+        if: runner.os == 'Linux'
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          if ! command -v xvfb-run || ! command -v xwininfo; then
+            sudo apt-get update
+            sudo apt-get install -y xvfb xauth x11-utils
+          fi
+          tar -xzf gotris-*-linux-"$ARCH".tar.gz
+          cd gotris-*-linux-"$ARCH"
+          xvfb-run -a bash -e <<'EOF'
+          ./gotris &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          sleep 5
+          kill -0 "$pid"
+          xwininfo -root -tree | grep '"Gotris"'
+          EOF
+
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: [build, launch]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: gotris-desktop
+      - name: Verify the tag and attach binaries to the existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+        run: |
+          test "$(gh api "repos/$GH_REPO/commits/refs/tags/$TAG" --jq .sha)" = "$COMMIT"
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = false
+          sha256sum --check SHA256SUMS
+          gh release upload "$TAG" *.zip *.tar.gz SHA256SUMS

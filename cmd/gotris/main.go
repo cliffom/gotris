@@ -2,12 +2,16 @@
 package main
 
 import (
+	_ "embed"
 	"flag"
 	"log"
 	"time"
 
 	graphics "github.com/cliffom/turbo-graphics"
 )
+
+//go:embed icon.png
+var iconPNG []byte
 
 const (
 	updateHz = 60
@@ -79,6 +83,7 @@ func main() {
 	versus := flag.Bool("versus", false, "select local PvP on the title screen")
 	cpu := flag.Bool("cpu", false, "select VS CPU on the title screen")
 	flag.Parse()
+	setAppIcon()
 	mode := soloMode
 	if *cpu {
 		mode = cpuMode
