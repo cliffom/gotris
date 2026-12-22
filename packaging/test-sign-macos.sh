@@ -14,6 +14,14 @@ ditto -c -k --keepParent "$work/Gotris.app" "$work/input.zip"
 cat > "$work/bin/security" <<'EOF'
 #!/bin/bash
 case "$1" in
+    list-keychains)
+        if [[ $4 == -s ]]; then
+            shift 4
+            printf '    "%s"\n' "$@" > "$RUNNER_TEMP/search-list"
+        else
+            cat "$RUNNER_TEMP/search-list"
+        fi
+        ;;
     find-identity)
         echo '  1) 0123456789ABCDEF0123456789ABCDEF01234567 "Developer ID Application: Test (TESTTEAM01)"'
         ;;
@@ -24,6 +32,10 @@ cat > "$work/bin/codesign" <<'EOF'
 #!/bin/bash
 case "$1" in
     --force)
+        # An explicit find-identity can succeed even when codesign cannot
+        # resolve the certificate through the user's keychain search list.
+        grep -q '/signing.keychain-db"' "$RUNNER_TEMP/search-list" || exit 1
+        [[ "$*" == *"--sign 0123456789ABCDEF0123456789ABCDEF01234567 "* ]] || exit 1
         [[ "$*" == *"--options runtime --timestamp"* ]] || exit 1
         touch "${!#}/signed"
         ;;
@@ -46,6 +58,8 @@ export PATH="$work/bin:$PATH" RUNNER_TEMP="$work/temp"
 export APPLE_CERTIFICATE_BASE64=ZmFrZQ== APPLE_CERTIFICATE_PASSWORD=dummy-password
 export APPLE_API_KEY=dummy-key APPLE_API_KEY_ID=test APPLE_API_ISSUER_ID=test
 export APPLE_TEAM_ID=TESTTEAM01 STATUS=Accepted VALIDATE=yes
+printf '    "%s"\n' "/Users/test/login.keychain-db" "/Users/test/second keychain" > "$work/original"
+cp "$work/original" "$RUNNER_TEMP/search-list"
 
 sign() {
     bash sign-macos.sh "$work/input.zip" "$work/output.zip" > "$work/log" 2>&1
@@ -55,7 +69,8 @@ reject() {
         echo "Unexpected signing success" >&2
         exit 1
     fi
-    [[ ! -e "$RUNNER_TEMP/deleted" || -z "$(find "$RUNNER_TEMP" -name 'gotris-signing.*')" ]]
+    cmp "$work/original" "$RUNNER_TEMP/search-list"
+    test -z "$(find "$RUNNER_TEMP" -name 'gotris-signing.*')"
 }
 APPLE_API_KEY='' reject
 grep -q 'Missing APPLE_API_KEY' "$work/log"
@@ -67,6 +82,7 @@ VALIDATE=no reject
 test -f "$RUNNER_TEMP/deleted"
 rm "$RUNNER_TEMP/deleted"
 sign
+cmp "$work/original" "$RUNNER_TEMP/search-list"
 test -f "$RUNNER_TEMP/deleted"
 test -z "$(find "$RUNNER_TEMP" -name 'gotris-signing.*')"
 ditto -x -k "$work/output.zip" "$work/final"
