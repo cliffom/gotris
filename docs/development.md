@@ -34,6 +34,8 @@ Local packages and pull requests use ad hoc Mac signatures. On macOS with Xcode 
 
 The [app icon](../cmd/gotris/icon.png) uses the blue menu gopher. The build embeds it in the Mac app bundle and Windows executable and ships it alongside the Linux desktop entry. Source builds set the Dock or window icon once at startup. Some Linux desktops use only the launcher icon.
 
+The [artwork notice](../NOTICE) ships beside the executable on Windows and Linux and in `Gotris.app/Contents/Resources/NOTICE` on macOS. Builds of older tags that lack a notice use the packaging checkout’s copy.
+
 ### Linux launcher
 
 To add Gotris to your application menu, run these commands inside the extracted Linux directory with `~/.local/bin` on your PATH.

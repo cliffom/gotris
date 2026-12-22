@@ -41,6 +41,8 @@ On macOS, Gotris turns off VSync while a controller is connected and the window 
 
 Press **P** or controller **Start** to pause. Pause hides the stack, active piece, landing outline, Hold and Next on every board. The gophers doze off while play is frozen. Choose **Resume** to wake them up and continue, or **Options** to change sound. You can also open **Options** from the title screen with **O** or the left face button.
 
+On the title screen, choose **Options → Credits** to view the [gopher artwork credits](../NOTICE). Press **Enter**, **Backspace** or the bottom or right face button to return to Options.
+
 Resuming reveals the playfield, Hold and Next for a **3, 2, 1** countdown. The gophers open their eyes and hop as play approaches. Both boards, the CPU and all piece timers stay frozen for three seconds. You can press **P** or **Start** to pause again. A controller disconnect or loss of focus during the countdown also returns you to Pause.
 
 Choose **Restart** to start a fresh game in the same mode. This clears the boards, scores and pending attacks for both players and deals new pieces. The CPU difficulty, controller assignment and sound setting stay the same.

@@ -23,6 +23,11 @@ trap 'rm -rf "$work"' EXIT
 mkdir "$work/src" "$work/dist"
 git archive "$commit" | tar -x -C "$work/src"
 cd "$work/src"
+notice="$work/src/NOTICE"
+if [[ ! -f "$notice" ]]; then
+    # Older tags still ship the current gopher icon.
+    notice="$root/NOTICE"
+fi
 export GOWORK=off
 go mod verify
 make check
@@ -43,12 +48,12 @@ build() {
 for arch in amd64 arm64; do
     build darwin "$arch" "$work/gotris-$arch"
     build windows "$arch" "$work/Gotris.exe" -H=windowsgui
-    zip -qj "$work/dist/gotris-$tag-windows-$arch.zip" "$work/Gotris.exe"
+    zip -qj "$work/dist/gotris-$tag-windows-$arch.zip" "$work/Gotris.exe" "$notice"
 
     linux="gotris-$tag-linux-$arch"
     mkdir "$work/$linux"
     build linux "$arch" "$work/$linux/gotris"
-    cp "$root/packaging/gotris.desktop" "$work/$linux/"
+    cp "$root/packaging/gotris.desktop" "$notice" "$work/$linux/"
     sips -z 256 256 "$icon" --out "$work/$linux/gotris.png" >/dev/null
     COPYFILE_DISABLE=1 tar -czf "$work/dist/$linux.tar.gz" -C "$work" "$linux"
 done
@@ -56,6 +61,7 @@ done
 cd "$work"
 app=Gotris.app/Contents
 mkdir -p "$app/MacOS" "$app/Resources" Gotris.iconset
+cp "$notice" "$app/Resources/"
 lipo -create gotris-amd64 gotris-arm64 -output "$app/MacOS/Gotris"
 lipo "$app/MacOS/Gotris" -verify_arch x86_64
 lipo "$app/MacOS/Gotris" -verify_arch arm64
@@ -72,6 +78,11 @@ codesign --verify --strict --all-architectures Gotris.app
 ditto -c -k --norsrc --keepParent Gotris.app "dist/gotris-$tag-macos-universal.zip"
 
 cd dist
+for arch in amd64 arm64; do
+    unzip -p "gotris-$tag-windows-$arch.zip" NOTICE | cmp "$notice" -
+    tar -xOzf "gotris-$tag-linux-$arch.tar.gz" "gotris-$tag-linux-$arch/NOTICE" | cmp "$notice" -
+done
+unzip -p "gotris-$tag-macos-universal.zip" Gotris.app/Contents/Resources/NOTICE | cmp "$notice" -
 shasum -a 256 *.zip *.tar.gz > SHA256SUMS
 out="$root/bin/release/$tag"
 mkdir -p "$out"

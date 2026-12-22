@@ -375,6 +375,54 @@ func TestRestartFromPause(t *testing.T) {
 	}
 }
 
+func TestTitleCredits(t *testing.T) {
+	for _, pad := range []bool{false, true} {
+		name := "Keyboard"
+		if pad {
+			name = "Controller"
+		}
+		t.Run(name, func(t *testing.T) {
+			app, frame := testArcade(t, cpuMode)
+			press := menuPress(frame, pad)
+			accept := func() { press(graphics.KeyEnter, graphics.ButtonSouth) }
+			back := func() { press(graphics.KeyBackspace, graphics.ButtonEast) }
+			down := func() { press(graphics.KeyDown, graphics.ButtonDPadDown) }
+
+			down() // Select Easy to check that navigation preserves the difficulty.
+			press(graphics.KeyO, graphics.ButtonWest)
+			accept() // Mute.
+			down()
+			options := app.menu
+			before := snapshot(app.title.screen)
+			for _, closeCredits := range []func(){back, accept} {
+				accept()
+				credits := snapshot(app.title.screen)
+				if app.menu.dialog.page != creditsPage || app.playing || bytes.Equal(before, credits) {
+					t.Fatal("Credits should replace the title Options panel")
+				}
+				frame(graphicstest.Sample{Connected: pad, CloseRequested: true})
+				if app.quit.prompt != quitPrompt {
+					t.Fatal("Quit should open over Credits")
+				}
+				back()
+				if app.quit.prompt != noPrompt || !bytes.Equal(credits, snapshot(app.title.screen)) {
+					t.Fatal("cancelling Quit should restore Credits")
+				}
+				closeCredits()
+				if app.menu != options || app.playing || app.quit.prompt != noPrompt ||
+					!bytes.Equal(before, snapshot(app.title.screen)) {
+					t.Fatal("closing Credits should restore Options with Credits selected")
+				}
+			}
+			down()
+			accept() // Back.
+			if app.playing || app.menu != (menu{mode: cpuMode, level: easy, muted: true, connected: pad}) {
+				t.Fatal("Back should preserve mode, difficulty and mute on the title screen")
+			}
+		})
+	}
+}
+
 func TestPauseNavigation(t *testing.T) {
 	for _, mode := range []gameMode{soloMode, pvpMode, cpuMode} {
 		t.Run([]string{"Solo", "PvP", "CPU"}[mode], func(t *testing.T) {

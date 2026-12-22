@@ -19,6 +19,8 @@ type dialogPage uint8
 const (
 	rootPage dialogPage = iota
 	optionsPage
+	titleOptionsPage
+	creditsPage
 	helpPage
 )
 
@@ -119,7 +121,7 @@ func (d *dialog) confirm(cmd menuCommand) controls {
 }
 
 func (d dialog) showingOptions() bool {
-	return d.page == optionsPage && d.prompt == noPrompt
+	return (d.page == optionsPage || d.page == titleOptionsPage) && d.prompt == noPrompt
 }
 
 func (d dialog) showingHelp() bool {
@@ -138,8 +140,17 @@ func (d *dialog) choose(cmd menuCommand) controls {
 		}
 		return controls{}
 	}
+	if d.page == creditsPage {
+		if cmd == menuBack || cmd == menuAccept || cmd == menuOptions {
+			d.page = titleOptionsPage
+		}
+		return controls{}
+	}
 	rows := mainMenuRow + 1
-	if d.page == optionsPage {
+	switch d.page {
+	case titleOptionsPage:
+		rows = 3
+	case optionsPage:
 		rows = 2
 	}
 	switch cmd {
@@ -148,17 +159,21 @@ func (d *dialog) choose(cmd menuCommand) controls {
 	case menuDown:
 		d.row = (d.row + 1) % rows
 	case menuToggle:
-		return controls{mute: d.page == optionsPage && d.row == 0}
+		return controls{mute: d.showingOptions() && d.row == 0}
 	case menuOptions:
-		if d.page == optionsPage {
+		if d.showingOptions() {
 			*d = dialog{row: optionsRow}
 		} else {
 			*d = dialog{page: optionsPage}
 		}
 	case menuBack, menuAccept:
-		if d.page == optionsPage {
+		if d.showingOptions() {
 			if cmd == menuAccept && d.row == 0 {
 				return controls{mute: true}
+			}
+			if cmd == menuAccept && d.page == titleOptionsPage && d.row == 1 {
+				d.page = creditsPage
+				return controls{}
 			}
 			*d = dialog{row: optionsRow}
 		} else if cmd == menuBack || d.row == resumeRow {
@@ -186,7 +201,11 @@ const (
 // A sound change only replaces this badge. Its solid fill also removes
 // the wider OFF label when switching to ON.
 func drawMuteState(s *graphics.Canvas, muted bool) {
-	x, y := s.Size().X/2+43, dialogCenterY-rowSpacing/2
+	drawMuteBadge(s, dialogCenterY-rowSpacing/2, muted)
+}
+
+func drawMuteBadge(s *graphics.Canvas, y int, muted bool) {
+	x := s.Size().X/2 + 43
 	state, ink := "OFF", lilac
 	if muted {
 		state, ink = "ON", gold
@@ -218,6 +237,9 @@ func (d dialog) draw(s *graphics.Canvas, connected, muted bool) {
 	case d.page == optionsPage:
 		title = "OPTIONS"
 		rows = []string{"MUTE", "BACK"}
+	case d.page == titleOptionsPage:
+		title = "OPTIONS"
+		rows = []string{"MUTE", "CREDITS", "BACK"}
 	default:
 		// Center the five pause choices between the header and footer.
 		mid, spacing, halfHeight = 145, 30, 13
@@ -233,7 +255,7 @@ func (d dialog) draw(s *graphics.Canvas, connected, muted bool) {
 		y := mid + (2*i+1-len(rows))*spacing/2
 		if d.showingOptions() && i == 0 {
 			drawDialogRow(s, text, center-33, y, halfHeight, i == selected)
-			drawMuteState(s, muted)
+			drawMuteBadge(s, y, muted)
 		} else {
 			drawDialogRow(s, text, center, y, halfHeight, i == selected)
 		}

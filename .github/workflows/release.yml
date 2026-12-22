@@ -17,6 +17,7 @@ on:
     paths:
       - .github/workflows/release.yml
       - packaging/**
+      - NOTICE
       - cmd/gotris/icon*
       - go.mod
 

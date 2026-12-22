@@ -78,7 +78,7 @@ func (a *arcade) update(in graphics.Input) bool {
 	// A new close request always starts on Cancel, even if Quit was
 	// highlighted. Consume this tick so it can't also confirm or turn.
 	if in.CloseRequested() || (a.quit.prompt == noPrompt && !a.playing &&
-		!a.menu.dialog.showingOptions() && in.Gamepad().Pressed(graphics.ButtonEast)) {
+		a.menu.dialog.page == rootPage && in.Gamepad().Pressed(graphics.ButtonEast)) {
 		a.quit = dialog{prompt: quitPrompt}
 		a.repaint = true
 		return true
@@ -138,14 +138,16 @@ func (a *arcade) choose(in graphics.Input) {
 	m := &a.menu
 	before := *m
 	pad := samplePad(in.Gamepad()).pressed
-	if m.dialog.showingOptions() || in.KeyPressed(graphics.KeyO) || pad&padX != 0 {
-		if m.dialog.choose(readMenu(in.KeyPressed, pad)).mute {
+	if m.dialog.page != rootPage || in.KeyPressed(graphics.KeyO) || pad&padX != 0 {
+		if m.dialog.page == rootPage {
+			m.dialog = dialog{page: titleOptionsPage}
+		} else if m.dialog.choose(readMenu(in.KeyPressed, pad)).mute {
 			m.muted = !m.muted
 			if m.muted {
 				a.solo.sounds.stop()
 			}
 		}
-		if !m.dialog.showingOptions() {
+		if m.dialog.page == rootPage {
 			m.dialog = dialog{}
 		}
 		if *m != before {
