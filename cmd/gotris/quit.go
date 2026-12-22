@@ -2,19 +2,7 @@ package main
 
 import graphics "github.com/cliffom/turbo-graphics"
 
-// RequestClose buffers Escape and native closes between fixed updates.
-func (a *arcade) RequestClose() {
-	a.quitRequested = true
-}
-
 func (a *arcade) updateQuit(in graphics.Input) bool {
-	if a.quitRequested || a.quit.prompt == noPrompt {
-		// Opening or repeating the shortcut never accepts a selection.
-		a.quitRequested = false
-		a.quit = dialog{prompt: quitPrompt}
-		a.repaint = true
-		return true
-	}
 	if in.Interrupted() {
 		a.quit.actionSelected = false
 		a.repaint = true

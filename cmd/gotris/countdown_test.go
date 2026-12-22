@@ -141,14 +141,12 @@ func TestCancelQuit(t *testing.T) {
 			press(graphics.KeyEnter, graphics.ButtonSouth)
 			before := snapshot(a.title.screen)
 			solo, versus, bot := a.solo.g, a.versus.m, a.versus.bot
-			a.RequestClose()
-			frame(graphicstest.Sample{Keys: []graphics.Key{graphics.KeyEnter}})
+			frame(graphicstest.Sample{CloseRequested: true, Keys: []graphics.Key{graphics.KeyEnter}})
 			if a.quit.prompt != quitPrompt || a.quit.actionSelected || bytes.Equal(before, snapshot(a.title.screen)) {
 				t.Fatal("a close request should open on Cancel and consume simultaneous input")
 			}
 			press(graphics.KeyDown, graphics.ButtonDPadDown)
-			a.RequestClose()
-			frame(graphicstest.Sample{})
+			frame(graphicstest.Sample{CloseRequested: true, Keys: []graphics.Key{graphics.KeyEnter}})
 			if a.quit.actionSelected || a.quit.prompt != quitPrompt {
 				t.Fatal("repeating the shortcut should reset to Cancel")
 			}
@@ -167,12 +165,71 @@ func TestQuitDuringPlay(t *testing.T) {
 	frame(idle)
 	a.start(false)
 	m, bot := a.versus.m, a.versus.bot
-	a.RequestClose()
-	frame(idle)
+	frame(graphicstest.Sample{CloseRequested: true})
 	frame(graphicstest.Sample{Keys: []graphics.Key{graphics.KeySpace}})
 	frame(graphicstest.Sample{Keys: []graphics.Key{graphics.KeyBackspace}})
 	if a.quit.prompt != noPrompt || a.resumeLeft != resumeTicks || a.versus.m != m || a.versus.bot != bot {
 		t.Fatal("cancelling Quit during play must give both players time to get ready")
+	}
+}
+
+func TestCloseBetweenTicks(t *testing.T) {
+	a := newArcade(newSpriteCanvas(versusWidth, versusHeight), nil, soloMode)
+	a.start(false)
+	a.solo.g.enter(shapeT)
+	driver, err := graphicstest.NewFixed(a.title.screen, updateHz, a.update, a.draw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var start time.Time
+	driver.Reset(start)
+	frame := func(ms int, sample graphicstest.Sample) {
+		t.Helper()
+		if !driver.Frame(start.Add(time.Duration(ms)*time.Millisecond), sample) {
+			t.Fatal("unexpected exit")
+		}
+	}
+	w := graphicstest.Sample{Keys: []graphics.Key{graphics.KeyW}}
+	frame(17, w)
+	if a.solo.g.active.facing != 1 || a.quit.prompt != noPrompt {
+		t.Fatal("plain W should turn the piece")
+	}
+	before := a.solo.g
+	frame(22, graphicstest.Sample{CloseRequested: true})
+	if a.quit.prompt != noPrompt {
+		t.Fatal("a close request changed state before the next fixed update")
+	}
+	frame(34, w)
+	if a.quit.prompt != quitPrompt || a.quit.actionSelected || a.solo.g != before {
+		t.Fatal("buffered close should take precedence over a simultaneous turn")
+	}
+	frame(50, graphicstest.Sample{Keys: []graphics.Key{graphics.KeyDown}})
+	if !a.quit.actionSelected {
+		t.Fatal("a single request must not keep resetting the selection")
+	}
+	frame(67, graphicstest.Sample{Unfocused: true})
+	frame(84, graphicstest.Sample{Keys: []graphics.Key{graphics.KeyEnter}})
+	if a.quit.prompt != quitPrompt || a.quit.actionSelected || a.solo.g != before {
+		t.Fatal("focus recovery should reset to Cancel and ignore held Enter")
+	}
+	frame(101, graphicstest.Sample{Keys: []graphics.Key{graphics.KeyBackspace}})
+	if a.quit.prompt != noPrompt || a.resumeLeft != resumeTicks || a.solo.g != before {
+		t.Fatal("Cancel should restore the unmodified game with a full countdown")
+	}
+}
+
+func TestCloseWhileUnfocused(t *testing.T) {
+	a, frame := testArcade(t, pvpMode)
+	frame(graphicstest.Sample{})
+	a.start(false)
+	before := a.versus.m
+	frame(graphicstest.Sample{Unfocused: true, CloseRequested: true})
+	if a.quit.prompt != noPrompt {
+		t.Fatal("a background request should wait for focus")
+	}
+	frame(graphicstest.Sample{})
+	if a.quit.prompt != quitPrompt || a.quit.actionSelected || a.versus.m != before {
+		t.Fatal("a background close must open on Cancel without advancing or changing the match")
 	}
 }
 
@@ -184,26 +241,28 @@ func TestConfirmQuit(t *testing.T) {
 			t.Fatal(err)
 		}
 		tick := 0
-		frame := func(keys []graphics.Key, buttons []graphics.GamepadButton) bool {
+		frame := func(sample graphicstest.Sample) bool {
 			now := time.Unix(0, int64(tick)*int64(time.Second)/updateHz)
 			tick++
-			return driver.Frame(now, graphicstest.Sample{Connected: pad, Keys: keys, Buttons: buttons})
+			sample.Connected = pad
+			return driver.Frame(now, sample)
 		}
-		frame(nil, nil)
-		if !pad {
-			a.RequestClose()
+		frame(graphicstest.Sample{})
+		open := graphicstest.Sample{CloseRequested: true}
+		if pad {
+			open = graphicstest.Sample{Buttons: []graphics.GamepadButton{graphics.ButtonEast}}
 		}
-		if !frame(nil, []graphics.GamepadButton{graphics.ButtonEast}) || a.quit.prompt != quitPrompt || a.quit.actionSelected {
+		if !frame(open) || a.quit.prompt != quitPrompt || a.quit.actionSelected {
 			t.Fatal("opening Quit on the title should default to Cancel")
 		}
 		if pad {
-			frame(nil, []graphics.GamepadButton{graphics.ButtonDPadDown})
-			if frame(nil, []graphics.GamepadButton{graphics.ButtonSouth}) {
+			frame(graphicstest.Sample{Buttons: []graphics.GamepadButton{graphics.ButtonDPadDown}})
+			if frame(graphicstest.Sample{Buttons: []graphics.GamepadButton{graphics.ButtonSouth}}) {
 				t.Fatal("controller confirmation should stop the window")
 			}
 		} else {
-			frame([]graphics.Key{graphics.KeyDown}, nil)
-			if frame([]graphics.Key{graphics.KeyEnter}, nil) {
+			frame(graphicstest.Sample{Keys: []graphics.Key{graphics.KeyDown}})
+			if frame(graphicstest.Sample{Keys: []graphics.Key{graphics.KeyEnter}}) {
 				t.Fatal("keyboard confirmation should stop the window")
 			}
 		}

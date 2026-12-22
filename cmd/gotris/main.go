@@ -96,7 +96,7 @@ func main() {
 	defer app.solo.display.update(false)
 	defer app.versus.display.update(false)
 	app.draw()
-	options := graphics.WindowOptions{Title: "Gotris", MaxFPS: maxFPS, CloseHandler: app}
+	options := graphics.WindowOptions{Title: "Gotris", MaxFPS: maxFPS, HandleClose: true}
 	if err := screen.AnimateFixed(updateHz, app.update, app.draw, options); err != nil {
 		log.Fatal(err)
 	}

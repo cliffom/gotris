@@ -48,9 +48,8 @@ type arcade struct {
 	playing bool
 	repaint bool
 
-	resumeLeft    int
-	quitRequested bool
-	quit          dialog
+	resumeLeft int
+	quit       dialog
 }
 
 func newArcade(screen *graphics.Canvas, sounds soundQueue, mode gameMode) *arcade {
@@ -76,8 +75,15 @@ func (a *arcade) update(in graphics.Input) bool {
 		a.menu.connected = connected
 		a.repaint = true
 	}
-	if a.quitRequested || a.quit.prompt != noPrompt ||
-		(!a.playing && !a.menu.dialog.options && in.Gamepad().Pressed(graphics.ButtonEast)) {
+	// A new close request always starts on Cancel, even if Quit was
+	// highlighted. Consume this tick so it can't also confirm or turn.
+	if in.CloseRequested() || (a.quit.prompt == noPrompt && !a.playing &&
+		!a.menu.dialog.options && in.Gamepad().Pressed(graphics.ButtonEast)) {
+		a.quit = dialog{prompt: quitPrompt}
+		a.repaint = true
+		return true
+	}
+	if a.quit.prompt != noPrompt {
 		return a.updateQuit(in)
 	}
 	if !a.playing {
