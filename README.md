@@ -56,6 +56,14 @@ Local players get the same sequence of pieces. The computer gets a separate shuf
 
 ![Player 1 facing the computer with two incoming rows on the right](docs/images/gotris-versus.png)
 
+## Artwork credits
+
+The [Go Gopher](https://go.dev/blog/gopher) was designed by Renee French and is licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Gotris uses AI-generated pixel art based on that design, with new colors, expressions and animations. The blue gopher also appears in the app icon.
+
+Gotris is an independent project. Google and the Go project do not sponsor or endorse it.
+
+See [NOTICE](NOTICE) or choose **Options → Credits** on the title screen.
+
 ## Make commands
 
 Run `make` from the repository root to see commands grouped by task. Use `make check` before committing and `make refresh` after reviewing intentional visual changes.

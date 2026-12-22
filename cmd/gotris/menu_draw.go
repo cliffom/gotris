@@ -26,6 +26,7 @@ func cardRows(s *graphics.Canvas) (avatar, name, detail int) {
 type menuRenderer struct {
 	screen, logo     *graphics.Canvas
 	status, settings *graphics.Canvas
+	credits          *graphics.Canvas
 	options          [modeCount]*graphics.Canvas
 	portraits        [4]menuPortrait
 }
@@ -36,6 +37,7 @@ func newMenuRenderer(screen *graphics.Canvas) *menuRenderer {
 		logo:     view(screen, 0, 54, versusWidth, 92),
 		status:   view(screen, 398, 508, 364, 48),
 		settings: view(screen, 420, 204, 320, dialogHeight),
+		credits:  view(screen, 320, 166, 520, 368),
 	}
 	for i := range r.options {
 		r.options[i] = view(screen, 146+i*302, 230, 264, 236)
@@ -63,7 +65,7 @@ func (r *menuRenderer) draw(m menu, motion menuMotion, full bool) {
 	if full {
 		r.backdrop(m)
 	}
-	if m.dialog.showingOptions() || m.dialog.prompt != noPrompt {
+	if m.dialog.page != rootPage || m.dialog.prompt != noPrompt {
 		return
 	}
 	for i := range r.portraits {
@@ -89,6 +91,10 @@ func (r *menuRenderer) backdrop(m menu) {
 		{-8, 433}, {186, 494}, {338, 477}, {566, 503}, {830, 461}, {978, 507}, {1108, 426},
 	})
 	drawLogo(r.logo, sunset, 12)
+	if m.dialog.page == creditsPage {
+		drawCredits(r.credits, m.connected)
+		return
+	}
 	if m.dialog.showingOptions() || m.dialog.prompt != noPrompt {
 		m.dialog.draw(r.settings, m.connected, m.muted)
 		return
@@ -136,6 +142,29 @@ func (r *menuRenderer) backdrop(m menu) {
 		x += 2*textWidth(hint.key) + 18
 		label(s, x+textWidth(hint.action), 598, 2, hint.action, ivoryFont)
 		x += 2*textWidth(hint.action) + gap
+	}
+}
+
+func drawCredits(s *graphics.Canvas, connected bool) {
+	panel(s)
+	w, h := s.Size().X, s.Size().Y
+	center := w / 2
+	label(s, center, 24, 3, "CREDITS", goldFont)
+	s.Line(18, 62, w-19, 62, 0x38375f)
+	for i, sprite := range []*graphics.Sprite{blueGopher[openEyes], coralGopher[cheering], robotGopher[openEyes]} {
+		s.DrawSprite(center+(i-1)*96-sprite.Width(), 82, sprite, 2)
+	}
+	label(s, center, 151, 2, "GO GOPHER BY RENEE FRENCH", ivoryFont)
+	label(s, center, 178, 2, "CC BY 4.0", goldFont)
+	label(s, center, 219, 2, "AI-GENERATED PIXEL ART", ivoryFont)
+	label(s, center, 244, 2, "NEW COLORS AND ANIMATIONS", ivoryFont)
+	label(s, center, 287, 2, "SEE NOTICE FOR THE SOURCE AND LICENSE", lilacFont)
+	s.Line(18, h-48, w-19, h-48, 0x38375f)
+	if connected {
+		drawPadHint(s, center, h-27, padB, "BACK")
+	} else {
+		label(s, center-33, h-34, 2, "ENTER", goldFont)
+		label(s, center+39, h-34, 2, "BACK", ivoryFont)
 	}
 }
 
