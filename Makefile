@@ -41,7 +41,6 @@ check: test ## Run tests, check formatting and modules, and run vet
 
 test: ## Run all Go tests
 	$(GO) test ./...
-	cd third_party/turbo-graphics && $(GO) test ./...
 
 check-render-hashes: ## Compare rendered frames with the saved hashes
 	$(RENDER_TEST)

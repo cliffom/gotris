@@ -3,7 +3,7 @@ module github.com/cliffom/gotris
 go 1.27.5
 
 require (
-	github.com/cliffom/turbo-graphics v0.17.0
+	github.com/cliffom/turbo-graphics v0.18.0
 	github.com/ebitengine/oto/v3 v3.5.1
 	github.com/hajimehoshi/ebiten/v2 v2.10.7
 )
@@ -17,5 +17,3 @@ require (
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 )
-
-replace github.com/cliffom/turbo-graphics v0.17.0 => ./third_party/turbo-graphics

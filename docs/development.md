@@ -53,7 +53,7 @@ The game is a single Go command in [cmd/gotris](../cmd/gotris/). Tests live besi
 
 Gotris uses the standalone [Turbo Graphics](https://github.com/cliffom/turbo-graphics) module for drawing, keyboard input and gamepad input. Import it as `graphics "github.com/cliffom/turbo-graphics"`. Turbo Go is optional. Gotris calls Ebitengine directly to manage VSync on macOS and plays synthesized sound effects through Oto.
 
-The version-specific replacement in [go.mod](../go.mod) uses a [local copy of Turbo Graphics v0.17.0](../third_party/turbo-graphics/README.md). Its optional close handler lets Gotris intercept Escape and native close requests before the window shuts down. The next fixed update opens the confirmation. Only choosing Quit returns false to the window loop. `make test` also runs the close handler tests in the local module.
+Gotris enables [application-controlled closing in Turbo Graphics v0.18.0](https://github.com/cliffom/turbo-graphics/blob/v0.18.0/docs/USER_GUIDE.md#confirm-before-quitting) with `WindowOptions.HandleClose`. The fixed update checks `in.CloseRequested()` before processing menus or gameplay. Escape and native close requests open the confirmation on Cancel. Only confirming Quit returns false to the window loop. Tests inject requests with `graphicstest.Sample{CloseRequested: true}`.
 
 ## Cached viewports
 
@@ -63,7 +63,7 @@ Each [menu gopher](../cmd/gotris/menu_draw.go) has a 104×108 view. The menu, So
 
 [`newRenderer`](../cmd/gotris/draw.go) centers the original 900×612 solo layout at (130, 24) in the live window. The landscape fills the root canvas. The solo demos, render hashes and benchmarks still use a 900×612 root. The table and coordinates below refer to that original layout.
 
-The 21 solo views use [`Canvas.View` in Turbo Graphics v0.17.0](https://github.com/cliffom/turbo-graphics/blob/v0.17.0/canvas.go#L88-L119). Each view starts at local (0, 0) and clips drawing to its bounds. View rectangles use the immediate parent's coordinates and exclude the right and bottom edges. Drawing calls such as `FillRectangle` include both endpoints.
+The 21 solo views use [`Canvas.View` in Turbo Graphics v0.18.0](https://github.com/cliffom/turbo-graphics/blob/v0.18.0/canvas.go#L88-L119). Each view starts at local (0, 0) and clips drawing to its bounds. View rectangles use the immediate parent's coordinates and exclude the right and bottom edges. Drawing calls such as `FillRectangle` include both endpoints.
 
 | Region | Parent | Views | Pixels per view | Cell size |
 | --- | --- | ---: | ---: | ---: |
