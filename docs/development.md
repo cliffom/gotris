@@ -39,60 +39,92 @@ The game is a single Go command in [cmd/gotris](../cmd/gotris/). Tests live besi
 | Area | Files |
 | --- | --- |
 | Animation loop and frame pacing | [main.go](../cmd/gotris/main.go) |
+| Title screen, mode selection and transitions | [menu.go](../cmd/gotris/menu.go), [menu_draw.go](../cmd/gotris/menu_draw.go) |
+| Pause, Options and menu navigation | [options.go](../cmd/gotris/options.go) |
+| Resume countdown and quit confirmation | [countdown.go](../cmd/gotris/countdown.go), [quit.go](../cmd/gotris/quit.go) |
+| Versus matches, attacks and computer input | [versus.go](../cmd/gotris/versus.go), [computer.go](../cmd/gotris/computer.go) |
 | Keyboard and controller input, repeat timing and gamepad detection | [input.go](../cmd/gotris/input.go), [controller.go](../cmd/gotris/controller.go) |
 | Movement, collisions, locking and piece selection | [game.go](../cmd/gotris/game.go), [piece.go](../cmd/gotris/piece.go) |
 | Rotation, wall kicks, T-spins and points | [rotation.go](../cmd/gotris/rotation.go), [scoring.go](../cmd/gotris/scoring.go) |
 | Playfield, previews and prompts | [draw.go](../cmd/gotris/draw.go), [hud.go](../cmd/gotris/hud.go) |
+| Split-screen layout and match overlays | [versus_draw.go](../cmd/gotris/versus_draw.go) |
 | Backgrounds and lettering | [sky.go](../cmd/gotris/sky.go), [font.go](../cmd/gotris/font.go) |
 | Sound synthesis and playback | [sound.go](../cmd/gotris/sound.go) |
 
 Gotris uses the standalone [Turbo Graphics](https://github.com/cliffom/turbo-graphics) module for drawing, keyboard input and gamepad input. Import it as `graphics "github.com/cliffom/turbo-graphics"`. Turbo Go is optional. Gotris calls Ebitengine directly to manage VSync on macOS and plays synthesized sound effects through Oto.
 
+The version-specific replacement in [go.mod](../go.mod) uses a [local copy of Turbo Graphics v0.17.0](../third_party/turbo-graphics/README.md). Its optional close handler lets Gotris intercept Escape and native close requests before the window shuts down. The next fixed update opens the confirmation. Only choosing Quit returns false to the window loop. `make test` also runs the close handler tests in the local module.
+
 ## Cached viewports
 
-[`newRenderer`](../cmd/gotris/draw.go) creates seventeen views with [`Canvas.View` in Turbo Graphics v0.17.0](https://github.com/cliffom/turbo-graphics/blob/v0.17.0/canvas.go#L88-L119). All views share the 900×612 screen's pixels. Each view starts at local (0, 0) and clips drawing to its bounds. View rectangles use the immediate parent's coordinates and exclude the right and bottom edges. Drawing calls such as `FillRectangle` include both endpoints.
+The title screen, Solo and versus share a single 1160×660 root canvas. [`newArcade`](../cmd/gotris/menu.go) creates the views once, routes input to the active screen and forces a full repaint after a screen change.
+
+Each [menu gopher](../cmd/gotris/menu_draw.go) has a 104×108 view. The menu, Solo and versus screens share [cached sprites and animation timing](../cmd/gotris/gopher.go). The portraits blink at different intervals. Changing modes starts a short hop, with the second PvP gopher following three ticks later. Between menu changes, only portraits whose eyes or position changed since the last draw repaint their views.
+
+[`newRenderer`](../cmd/gotris/draw.go) centers the original 900×612 solo layout at (130, 24) in the live window. The landscape fills the root canvas. The solo demos, render hashes and benchmarks still use a 900×612 root. The table and coordinates below refer to that original layout.
+
+The 21 solo views use [`Canvas.View` in Turbo Graphics v0.17.0](https://github.com/cliffom/turbo-graphics/blob/v0.17.0/canvas.go#L88-L119). Each view starts at local (0, 0) and clips drawing to its bounds. View rectangles use the immediate parent's coordinates and exclude the right and bottom edges. Drawing calls such as `FillRectangle` include both endpoints.
 
 | Region | Parent | Views | Pixels per view | Cell size |
 | --- | --- | ---: | ---: | ---: |
 | Game title | Screen | 1 | 220×50 | — |
+| Gopher | Screen | 1 | 112×100 | — |
 | Playfield frame | Screen | 1 | 300×580 | — |
 | Playfield | Playfield frame | 1 | 280×560 | 28 |
 | Help overlay | Playfield | 1 | 280×412 | — |
-| Ready, pause and game-over messages | Playfield | 1 | 274×104 | — |
+| Ready message | Playfield | 1 | 274×104 | — |
+| Game result and menu | Playfield | 1 | 274×216 | — |
+| Pause and Options | Playfield | 1 | 274×276 | — |
 | Next panel | Screen | 1 | 212×416 | — |
 | First Next piece | Next panel | 1 | 160×80 | 40 |
 | Remaining Next pieces | Next panel | 5 | 96×48 | 24 |
 | Hold panel | Screen | 1 | 212×108 | — |
 | Held piece | Hold panel | 1 | 104×52 | 26 |
 | Score panel | Screen | 1 | 212×232 | — |
-| Mute and Help buttons | Screen | 2 | 124×44 | — |
+| Pause, Menu and Help buttons | Screen | 3 | 124×44 | — |
 
 ### Drawing order
 
-1. [`backdrop`](../cmd/gotris/hud.go) paints the landscape on the screen. `drawTitle` draws the lettering, edge and shadow in the title view at (34, 73). The glitch scene also offsets cyan and red copies five pixels to either side.
+1. [`backdrop`](../cmd/gotris/hud.go) paints the landscape on the screen. `drawTitle` draws the lettering, edge and shadow in the title view at (34, 16). The glitch scene also offsets cyan and red copies five pixels to either side.
 2. In the glitch scene, [`corruptSky`](../cmd/gotris/sky.go) uses the title and playfield bounds to keep random tiles away from the lettering and board. It shifts scanlines across the entire screen, including the title, before drawing any panels.
-3. The renderer draws the playfield frame, static panel artwork and Help button. [`drawFrame`](../cmd/gotris/draw.go) uses the panel palette and stepped corners. Its four strips per color stop at the inner edge of the ten-pixel border.
+3. The renderer draws the playfield frame, static panel artwork, Menu and Help buttons. [`drawFrame`](../cmd/gotris/draw.go) uses the panel palette and stepped corners. Its four strips per color stop at the inner edge of the ten-pixel border.
 4. The foreground pass updates the dynamic panels and playfield, then draws any overlay last. A backdrop change requires a full foreground repaint because the landscape overwrites the shared pixels.
 
 ### Incremental updates
+
+The [solo gopher](../cmd/gotris/portrait.go) sits at (88, 66) between the title and score. It saves the sky behind it after each scenery change, including any glitch effects. A blink, jump or tremble restores that patch and redraws just the portrait when the board is unchanged. During Pause, each portrait counts fixed updates separately from play time. The gophers lower their eyelids, breathe and show rising Zs. Resuming restores the frozen gameplay reactions.
 
 The frame starts at screen pixel (300, 16). The field starts at (10, 10) inside the frame, so its origin is (310, 26) on screen. `drawField` places each visible tile at `(x*cell, y*cell)`. It clears the field after a message or on a full repaint. During play it redraws only changed tiles.
 
 The Next and Hold panels each center their preview slots using the panel width. Moving a panel moves its heading and slots together. [`drawPreviews`](../cmd/gotris/hud.go) clears only changed four-column, two-row slots. The Hold heading can dim independently of the held piece.
 
-Both buttons use [`drawButton`](../cmd/gotris/hud.go). The Help button is part of the backdrop. The Mute button redraws on a full foreground repaint or when the sound setting changes.
+The controls use [`drawButton`](../cmd/gotris/hud.go). Menu and Help are part of the backdrop. The Pause button changes on pause, resume or game over. Connecting or disconnecting a controller invalidates the retained screen so the prompts update even while play is frozen.
 
-When Mute is the only visible change, [`drawForeground`](../cmd/gotris/draw.go) keeps the board and any open overlay in place. It updates the Mute button and, if Help is open, [`redrawMuteHint`](../cmd/gotris/hud.go) erases the previous action and draws the new one in the same row. Clearing the old text width removes both ends of UNMUTE when the shorter MUTE label replaces it.
+Pause and Help clear the playfield and all seven preview slots. Closing the last overlay forces every slot to repaint, even when the queue is unchanged. The game state keeps the hidden pieces, timers and line-clear animation intact.
 
-The renderer compares the final state of a batch of ticks with the last drawn state. [`redrawSince`](../cmd/gotris/main.go) already ignores changes to the fall and placement timers. If a move, row clear or overlay transition accompanies Mute, the renderer follows its usual incremental path. A scenery change still repaints the whole screen. See the [Mute redraw measurements](benchmarks/mute-redraw/README.md) for the cost in each game state.
+Resume restores the frozen boards and previews for 180 fixed updates. During those updates the arcade draws the countdown over the solo score or the center column in versus. Only the portraits and countdown animate. The next gameplay update receives fresh input and continues the suspended match.
+
+The title, solo and versus screens share the [Options panel](../cmd/gotris/options.go). During play, changing Mute alone redraws only its ON or OFF badge. The [earlier Mute benchmarks](benchmarks/mute-redraw/README.md) cover the former in-game shortcut.
 
 The score panel uses one view for its border, headings and values. [`drawScoreFrame`](../cmd/gotris/hud.go) draws the static parts with the backdrop. During play, `drawScore` clears only changed groups of values and scales long labels to fit.
 
-Help and the shared message panel are centered inside the playfield. Their top-left corners are (0, 74) and (3, 228) in playfield coordinates. Help takes precedence over a message. Both views write directly into the board, so the renderer repaints the field before switching or dismissing an overlay.
+The renderer centers each overlay inside the playfield. Help starts at (0, 74), Pause at (3, 142), the result panel at (3, 172) and Ready at (3, 228). Solo and versus share `drawResult` for the outcome and the two menu choices. Both versus boards show the same selection. Help takes precedence over the other overlays. All views write directly into the board, so the renderer repaints the field before switching or dismissing an overlay.
 
 The game presents the root screen with `AnimateFixed`, and the demo recorder and render tests read that same full canvas.
 
 [`BenchmarkNewRenderer`](../cmd/gotris/benchmark_test.go) measures setup. `BenchmarkDrawTitle` and `BenchmarkDrawFrame` isolate the two decorations. The [title and frame comparison](benchmarks/title-frame/README.md) measures how drawing only the border affects all five scenery transitions. Earlier reports cover [preview panels and buttons](benchmarks/preview-panels/README.md), [scores and overlays](benchmarks/hud-viewports/README.md) and the [original eight views](benchmarks/graphics-v0.17.0/README.md).
+
+### Versus viewports
+
+`newVersusRenderer` splits one 1160×660 canvas into two 468-pixel player views and a 224-pixel center view. The sidebars mirror each other. Both sides use the solo game's nested field, overlay and preview views with the original 28-pixel board cells. The center view holds the logo, gophers, attack counts and shared controls. Pausing replaces the counters with a single 216×276 menu. Both boards apply the selected action once per tick. A single fixed loop presents the root canvas. Both boards share a sunset backdrop throughout the match.
+
+Each [versus portrait](../cmd/gotris/portrait.go) uses the same reactions as Solo. The first flash of a clear starts a 900 ms celebration for that player, even if the attack cancels. Afterward the portrait checks the locked stack again. Pausing or opening Help freezes play time and both portraits.
+
+Each game owns its bag's random generator by value. In PvP, copying the initial game gives both players the same future shuffles without tying their drop timing together. VS CPU deals independently and redraws the computer's opening bag if its first shape matches the human's.
+
+The computer evaluates reachable hard drops on copies of its board. It favors clears, few covered holes and an even surface. Easy limits rotations and skips Hold. Medium considers Hold and all orientations. Hard also evaluates the next drop with the Medium placement search, limiting the lookahead to one preview. Each [difficulty](../cmd/gotris/computer.go) sets the initial wait and time between actions. All plans produce ordinary controls, so gravity and incoming rows still affect the computer.
+
+The [menu tests](../cmd/gotris/menu_test.go) exercise keyboard and controller navigation, screen transitions, difficulty and the CPU deal. The [versus tests](../cmd/gotris/versus_test.go) check simultaneous attacks and results, and compare retained frames with full repaints.
 
 ## Blocks, sprites and lettering
 
@@ -118,7 +150,7 @@ Run `make check-render-hashes` before and after upgrading. It runs only `TestRen
 | 120–147 | Playing, paused, game-over and ready screens for each of the seven pieces |
 | 148–211 | Four-row clear animation sampled every 5 ms |
 | 212–214 | Northern lights, sunrise and arcade glitch at levels 7, 10 and 13 |
-| 215 | Help screen and unmute prompt with sound muted |
+| 215 | Pause menu showing Options with Mute on |
 | 216–217 | A T piece above its dashed landing outline, then Help with sound on |
 
 The first mismatch reports the frame, scene and both hashes. Investigate unexpected differences before changing the baseline. For an intentional visual change, inspect the new rendering, then regenerate and review the affected entries.
