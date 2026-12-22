@@ -2,7 +2,7 @@
 
 [![Go checks](https://github.com/cliffom/gotris/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/cliffom/gotris/actions/workflows/check.yml)
 
-Yet another implementation of Tetris in Go, written as a proof of concept and demo for [Turbo Graphics](https://github.com/cliffom/turbo-graphics#first-drawing).
+Gotris is a falling-block puzzle game written in Go as a technology demonstration for [Turbo Graphics](https://github.com/cliffom/turbo-graphics#first-drawing). It showcases real-time rendering, animation, audio, controller input and local multiplayer.
 
 ## Download
 
@@ -56,13 +56,15 @@ Local players get the same sequence of pieces. The computer gets a separate shuf
 
 ![Player 1 facing the computer with two incoming rows on the right](docs/images/gotris-versus.png)
 
-## Artwork credits
+## Artwork credits and trademarks
 
 The [Go Gopher](https://go.dev/blog/gopher) was designed by Renee French and is licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Gotris uses AI-generated pixel art based on that design, with new colors, expressions and animations. The blue gopher also appears in the app icon.
 
-Gotris is an independent project. Google and the Go project do not sponsor or endorse it.
+Google and the Go project do not sponsor or endorse Gotris.
 
-See [NOTICE](NOTICE) or choose **Options → Credits** on the title screen.
+Gotris is an independent technology demonstration developed to showcase Turbo Graphics. It is not affiliated with, sponsored by, endorsed by, or licensed by The Tetris Company or Tetris Holding, LLC. Tetris is a trademark of Tetris Holding, LLC.
+
+See [NOTICE](NOTICE) for details. Artwork credits are also available under **Options → Credits** on the title screen.
 
 ## Make commands
 

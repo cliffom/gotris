@@ -9,5 +9,11 @@ License: https://creativecommons.org/licenses/by/4.0/
 Gotris uses AI-generated pixel art based on that design, with new colors,
 expressions and animations. The blue gopher also appears in the app icon.
 
-Gotris is an independent project. Google and the Go project do not sponsor
-or endorse it.
+Google and the Go project do not sponsor or endorse Gotris.
+
+Trademark notice
+
+Gotris is an independent technology demonstration developed to showcase
+Turbo Graphics. It is not affiliated with, sponsored by, endorsed by, or
+licensed by The Tetris Company or Tetris Holding, LLC. Tetris is a
+trademark of Tetris Holding, LLC.
