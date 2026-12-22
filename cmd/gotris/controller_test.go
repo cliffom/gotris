@@ -201,6 +201,25 @@ func TestDPadTaps(t *testing.T) {
 	}
 }
 
+func TestControllerSkyWhilePaused(t *testing.T) {
+	app, frame := testArcade(t, soloMode)
+	press := menuPress(frame, true)
+	press(graphics.KeyEnter, graphics.ButtonSouth)
+	press(graphics.KeyP, graphics.ButtonStart)
+	app.solo.input.shortcut.unlocked = true
+	want := app.solo.g
+	want.sceneOffset++
+	press(graphics.KeyB, graphics.ButtonEast)
+	if app.solo.g != want || app.resumeLeft != 0 || app.solo.renderer.portrait.scene != want.scenery() {
+		t.Fatal("B should change the sky while keeping Solo paused")
+	}
+	press(graphics.KeyO, graphics.ButtonWest)
+	press(graphics.KeyBackspace, graphics.ButtonEast)
+	if !app.solo.g.paused || app.solo.g.dialog.options || app.solo.g.sceneOffset != want.sceneOffset {
+		t.Fatal("B inside Options should still go back without changing the sky")
+	}
+}
+
 func TestControllerSkyShortcut(t *testing.T) {
 	var input playerInput
 	g := newGame()

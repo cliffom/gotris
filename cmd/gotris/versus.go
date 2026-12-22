@@ -161,19 +161,19 @@ func (l *versusLoop) update(in graphics.Input) bool {
 	// The single standard controller belongs to P2 in local play and
 	// follows the human to P1 when the computer takes the right side.
 	over := l.m.over()
-	read := func(i int, pad padInput) controls {
-		return l.input[i].readKeys(&l.m.players[i], dt, in.KeyPressed, in.KeyDown, pad, versusKeys[i], false, over)
+	read := func(i int, pad padInput, mode gameMode) controls {
+		return l.input[i].readKeys(&l.m.players[i], dt, in.KeyPressed, in.KeyDown, pad, versusKeys[i], mode, over)
 	}
 	var c [2]controls
 	buttons := samplePad(pad)
 	if l.m.cpu != noCPU {
-		c[0] = read(0, buttons)
+		c[0] = read(0, buttons, cpuMode)
 		if !over && !c[0].pause && !c[0].help && c[0].menu == 0 && !in.Interrupted() {
 			c[1] = l.bot.read(&l.m.players[1], dt, l.m.cpu)
 		}
 	} else {
-		c[0] = read(0, padInput{})
-		c[1] = read(1, buttons)
+		c[0] = read(0, padInput{}, pvpMode)
+		c[1] = read(1, buttons, pvpMode)
 	}
 	c[0].interrupted = in.Interrupted()
 	wasMuted := l.m.players[0].muted

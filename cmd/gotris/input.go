@@ -120,12 +120,20 @@ var versusKeys = [2]bindings{
 }
 
 func (p *playerInput) read(g *game, dt time.Duration, pressed, held func(graphics.Key) bool, pad padInput) controls {
-	return p.readKeys(g, dt, pressed, held, pad, versusKeys[0], true, g.over)
+	return p.readKeys(g, dt, pressed, held, pad, versusKeys[0], soloMode, g.over)
 }
 
 // Merge inputs before applying repeat timers so one action can only fire
 // once per frame, even when both devices request it.
-func (p *playerInput) readKeys(g *game, dt time.Duration, pressed, held func(graphics.Key) bool, pad padInput, keys bindings, solo, over bool) controls {
+func (p *playerInput) readKeys(g *game, dt time.Duration, pressed, held func(graphics.Key) bool, pad padInput, keys bindings, mode gameMode, over bool) controls {
+	solo := mode == soloMode
+	// Both players see shared keyboard commands in PvP. Only P2's own
+	// gameplay keys can switch them away from their controller.
+	menuDevice := func(fromPad bool) {
+		if mode != pvpMode || fromPad {
+			p.usingPad = fromPad
+		}
+	}
 	playing := !g.ready && !g.paused && !g.help && !over
 	autoPause := pad.disconnected && p.usingPad && playing
 	if pad.disconnected {
@@ -158,9 +166,14 @@ func (p *playerInput) readKeys(g *game, dt time.Duration, pressed, held func(gra
 	// Only new presses move or accept a menu choice. A held soft drop
 	// or turn must not select an action when the match ends.
 	if (g.paused || over) && !g.help && !c.pause && !c.help {
+		// Once unlocked, B cycles the sky on the Solo pause screen.
+		// It still means Back in Options and confirmation prompts.
+		if g.paused && !g.dialog.options && c.cycleSky && b&padB != 0 {
+			return controls{cycleSky: true}
+		}
 		c.menu = readMenu(pressed, b)
 		if !over && !g.dialog.options && (c.menu == menuBack || c.menu == menuAccept && g.dialog.row == resumeRow) {
-			p.usingPad = b&(padA|padB) != 0
+			menuDevice(b&(padA|padB) != 0)
 		}
 		return c
 	}
@@ -194,7 +207,7 @@ func (p *playerInput) readKeys(g *game, dt time.Duration, pressed, held func(gra
 	// Base disconnect pause on the last device used to play. Toggling
 	// Help or the background doesn't switch the active device.
 	if c.start || c.pause {
-		p.usingPad = start
+		menuDevice(start)
 	} else if playing && (c.dx != 0 || c.down || c.rotate != 0 || c.drop || c.hold) {
 		// A tap buffered between ticks can already be released.
 		movement := b | pad.held

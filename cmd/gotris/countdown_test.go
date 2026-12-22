@@ -66,6 +66,47 @@ func TestResumeCountdown(t *testing.T) {
 	}
 }
 
+func TestCancelMainMenuDuringCountdown(t *testing.T) {
+	for _, mode := range []gameMode{soloMode, pvpMode, cpuMode} {
+		t.Run([]string{"Solo", "PvP", "CPU"}[mode], func(t *testing.T) {
+			app, frame := testArcade(t, mode)
+			pad := mode == pvpMode
+			idle := graphicstest.Sample{Connected: pad}
+			press := menuPress(frame, pad)
+			press(graphics.KeyEnter, graphics.ButtonSouth)
+			press(graphics.KeyP, graphics.ButtonStart)
+			press(graphics.KeyP, graphics.ButtonStart)
+			for range updateHz {
+				frame(idle)
+			}
+			solo, versus, bot := app.solo.g, app.versus.m, app.versus.bot
+			press(graphics.KeyR, graphics.ButtonNorth)
+			if app.currentGame().dialog.prompt != returnPrompt {
+				t.Fatal("expected Main Menu confirmation during countdown")
+			}
+			press(graphics.KeyEnter, graphics.ButtonEast)
+			// menuPress includes one idle frame before the shortcut.
+			if app.resumeLeft != resumeTicks-updateHz-1 {
+				t.Fatalf("Cancel restored %d countdown ticks", app.resumeLeft)
+			}
+			for range app.resumeLeft {
+				frame(idle)
+			}
+			if app.resumeLeft != 0 || app.solo.g != solo || app.versus.m != versus || app.versus.bot != bot {
+				t.Fatal("Cancel should finish the countdown with both boards and CPU frozen")
+			}
+			press(graphics.KeyP, graphics.ButtonStart)
+			press(graphics.KeyP, graphics.ButtonStart)
+			press(graphics.KeyR, graphics.ButtonNorth)
+			press(graphics.KeyDown, graphics.ButtonDPadDown)
+			press(graphics.KeyEnter, graphics.ButtonSouth)
+			if app.playing || app.resumeLeft != 0 {
+				t.Fatal("confirming Main Menu should discard the countdown")
+			}
+		})
+	}
+}
+
 func TestInterruptResume(t *testing.T) {
 	a, frame := testArcade(t, cpuMode)
 	idle := graphicstest.Sample{Connected: true}

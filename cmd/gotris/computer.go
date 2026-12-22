@@ -33,6 +33,9 @@ type placementPlan struct {
 	value     int
 }
 
+// Outside the range of all board scores, even with two drops evaluated.
+const topOutValue = -1 << 20
+
 func (bot *computer) read(g *game, dt time.Duration, level difficulty) controls {
 	if level == noCPU || g.ready || g.help || g.paused || g.over || g.clearLeft > 0 {
 		return controls{}
@@ -118,7 +121,7 @@ func placementValue(g game, level difficulty) int {
 		g.spawn()
 	}
 	if g.over {
-		return -1 << 20
+		return topOutValue
 	}
 	var heights [cols]int
 	holes, total := 0, 0
@@ -145,8 +148,9 @@ func placementValue(g game, level difficulty) int {
 		if g.lastAward.lines == 1 && total < 6*cols {
 			value -= 40
 		}
-		// Look one preview ahead. Medium evaluates just that second drop.
-		value += bestPlacement(g, medium).value
+		// A losing preview is still better than losing now. Hold will
+		// be available again when that piece enters.
+		value += max(bestPlacement(g, medium).value, topOutValue/2)
 	}
 	return value
 }

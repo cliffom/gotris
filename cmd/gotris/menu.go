@@ -84,13 +84,11 @@ func (a *arcade) update(in graphics.Input) bool {
 		a.choose(in)
 		return true
 	}
-	if a.resumeLeft > 0 && a.updateCountdown(in) {
+	if a.countingDown() && a.updateCountdown(in) {
 		return true
 	}
 	g := a.currentGame()
-	// Cancelling the direct Main Menu shortcut restores play immediately.
-	// Restart and Main Menu confirmations are not Resume actions either.
-	resuming := g.paused && g.dialog.prompt == noPrompt
+	wasPaused, prompt := g.paused, g.dialog.prompt
 	if a.menu.mode == soloMode {
 		a.solo.update(in)
 		a.solo.renderer.portrait.tickPause(g.paused)
@@ -100,11 +98,19 @@ func (a *arcade) update(in graphics.Input) bool {
 			a.versus.renderer.sides[i].portrait.tickPause(g.paused)
 		}
 	}
-	if resuming && !g.paused && !g.ready {
-		a.startCountdown()
+	if g.paused && g.dialog.prompt == noPrompt {
+		a.resumeLeft = 0 // Pausing again restarts the count on the next Resume.
+	}
+	if wasPaused && !g.paused && !g.ready {
+		if prompt == noPrompt {
+			a.startCountdown()
+		} else if a.resumeLeft > 0 {
+			a.repaint = true // Restore the countdown under a cancelled prompt.
+		}
 	}
 	if g.ready {
 		// Reset returns to the last selection, including difficulty and mute.
+		a.resumeLeft = 0
 		a.menu.muted = g.muted
 		a.motion = menuMotion{}
 		a.playing, a.repaint = false, true
@@ -210,10 +216,11 @@ func (a *arcade) draw() {
 			a.drawQuit()
 		}
 	} else {
-		if a.resumeLeft == 0 || a.repaint {
+		counting := a.countingDown()
+		if !counting || a.repaint {
 			a.drawScreen()
 		}
-		if a.resumeLeft > 0 {
+		if counting {
 			a.drawCountdown()
 		}
 	}

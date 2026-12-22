@@ -9,6 +9,11 @@ func (a *arcade) startCountdown() {
 	a.repaint = true
 }
 
+// A Main Menu confirmation suspends the countdown at its current tick.
+func (a *arcade) countingDown() bool {
+	return a.resumeLeft > 0 && !a.currentGame().paused
+}
+
 // Reveal the frozen boards while withholding ticks from both players and
 // the CPU. Only Pause and the Main Menu shortcut go through to the game.
 func (a *arcade) updateCountdown(in graphics.Input) bool {
@@ -32,7 +37,7 @@ func (a *arcade) updateCountdown(in graphics.Input) bool {
 	}
 	if in.KeyPressed(graphics.KeyP) || in.KeyPressed(graphics.KeyR) ||
 		pad.Pressed(graphics.ButtonStart) || pad.Pressed(graphics.ButtonNorth) {
-		a.resumeLeft, a.repaint = 0, true
+		a.repaint = true
 		return false
 	}
 	a.resumeLeft--

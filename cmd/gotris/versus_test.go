@@ -200,6 +200,31 @@ func TestComputerPlaysThroughControls(t *testing.T) {
 	t.Fatal("computer never dropped its piece")
 }
 
+func TestHardComputerAvoidsImmediateTopOut(t *testing.T) {
+	// Neither well fits the next O. A vertical I buys another turn and
+	// lets the computer use Hold instead of losing on the current drop.
+	g := game{next: nextQueue{shapeO, shapeI, shapeT, shapeJ, shapeL, shapeZ}}
+	for y := hiddenRows; y < rows; y++ {
+		g.board[y] = row{garbage, garbage, garbage, garbage, empty, garbage, garbage, garbage, empty, garbage}
+	}
+	g.enter(shapeI)
+	var bot computer
+	for tick := range updateHz {
+		dt := tickDuration(tick)
+		event := g.update(bot.read(&g, dt, hard), dt)
+		if g.over {
+			t.Fatal("Hard chose an immediate top-out with a vertical I placement available")
+		}
+		if event.hardDropped {
+			if g.active.kind != shapeO || g.holdUsed || g.board[rows-1][4] != shapeI {
+				t.Fatal("expected a vertical I in the well and Hold available for the O")
+			}
+			return
+		}
+	}
+	t.Fatal("Hard did not drop the I")
+}
+
 func TestComputerAtMaximumGravity(t *testing.T) {
 	g := benchmarkGame(4)
 	g.lines = (maxMarathonLevel - 1) * linesPerLevel
@@ -295,6 +320,44 @@ func TestVersusFixedInput(t *testing.T) {
 	}
 	if b.board == [rows]row{} || a.board != [rows]row{} {
 		t.Fatal("computer should play autonomously on the right")
+	}
+}
+
+func TestPvPDisconnectAfterKeyboardResume(t *testing.T) {
+	for _, tc := range []struct {
+		resume           graphics.Key
+		switchToKeyboard bool
+	}{
+		{graphics.KeyEnter, false},
+		{graphics.KeyP, false},
+		{graphics.KeyBackspace, false},
+		{graphics.KeyEnter, true},
+	} {
+		app, frame := testArcade(t, pvpMode)
+		idle := graphicstest.Sample{Connected: true}
+		key := func(k graphics.Key) {
+			frame(idle)
+			frame(graphicstest.Sample{Connected: true, Keys: []graphics.Key{k}})
+		}
+		key(graphics.KeyEnter)
+		frame(graphicstest.Sample{Connected: true, Buttons: []graphics.GamepadButton{graphics.ButtonDPadLeft}})
+		key(graphics.KeyP)
+		key(tc.resume)
+		for range resumeTicks {
+			frame(idle)
+		}
+		if app.currentGame().paused || app.resumeLeft != 0 {
+			t.Fatal("expected play to resume before disconnect")
+		}
+		if tc.switchToKeyboard {
+			key(graphics.KeyRight)
+		}
+		frame(graphicstest.Sample{})
+		for i, g := range app.versus.m.players {
+			if g.paused == tc.switchToKeyboard {
+				t.Errorf("board %d after resume with %v and disconnect: paused=%t, P2 switched to keyboard=%t", i+1, tc.resume, g.paused, tc.switchToKeyboard)
+			}
+		}
 	}
 }
 
