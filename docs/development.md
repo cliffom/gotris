@@ -42,6 +42,7 @@ To add Gotris to your application menu, run these commands inside the extracted 
 
 ```sh
 install -Dm755 gotris ~/.local/bin/gotris
+install -Dm644 NOTICE ~/.local/share/doc/gotris/NOTICE
 install -Dm644 gotris.png ~/.local/share/icons/hicolor/256x256/apps/gotris.png
 install -Dm644 gotris.desktop ~/.local/share/applications/gotris.desktop
 ```
