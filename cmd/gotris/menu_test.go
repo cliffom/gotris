@@ -61,7 +61,11 @@ func TestControllerPrompts(t *testing.T) {
 			}
 
 			frame(graphicstest.Sample{Keys: []graphics.Key{graphics.KeyEnter}})
-			frame(graphicstest.Sample{Keys: []graphics.Key{graphics.KeyH}})
+			press := menuPress(frame, false)
+			press(graphics.KeyP, graphics.ButtonStart)
+			press(graphics.KeyDown, graphics.ButtonDPadDown)
+			press(graphics.KeyDown, graphics.ButtonDPadDown)
+			press(graphics.KeyEnter, graphics.ButtonSouth)
 			help := app.solo.renderer.helpOverlay
 			if tc.mode != soloMode {
 				help = app.versus.renderer.sides[tc.player-1].helpOverlay

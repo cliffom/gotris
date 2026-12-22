@@ -9,14 +9,15 @@ const (
 )
 
 type versusRenderer struct {
-	screen, center, logo   *graphics.Canvas
-	attacks, action        *graphics.Canvas
-	menu, help, pausePanel *graphics.Canvas
-	countdown              *graphics.Canvas
-	sides                  [2]playerViews
-	padPlayer              int // One-based, zero for keyboard only.
-	drawn                  match
-	painted                bool
+	screen, center, logo *graphics.Canvas
+	attacks              *graphics.Canvas
+	action               skyPatch
+	menu, pausePanel     *graphics.Canvas
+	countdown            *graphics.Canvas
+	sides                [2]playerViews
+	padPlayer            int // One-based, zero for keyboard only.
+	drawn                match
+	painted              bool
 }
 
 type playerViews struct {
@@ -33,11 +34,10 @@ func newVersusRenderer(screen *graphics.Canvas) *versusRenderer {
 		center:     center,
 		logo:       view(center, 0, 18, centerWidth, 44),
 		attacks:    view(center, 12, 196, 200, 156),
-		action:     view(center, 50, 366, 124, 44),
+		action:     skyPatch{area: view(center, 50, 538, 124, 44)},
 		pausePanel: view(center, 4, 196, 216, dialogHeight),
 		countdown:  view(center, 4, 196, 216, resultHeight),
-		menu:       view(center, 50, 548, 124, 44),
-		help:       view(center, 50, 600, 124, 44),
+		menu:       view(center, 50, 590, 124, 44),
 	}
 	// Mirror the sidebars, keeping both fields in local board coordinates.
 	for i, ink := range [...]graphics.Color{0x59eedb, 0xff907c} {
@@ -70,11 +70,11 @@ func (r *versusRenderer) backdrop() {
 	drawLandscape(r.screen, sunset, versusWidth/2, []point{
 		{20, 460}, {130, 486}, {502, 458}, {640, 483}, {692, 442}, {1060, 484}, {1150, 466},
 	})
+	r.action.saveSky(sunset)
 	drawLogo(r.logo, sunset, 5)
 	label(r.center, centerWidth/2, 75, 2, "VERSUS", ivoryFont)
 	r.center.FillRectangle(30, 81, 62, 83, r.sides[0].accent.ink)
 	r.center.FillRectangle(161, 81, 193, 83, r.sides[1].accent.ink)
-	drawButton(r.help, helpKey, padBack, "HELP", r.padPlayer != 0)
 	drawButton(r.menu, "R", padY, "MENU", r.padPlayer != 0)
 	for i := range r.sides {
 		p := &r.sides[i]
@@ -92,11 +92,14 @@ func (r *versusRenderer) backdrop() {
 func (r *versusRenderer) draw(m *match) {
 	prev := &r.drawn
 	a, old := &m.players[0], &prev.players[0]
-	paused := a.paused && !a.help
-	// The pause menu covers the attack counters and a strip of sky.
-	full := !r.painted || paused != (old.paused && !old.help)
+	// Help uses both playfields. The other pause pages cover the attack counters.
+	paused := a.paused && !a.dialog.showingHelp()
+	full := !r.painted || paused != (old.paused && !old.dialog.showingHelp())
 	if full {
 		r.backdrop()
+	}
+	if action := pauseLabel(a, m.over()); full || action != pauseLabel(old, prev.over()) {
+		drawPauseButton(&r.action, action, r.padPlayer != 0)
 	}
 	if paused {
 		if full || a.dialog != old.dialog {
@@ -104,13 +107,8 @@ func (r *versusRenderer) draw(m *match) {
 		} else if a.dialog.showingOptions() && a.muted != old.muted {
 			drawMuteState(r.pausePanel, a.muted)
 		}
-	} else {
-		if full || a.paused != old.paused || m.over() != prev.over() {
-			drawPauseButton(r.action, a.paused, m.over(), r.padPlayer != 0)
-		}
-		if full || m.sent != prev.sent || a.incoming != old.incoming || m.players[1].incoming != prev.players[1].incoming {
-			r.drawAttacks(m)
-		}
+	} else if full || m.sent != prev.sent || a.incoming != old.incoming || m.players[1].incoming != prev.players[1].incoming {
+		r.drawAttacks(m)
 	}
 	for i := range r.sides {
 		p := &r.sides[i]
@@ -190,9 +188,9 @@ func (r *versusRenderer) drawAttacks(m *match) {
 func (p *playerViews) drawOverlay(m *match, i int, assigned bool) {
 	g := &m.players[i]
 	switch {
-	case g.help && assigned:
+	case g.dialog.showingHelp() && assigned:
 		drawPadHelp(p.helpOverlay, i+1)
-	case g.help:
+	case g.dialog.showingHelp():
 		p.drawInstructions(i, m.cpu)
 	case m.over() && !g.paused:
 		result := "WINNER"
@@ -231,5 +229,5 @@ func (p *playerViews) drawInstructions(i int, cpu difficulty) {
 	s.Line(32, 83, 247, 83, 0x38375f)
 	s.Line(32, 326, 247, 326, 0x38375f)
 	label(s, center, 346, 2, "R MENU   ESC QUIT", ivoryFont)
-	label(s, center, 375, 2, "H TO CLOSE", lilacFont)
+	label(s, center, 375, 2, "ENTER TO GO BACK", lilacFont)
 }

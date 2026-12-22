@@ -23,7 +23,7 @@ func (a *arcade) updateQuit(in graphics.Input) bool {
 		if a.playing {
 			g := a.currentGame()
 			over := g.over || a.menu.mode != soloMode && a.versus.m.over()
-			if !over && !g.paused && !g.help {
+			if !over && !g.paused {
 				a.startCountdown()
 			}
 		}
@@ -41,14 +41,14 @@ func (a *arcade) drawQuit() {
 		a.title.draw(m, a.motion, true)
 	case a.menu.mode == soloMode:
 		g := a.solo.g
-		g.paused, g.help, g.dialog = true, false, a.quit
+		g.paused, g.dialog = true, a.quit
 		a.solo.renderer.connected = a.menu.connected
 		a.solo.renderer.draw(&g)
 	default:
 		m := a.versus.m
 		for i := range m.players {
 			g := &m.players[i]
-			g.paused, g.help, g.dialog = true, false, a.quit
+			g.paused, g.dialog = true, a.quit
 		}
 		r := a.versus.renderer
 		r.padPlayer, r.painted = a.menu.padPlayer(), false

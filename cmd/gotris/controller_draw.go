@@ -51,15 +51,6 @@ func drawPadIcon(s *graphics.Canvas, x, y int, buttons padButtons) {
 		for _, dy := range [...]int{-6, 0, 6} {
 			s.FillRectangle(x-9, y+dy-1, x+9, y+dy+1, gold)
 		}
-	case padBack:
-		// The small button to the left of Start (View or Select).
-		for _, d := range [...]int{0, 1} {
-			s.Rectangle(x-10+d, y-9+d, x+4-d, y+3-d, gold)
-		}
-		s.FillRectangle(x-6, y-5, x+10, y+9, night)
-		for _, d := range [...]int{0, 1} {
-			s.Rectangle(x-4+d, y-3+d, x+10-d, y+9-d, gold)
-		}
 	case padLB | padRB:
 		s.Rectangle(x-21, y-10, x-3, y+10, gold)
 		s.Rectangle(x+3, y-10, x+21, y+10, gold)
@@ -115,6 +106,6 @@ var controlHints = [...]struct {
 	{padLB | padRB, "C", "L", holdLabel},
 	{padStart, "P", "P", "PAUSE"},
 	{padY, "R", "R", "MAIN MENU"},
-	{padBack, helpKey, helpKey, "CLOSE HELP"},
+	{padA, "ENTER", "ENTER", "CLOSE HELP"},
 	{0, "ESC", "ESC", "QUIT"},
 }

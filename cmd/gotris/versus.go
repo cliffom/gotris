@@ -38,7 +38,6 @@ func (m *match) update(c [2]controls, dt time.Duration) gameEvents {
 	// simultaneous keyboard and controller presses once per tick.
 	c[0].pause = c[0].pause || c[1].pause
 	c[0].interrupted = c[0].interrupted || c[1].interrupted
-	c[0].help = c[0].help || c[1].help
 	c[0].restart = c[0].restart || c[1].restart
 	if c[0].menu != 0 || c[1].menu != 0 {
 		// A controller cancel or repeated menu shortcut must not get
@@ -52,13 +51,6 @@ func (m *match) update(c [2]controls, dt time.Duration) gameEvents {
 	}
 	if c[0].mute || c[1].mute {
 		a.muted, b.muted = !a.muted, !a.muted
-	}
-	if c[0].help {
-		a.help, b.help = !a.help, !a.help
-		return gameEvents{}
-	}
-	if a.help {
-		return gameEvents{}
 	}
 	if c[0].restart {
 		muted := a.muted
@@ -168,7 +160,7 @@ func (l *versusLoop) update(in graphics.Input) bool {
 	buttons := samplePad(pad)
 	if l.m.cpu != noCPU {
 		c[0] = read(0, buttons, cpuMode)
-		if !over && !c[0].pause && !c[0].help && c[0].menu == 0 && !in.Interrupted() {
+		if !over && !c[0].pause && c[0].menu == 0 && !in.Interrupted() {
 			c[1] = l.bot.read(&l.m.players[1], dt, l.m.cpu)
 		}
 	} else {

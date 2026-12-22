@@ -74,7 +74,7 @@ func TestReturnShortcut(t *testing.T) {
 func TestCancelReturnFromOptions(t *testing.T) {
 	g := benchmarkGame(8)
 	g.paused = true
-	g.dialog = dialog{options: true, row: 1}
+	g.dialog = dialog{page: optionsPage, row: 1}
 	before := g
 	g.update(controls{menu: menuReturn}, frameStep)
 	g.update(controls{menu: menuDown}, frameStep)
@@ -230,6 +230,69 @@ func menuPress(frame func(graphicstest.Sample), pad bool) func(graphics.Key, gra
 	}
 }
 
+func TestConfirmationsHideResumeHint(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		mode gameMode
+		pad  bool
+	}{
+		{"Solo", soloMode, false}, {"SoloPad", soloMode, true},
+		{"PvP", pvpMode, false}, {"PvPPad", pvpMode, true},
+		{"CPU", cpuMode, false}, {"CPUPad", cpuMode, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			app, frame := testArcade(t, tc.mode)
+			pad := tc.pad
+			press := menuPress(frame, pad)
+			accept := func() { press(graphics.KeyEnter, graphics.ButtonSouth) }
+			back := func() { press(graphics.KeyBackspace, graphics.ButtonEast) }
+
+			// Capture the bare landscape before any button has been drawn.
+			hint := app.solo.renderer.pauseButton.area
+			if tc.mode == soloMode {
+				app.solo.renderer.backdrop(sunset)
+			} else {
+				app.versus.renderer.backdrop()
+				hint = app.versus.renderer.action.area
+			}
+			hidden := snapshot(hint)
+			accept()
+			playing := snapshot(hint)
+			press(graphics.KeyP, graphics.ButtonStart)
+			visible := snapshot(hint)
+			if bytes.Equal(visible, hidden) || bytes.Equal(visible, playing) {
+				t.Fatal("Pause should show the Resume hint")
+			}
+			check := func(prompt confirmation) {
+				t.Helper()
+				got := app.currentGame().dialog.prompt
+				if app.quit.prompt != noPrompt {
+					got = app.quit.prompt
+				}
+				if got != prompt {
+					t.Fatalf("got prompt %d, want %d", got, prompt)
+				}
+				if !bytes.Equal(snapshot(hint), hidden) {
+					t.Errorf("prompt %d left the Resume hint visible", prompt)
+				}
+				back()
+				if !app.currentGame().paused || !bytes.Equal(snapshot(hint), visible) {
+					t.Fatalf("cancelling prompt %d did not restore the paused hint", prompt)
+				}
+			}
+			for range restartRow {
+				press(graphics.KeyDown, graphics.ButtonDPadDown)
+			}
+			accept()
+			check(restartPrompt)
+			press(graphics.KeyR, graphics.ButtonNorth)
+			check(returnPrompt)
+			frame(graphicstest.Sample{Connected: pad, CloseRequested: true})
+			check(quitPrompt)
+		})
+	}
+}
+
 func TestRestartFromPause(t *testing.T) {
 	for _, tc := range []struct {
 		name       string
@@ -254,8 +317,9 @@ func TestRestartFromPause(t *testing.T) {
 				m.players[1].incoming = 2
 				g = &m.players[0]
 			}
-			down()
-			down()
+			for range restartRow {
+				down()
+			}
 			solo, versus, bot := app.solo.g, app.versus.m, app.versus.bot
 			pixels := snapshot(app.title.screen)
 			accept()
@@ -318,7 +382,7 @@ func TestPauseNavigation(t *testing.T) {
 			pad := mode != soloMode
 			press := menuPress(frame, pad)
 			press(graphics.KeyO, graphics.ButtonWest)
-			if !app.menu.dialog.options || app.menu.muted || app.playing {
+			if !app.menu.dialog.showingOptions() || app.menu.muted || app.playing {
 				t.Fatal("Options should open without changing sound or starting a game")
 			}
 			press(graphics.KeyBackspace, graphics.ButtonEast)
@@ -338,7 +402,7 @@ func TestPauseNavigation(t *testing.T) {
 			frozen, bot := *g, app.versus.bot
 			press(graphics.KeyDown, graphics.ButtonDPadDown)
 			press(graphics.KeyEnter, graphics.ButtonSouth)
-			if !g.dialog.options || g.muted {
+			if !g.dialog.showingOptions() || g.muted {
 				t.Fatal("opening Options should consume the confirmation")
 			}
 			press(graphics.KeyEnter, graphics.ButtonSouth)
@@ -353,8 +417,9 @@ func TestPauseNavigation(t *testing.T) {
 			if *g != frozen || app.versus.bot != bot {
 				t.Fatal("Options changed the frozen game or CPU plan")
 			}
-			press(graphics.KeyDown, graphics.ButtonDPadDown)
-			press(graphics.KeyDown, graphics.ButtonDPadDown)
+			for range mainMenuRow - optionsRow {
+				press(graphics.KeyDown, graphics.ButtonDPadDown)
+			}
 			press(graphics.KeyEnter, graphics.ButtonSouth)
 			if !app.playing || !g.paused || g.dialog.prompt != returnPrompt || g.dialog.actionSelected {
 				t.Fatal("Main Menu should ask for confirmation with Cancel selected")
@@ -366,12 +431,69 @@ func TestPauseNavigation(t *testing.T) {
 			press(graphics.KeyEnter, graphics.ButtonSouth)
 			press(graphics.KeyDown, graphics.ButtonDPadDown)
 			press(graphics.KeyEnter, graphics.ButtonSouth)
-			if app.playing || app.menu.mode != mode || !app.menu.muted || app.menu.dialog.options {
+			if app.playing || app.menu.mode != mode || !app.menu.muted || app.menu.dialog.showingOptions() {
 				t.Fatal("Main Menu should keep the game mode and mute setting")
 			}
 			press(graphics.KeyEnter, graphics.ButtonSouth)
 			if !app.playing || !g.muted || g.paused || g.dialog != (dialog{}) {
 				t.Fatal("starting another game should retain sound settings and clear Pause")
+			}
+		})
+	}
+}
+
+func TestPauseHelp(t *testing.T) {
+	for _, mode := range []gameMode{soloMode, pvpMode, cpuMode} {
+		t.Run([]string{"Solo", "PvP", "CPU"}[mode], func(t *testing.T) {
+			app, frame := testArcade(t, mode)
+			pad := mode != soloMode
+			press := menuPress(frame, pad)
+			accept := func() { press(graphics.KeyEnter, graphics.ButtonSouth) }
+			back := func() { press(graphics.KeyBackspace, graphics.ButtonEast) }
+			accept()
+			g := app.currentGame()
+			press(graphics.KeyH, graphics.ButtonBack)
+			if g.paused || g.dialog != (dialog{}) || app.resumeLeft != 0 {
+				t.Fatal("the former Help shortcut interrupted gameplay")
+			}
+			press(graphics.KeyP, graphics.ButtonStart)
+			press(graphics.KeyH, graphics.ButtonBack)
+			if !g.paused || g.dialog != (dialog{}) {
+				t.Fatal("Help should require a menu selection")
+			}
+			press(graphics.KeyDown, graphics.ButtonDPadDown)
+			press(graphics.KeyDown, graphics.ButtonDPadDown)
+			if g.dialog.row != helpRow {
+				t.Fatal("expected Help between Options and Restart")
+			}
+			solo, versus, bot := app.solo.g, app.versus.m, app.versus.bot
+			for _, closeHelp := range []func(){accept, back} {
+				accept()
+				if !g.paused || !g.dialog.showingHelp() || mode != soloMode && !app.versus.m.players[1].dialog.showingHelp() {
+					t.Fatal("Help must open on every paused board")
+				}
+				for range updateHz {
+					frame(graphicstest.Sample{Connected: pad})
+				}
+				press(graphics.KeyDown, graphics.ButtonDPadDown)
+				press(graphics.KeyR, graphics.ButtonNorth)
+				if g.dialog.prompt != returnPrompt || g.dialog.showingHelp() {
+					t.Fatal("Main Menu confirmation should cover Help")
+				}
+				back()
+				if !g.dialog.showingHelp() || app.resumeLeft != 0 {
+					t.Fatal("Cancel should restore Help")
+				}
+				closeHelp()
+				if app.resumeLeft != 0 || app.solo.g != solo || app.versus.m != versus || app.versus.bot != bot {
+					t.Fatal("closing Help should preserve the paused selection, boards and CPU plan")
+				}
+			}
+			press(graphics.KeyUp, graphics.ButtonDPadUp)
+			press(graphics.KeyUp, graphics.ButtonDPadUp)
+			accept()
+			if g.paused || app.resumeLeft != resumeTicks {
+				t.Fatal("only Resume should start the countdown")
 			}
 		})
 	}
@@ -414,12 +536,12 @@ func TestPauseConcealsAndRestoresPieces(t *testing.T) {
 					}
 				}
 			}
-			for _, k := range []graphics.Key{graphics.KeyP, graphics.KeyH, graphics.KeyH} {
+			for _, k := range []graphics.Key{graphics.KeyP, graphics.KeyDown, graphics.KeyDown, graphics.KeyEnter, graphics.KeyBackspace, graphics.KeyUp, graphics.KeyUp} {
 				frame(graphicstest.Sample{Keys: []graphics.Key{k}})
 				frame(graphicstest.Sample{})
 				for _, board := range boards {
 					overlay := 0
-					if app.solo.g.help || app.versus.m.players[0].help {
+					if app.currentGame().dialog.showingHelp() {
 						overlay = board.helpOverlay.Size().Y
 					} else if mode == soloMode {
 						overlay = dialogHeight

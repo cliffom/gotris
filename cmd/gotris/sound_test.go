@@ -10,7 +10,7 @@ func TestMuteToggle(t *testing.T) {
 	if g.muted {
 		t.Fatal("expected sound on at launch")
 	}
-	for _, input := range []controls{{}, {start: true}, {pause: true}, {help: true}, {help: true}, {pause: true}} {
+	for _, input := range []controls{{}, {start: true}, {pause: true}, {menu: menuDown}, {menu: menuDown}, {menu: menuAccept}, {menu: menuBack}, {pause: true}} {
 		g.update(input, frameStep)
 		before := g
 		g.update(controls{mute: true}, 0)
@@ -60,13 +60,12 @@ func TestStartPauseAndResumeSounds(t *testing.T) {
 	silent(controls{pause: true})
 	cue(controls{start: true}, startSound)
 	silent(controls{start: true})
-	silent(controls{help: true})
-	silent(controls{pause: true})
-	silent(controls{help: true})
 	cue(controls{pause: true}, pauseSound)
 	silent(controls{})
-	silent(controls{help: true})
-	silent(controls{help: true})
+	silent(controls{menu: menuDown})
+	silent(controls{menu: menuDown})
+	silent(controls{menu: menuAccept})
+	silent(controls{menu: menuBack})
 	cue(controls{pause: true}, resumeSound)
 	silent(controls{})
 	cue(controls{pause: true}, pauseSound)

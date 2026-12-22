@@ -64,7 +64,7 @@ func TestControllerBindings(t *testing.T) {
 		{graphics.ButtonNorth, controls{menu: menuReturn}},
 		{graphics.ButtonLeftShoulder, controls{hold: true}},
 		{graphics.ButtonRightShoulder, controls{hold: true}},
-		{graphics.ButtonBack, controls{help: true}},
+		{graphics.ButtonBack, controls{}},
 		{graphics.ButtonStart, controls{pause: true}},
 		{graphics.ButtonRightTrigger, controls{}},
 	} {
@@ -215,7 +215,7 @@ func TestControllerSkyWhilePaused(t *testing.T) {
 	}
 	press(graphics.KeyO, graphics.ButtonWest)
 	press(graphics.KeyBackspace, graphics.ButtonEast)
-	if !app.solo.g.paused || app.solo.g.dialog.options || app.solo.g.sceneOffset != want.sceneOffset {
+	if !app.solo.g.paused || app.solo.g.dialog.showingOptions() || app.solo.g.sceneOffset != want.sceneOffset {
 		t.Fatal("B inside Options should still go back without changing the sky")
 	}
 }

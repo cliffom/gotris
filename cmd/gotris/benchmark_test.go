@@ -87,7 +87,7 @@ func BenchmarkDrawPreviews(b *testing.B) {
 
 func BenchmarkOptions(b *testing.B) {
 	r := benchmarkRenderer()
-	d := dialog{options: true}
+	d := dialog{page: optionsPage}
 	muted := false
 	for b.Loop() {
 		d.draw(r.pausePanel, false, muted)
@@ -100,12 +100,12 @@ func muteFrameCases() []struct {
 	g    game
 } {
 	playing := benchmarkGame(8)
-	paused, help, over := playing, playing, playing
-	paused.paused, help.help, over.over = true, true, true
+	paused, over := playing, playing
+	paused.paused, over.over = true, true
 	options := paused
-	options.dialog.options = true
-	pausedHelp := paused
-	pausedHelp.help = true
+	options.dialog.page = optionsPage
+	help := paused
+	help.dialog = dialog{page: helpPage, row: helpRow}
 	return []struct {
 		name string
 		g    game
@@ -114,7 +114,6 @@ func muteFrameCases() []struct {
 		{"Pause", paused},
 		{"Options", options},
 		{"Help", help},
-		{"PausedHelp", pausedHelp},
 		{"Ready", game{ready: true, next: playing.next}},
 		{"GameOver", over},
 	}
@@ -251,7 +250,7 @@ func BenchmarkDrawOverlay(b *testing.B) {
 		name string
 		g    game
 	}{
-		{"Help", game{help: true}},
+		{"Help", game{paused: true, dialog: dialog{page: helpPage, row: helpRow}}},
 		{"Pause", game{paused: true}},
 	} {
 		b.Run(tc.name, func(b *testing.B) {

@@ -26,7 +26,6 @@ const (
 	rowsCenter  = 60
 	levelCenter = 152
 
-	helpKey   = "H"
 	helpTitle = "CONTROLS"
 
 	comboPrefix   = "COMBO "
@@ -64,12 +63,12 @@ func (r *renderer) backdrop(scene scenery) {
 		corruptSky(r.screen)
 	}
 	r.portrait.saveSky(scene)
+	r.pauseButton.saveSky(scene)
 	drawFrame(r.frame)
 	drawScoreFrame(r.score)
 	drawNextFrame(r.nextPanel)
 	panel(r.holdPanel)
 	drawButton(r.menuButton, "R", padY, "MENU", r.connected)
-	drawButton(r.helpButton, helpKey, padBack, "HELP", r.connected)
 }
 
 func drawTitle(s *graphics.Canvas, scene scenery) {
@@ -132,7 +131,7 @@ func drawHelp(s *graphics.Canvas) {
 		label(s, hintActionX, y, 2, hint.action, ivoryFont)
 	}
 	s.Line(32, 357, size.X-33, 357, 0x38375f)
-	label(s, size.X/2, 374, 2, helpKey+" TO CLOSE", lilacFont)
+	label(s, size.X/2, 374, 2, "ENTER TO GO BACK", lilacFont)
 }
 
 // One label at a time, with room for "PERFECT 4 +" and a 64-bit score.
@@ -218,7 +217,7 @@ func drawScore(s *graphics.Canvas, g, prev *game) {
 
 func (r *renderer) drawOverlay(g *game) {
 	switch {
-	case g.help:
+	case g.dialog.showingHelp():
 		if r.connected {
 			drawPadHelp(r.helpOverlay, 1)
 		} else {
@@ -242,31 +241,43 @@ func (r *renderer) drawOverlay(g *game) {
 
 func (r *renderer) drawPanels(g, prev *game) {
 	drawScore(r.score, g, prev)
-	if prev == nil || g.paused != prev.paused || g.over != prev.over {
-		drawPauseButton(r.pauseButton, g.paused, g.over, r.connected)
+	if action := pauseLabel(g, g.over); prev == nil || action != pauseLabel(prev, prev.over) {
+		drawPauseButton(&r.pauseButton, action, r.connected)
 	}
 	r.drawPreviewPanels(g, prev)
 }
 
-func drawPauseButton(s *graphics.Canvas, paused, over, connected bool) {
-	if over {
+func pauseLabel(g *game, over bool) string {
+	switch {
+	case over:
+		return gameOverTitle
+	case g.dialog.prompt != noPrompt:
+		return ""
+	case g.paused:
+		return "RESUME"
+	default:
+		return "PAUSE"
+	}
+}
+
+func drawPauseButton(button *skyPatch, action string, connected bool) {
+	s := button.area
+	switch action {
+	case "":
+		button.restoreSky()
+	case gameOverTitle:
 		panel(s)
 		label(s, s.Size().X/2, 15, 2, gameOverTitle, goldFont)
-		return
+	default:
+		drawButton(s, "P", padStart, action, connected)
 	}
-	action := "PAUSE"
-	if paused {
-		action = "RESUME"
-	}
-	drawButton(s, "P", padStart, action, connected)
 }
 
 func (r *boardViews) drawPreviewPanels(g, prev *game) {
-	hidden := g.paused || g.help
-	if prev == nil || hidden != (prev.paused || prev.help) {
+	if prev == nil || g.paused != prev.paused {
 		prev = nil // Repaint every slot even if the queue hasn't changed.
 	}
-	if hidden {
+	if g.paused {
 		if prev == nil {
 			label(r.holdPanel, r.holdPanel.Size().X/2, 18, 2, holdLabel, lilacFont)
 			r.holdSlot.Clear(night)

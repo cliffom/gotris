@@ -42,7 +42,7 @@ type game struct {
 	backToBack          bool
 	lastAward           award
 	ready, paused, over bool
-	help, muted         bool
+	muted               bool
 	dialog              dialog
 	sceneOffset         int
 	fall                time.Duration
@@ -188,13 +188,13 @@ func (g *game) clearRows() {
 }
 
 type controls struct {
-	menu                        menuCommand
-	dx                          int
-	rotate                      rotation
-	down, drop, hold            bool
-	start, pause, restart, help bool
-	interrupted                 bool
-	cycleSky, mute              bool
+	menu                  menuCommand
+	dx                    int
+	rotate                rotation
+	down, drop, hold      bool
+	start, pause, restart bool
+	interrupted           bool
+	cycleSky, mute        bool
 }
 
 func (g *game) grounded() bool {
@@ -257,13 +257,6 @@ func (g *game) update(c controls, dt time.Duration) (events gameEvents) {
 	}
 	if c.mute {
 		g.muted = !g.muted
-	}
-	if c.help {
-		g.help = !g.help
-		return
-	}
-	if g.help {
-		return
 	}
 	if c.restart {
 		muted := g.muted

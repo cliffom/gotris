@@ -137,6 +137,9 @@ func renderHashFrames(t *testing.T, r *renderer, record func(string)) {
 	g.score, g.lines = 2580, 13
 	r.draw(&g)
 	record("solid pieces and dashed ghost")
-	g.frame(r, controls{help: true}, frameStep)
+	g.frame(r, controls{pause: true}, frameStep)
+	g.frame(r, controls{menu: menuDown}, frameStep)
+	g.frame(r, controls{menu: menuDown}, frameStep)
+	g.frame(r, controls{menu: menuAccept}, frameStep)
 	record("controls with sound on")
 }
