@@ -28,7 +28,6 @@ const (
 
 	helpKey   = "H"
 	helpTitle = "CONTROLS"
-	muteKey   = "M"
 
 	comboPrefix   = "COMBO "
 	backToBackOn  = "B2B ON"
@@ -40,13 +39,11 @@ const (
 	readyTitle    = "PRESS ENTER"
 	readyHelp     = "TO START"
 	pausedTitle   = "PAUSED"
-	pausedHelp    = "P TO RESUME"
 	gameOverTitle = "GAME OVER"
-	gameOverHelp  = "R TO RESTART"
 )
 
 var (
-	nightFont     = newFont(night, gameTitle)
+	nightFont     = newFont(night, gameTitle+"ONF")
 	titleEdgeFont = newFont(0xd66556, gameTitle)
 	dimHoldFont   = newFont(0x7376a4, holdLabel)
 )
@@ -57,7 +54,7 @@ var keyHints = [...]struct{ key, action string }{
 	{"ENTER", "START"}, {"A", "MOVE LEFT"}, {"D", "MOVE RIGHT"},
 	{"S v", "SOFT DROP"}, {"SPACE", "HARD DROP"},
 	{"W ^ >", "TURN CW"}, {"Z <", "TURN CCW"},
-	{"C", holdLabel}, {"P", "PAUSE"}, {muteKey, ""}, {"R", "RESET"}, {"ESC", "QUIT"},
+	{"C", holdLabel}, {"P", "PAUSE"}, {"R", "MAIN MENU"}, {"ESC", "QUIT"},
 }
 
 func (r *renderer) backdrop(scene scenery) {
@@ -66,16 +63,21 @@ func (r *renderer) backdrop(scene scenery) {
 	if scene == glitch {
 		corruptSky(r.screen)
 	}
+	r.portrait.saveSky(scene)
 	drawFrame(r.frame)
 	drawScoreFrame(r.score)
 	drawNextFrame(r.nextPanel)
 	panel(r.holdPanel)
-	drawButton(r.helpButton, helpKey, "HELP")
+	drawButton(r.menuButton, "R", padY, "MENU", r.connected)
+	drawButton(r.helpButton, helpKey, padBack, "HELP", r.connected)
 }
 
 func drawTitle(s *graphics.Canvas, scene scenery) {
-	const scale = 6
-	const advance = (glyphWidth + 1) * scale
+	drawLogo(s, scene, 6)
+}
+
+func drawLogo(s *graphics.Canvas, scene scenery, scale int) {
+	advance := (glyphWidth + 1) * scale
 	center := s.Size().X / 2
 	if scene == glitch {
 		label(s, center-5, 0, scale, gameTitle, glitchCyanFont)
@@ -95,9 +97,13 @@ func drawNextFrame(s *graphics.Canvas) {
 	s.Line(22, 134, w-23, 134, 0x38375f)
 }
 
-func drawButton(s *graphics.Canvas, key, action string) {
+func drawButton(s *graphics.Canvas, key string, button padButtons, action string, connected bool) {
 	panel(s)
-	label(s, 25, 15, 2, key, goldFont)
+	if connected {
+		drawPadIcon(s, 25, 22, button)
+	} else {
+		label(s, 25, 15, 2, key, goldFont)
+	}
 	label(s, 75, 15, 2, action, ivoryFont)
 }
 
@@ -111,42 +117,17 @@ func drawScoreFrame(s *graphics.Canvas) {
 	s.Line(22, 153, size.X-23, 153, 0x38375f)
 }
 
-func muteAction(muted bool) string {
-	if muted {
-		return "UNMUTE"
-	}
-	return "MUTE"
-}
-
 const hintActionX = 185
 
-func hintY(row int) int { return 76 + row*23 }
+func hintY(row int) int { return 76 + row*25 }
 
-func redrawMuteHint(s *graphics.Canvas, muted bool) {
-	for i, hint := range keyHints {
-		if hint.key != muteKey {
-			continue
-		}
-		y := hintY(i)
-		// At 2× scale the unscaled width is half the displayed width.
-		// Erase the previous action, including the ends of UNMUTE.
-		half := textWidth(muteAction(!muted))
-		s.FillRectangle(hintActionX-half, y, hintActionX+half-1, y+2*glyphHeight-1, night)
-		label(s, hintActionX, y, 2, muteAction(muted), ivoryFont)
-		return
-	}
-}
-
-func drawHelp(s *graphics.Canvas, muted bool) {
+func drawHelp(s *graphics.Canvas) {
 	size := s.Size()
 	panel(s)
 	label(s, size.X/2, 25, 3, helpTitle, goldFont)
 	s.Line(32, 62, size.X-33, 62, 0x38375f)
 	for i, hint := range keyHints {
 		y := hintY(i)
-		if hint.key == muteKey {
-			hint.action = muteAction(muted)
-		}
 		label(s, 73, y, 2, hint.key, goldFont)
 		label(s, hintActionX, y, 2, hint.action, ivoryFont)
 	}
@@ -238,27 +219,62 @@ func drawScore(s *graphics.Canvas, g, prev *game) {
 func (r *renderer) drawOverlay(g *game) {
 	switch {
 	case g.help:
-		drawHelp(r.helpOverlay, g.muted)
+		if r.connected {
+			drawPadHelp(r.helpOverlay, 1)
+		} else {
+			drawHelp(r.helpOverlay)
+		}
 	case g.ready:
-		message(r.prompt, readyTitle, readyHelp)
+		title := readyTitle
+		if r.connected {
+			title = "PRESS START"
+		}
+		panel(r.readyPanel)
+		center := r.readyPanel.Size().X / 2
+		label(r.readyPanel, center, 24, 3, title, goldFont)
+		label(r.readyPanel, center, 65, 2, readyHelp, ivoryFont)
 	case g.paused:
-		message(r.prompt, pausedTitle, pausedHelp)
+		g.dialog.draw(r.pausePanel, r.connected, g.muted)
 	case g.over:
-		message(r.prompt, gameOverTitle, gameOverHelp)
+		g.dialog.drawResult(r.result, gameOverTitle, r.connected)
 	}
-}
-
-func message(s *graphics.Canvas, title, help string) {
-	size := s.Size()
-	panel(s)
-	label(s, size.X/2, 24, 3, title, goldFont)
-	label(s, size.X/2, 65, 2, help, ivoryFont)
 }
 
 func (r *renderer) drawPanels(g, prev *game) {
 	drawScore(r.score, g, prev)
-	if prev == nil || g.muted != prev.muted {
-		drawButton(r.muteButton, muteKey, muteAction(g.muted))
+	if prev == nil || g.paused != prev.paused || g.over != prev.over {
+		drawPauseButton(r.pauseButton, g.paused, g.over, r.connected)
+	}
+	r.drawPreviewPanels(g, prev)
+}
+
+func drawPauseButton(s *graphics.Canvas, paused, over, connected bool) {
+	if over {
+		panel(s)
+		label(s, s.Size().X/2, 15, 2, gameOverTitle, goldFont)
+		return
+	}
+	action := "PAUSE"
+	if paused {
+		action = "RESUME"
+	}
+	drawButton(s, "P", padStart, action, connected)
+}
+
+func (r *boardViews) drawPreviewPanels(g, prev *game) {
+	hidden := g.paused || g.help
+	if prev == nil || hidden != (prev.paused || prev.help) {
+		prev = nil // Repaint every slot even if the queue hasn't changed.
+	}
+	if hidden {
+		if prev == nil {
+			label(r.holdPanel, r.holdPanel.Size().X/2, 18, 2, holdLabel, lilacFont)
+			r.holdSlot.Clear(night)
+			for _, slot := range r.nextSlots {
+				slot.Clear(night)
+			}
+		}
+		return
 	}
 	if prev == nil || g.holdUsed != prev.holdUsed {
 		holdFont := lilacFont
@@ -270,7 +286,7 @@ func (r *renderer) drawPanels(g, prev *game) {
 	r.drawPreviews(g, prev)
 }
 
-func (r *renderer) drawPreviews(g, prev *game) {
+func (r *boardViews) drawPreviews(g, prev *game) {
 	if prev == nil || g.held != prev.held {
 		preview(r.holdSlot, g.held)
 	}

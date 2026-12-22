@@ -42,7 +42,7 @@ func benchmarkRenderer() *renderer {
 	return r
 }
 
-// Measure the one-time cost of attaching all seventeen views to an existing screen.
+// Measure the one-time cost of attaching the solo views to an existing screen.
 func BenchmarkNewRenderer(b *testing.B) {
 	screen := benchmarkCanvas()
 	for b.Loop() {
@@ -85,16 +85,13 @@ func BenchmarkDrawPreviews(b *testing.B) {
 	}
 }
 
-// Alternate Mute and Unmute while all other panel contents stay unchanged.
-func BenchmarkMuteButton(b *testing.B) {
+func BenchmarkOptions(b *testing.B) {
 	r := benchmarkRenderer()
-	on, off := benchmarkGame(0), benchmarkGame(0)
-	off.muted = true
-	r.drawPanels(&on, nil)
-	prev, g := &on, &off
+	d := dialog{options: true}
+	muted := false
 	for b.Loop() {
-		r.drawPanels(g, prev)
-		prev, g = g, prev
+		d.draw(r.pausePanel, false, muted)
+		muted = !muted
 	}
 }
 
@@ -105,6 +102,8 @@ func muteFrameCases() []struct {
 	playing := benchmarkGame(8)
 	paused, help, over := playing, playing, playing
 	paused.paused, help.help, over.over = true, true, true
+	options := paused
+	options.dialog.options = true
 	pausedHelp := paused
 	pausedHelp.help = true
 	return []struct {
@@ -113,6 +112,7 @@ func muteFrameCases() []struct {
 	}{
 		{"Playing", playing},
 		{"Pause", paused},
+		{"Options", options},
 		{"Help", help},
 		{"PausedHelp", pausedHelp},
 		{"Ready", game{ready: true, next: playing.next}},
@@ -264,10 +264,10 @@ func BenchmarkDrawOverlay(b *testing.B) {
 
 // Isolate the 5×7 sprite draws from the panel and title in the pause prompt.
 func BenchmarkLabel2x(b *testing.B) {
-	prompt := benchmarkRenderer().prompt
+	prompt := benchmarkRenderer().pausePanel
 	center := prompt.Size().X / 2
 	for b.Loop() {
-		label(prompt, center, 65, 2, pausedHelp, ivoryFont)
+		label(prompt, center, 65, 2, "MAIN MENU", ivoryFont)
 	}
 }
 

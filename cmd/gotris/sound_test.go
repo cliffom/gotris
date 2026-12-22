@@ -153,8 +153,14 @@ func TestTimedLockClearSound(t *testing.T) {
 	g.rotate(clockwise)
 	g.active = g.landing()
 	events := g.update(controls{}, lockDelay)
-	if events != (gameEvents{clearing: 2}) || g.clearLeft != clearDuration || g.lines != 0 {
-		t.Fatalf("expected only a double clear at the first flash, got %+v", events)
+	if events != (gameEvents{settled: true, clearing: 2}) || g.clearLeft != clearDuration || g.lines != 0 {
+		t.Fatalf("expected a lock and a double clear at the first flash, got %+v", events)
+	}
+	q := make(soundQueue, 8)
+	q.playEvents(events)
+	q.playEvents(g.update(controls{}, clearDuration))
+	if len(q) != 2 || <-q != settleSound || <-q != doubleSound {
+		t.Fatal("expected one landing and one clear sound")
 	}
 }
 
@@ -178,10 +184,57 @@ func TestActionSounds(t *testing.T) {
 	if len(q) != 1 || <-q != turnSound {
 		t.Fatal("missing in-place rotation sound")
 	}
+}
+
+func TestSettleSound(t *testing.T) {
+	for _, soft := range []bool{false, true} {
+		g := benchmarkGame(0)
+		g.active = g.landing().shifted(0, -1)
+		q := make(soundQueue, 8)
+		c := controls{down: soft}
+		dt := g.fallInterval()
+		if soft {
+			dt = frameStep
+		}
+		q.playEvents(g.update(c, dt))
+		q.playEvents(g.update(c, lockDelay-frameStep))
+		q.playEvents(g.update(controls{dx: 1}, frameStep))
+		q.playEvents(g.update(c, lockDelay-frameStep))
+		if !g.grounded() || len(q) != 0 {
+			t.Fatalf("soft=%t: landing should stay silent while the piece can still move", soft)
+		}
+		q.playEvents(g.update(c, frameStep))
+		q.playEvents(g.update(c, frameStep))
+		if len(q) != 1 || <-q != settleSound {
+			t.Fatalf("soft=%t: expected one quiet tap on lock", soft)
+		}
+	}
+}
+
+func TestSettleSoundOnMoveLimit(t *testing.T) {
+	g := benchmarkGame(0)
 	g.active = g.landing()
-	q.playEvents(g.update(controls{}, lockDelay))
-	if len(q) != 0 {
-		t.Fatal("ordinary lock played a hard drop sound")
+	q := make(soundQueue, 8)
+	for i := range moveLimit {
+		q.playEvents(g.update(controls{dx: 1 - 2*(i%2), drop: i == moveLimit-1}, 0))
+	}
+	if len(q) != 1 || <-q != settleSound {
+		t.Fatal("move limit should lock before processing a simultaneous hard drop")
+	}
+}
+
+func TestVersusSettleSound(t *testing.T) {
+	for _, both := range []bool{false, true} {
+		m := match{players: [2]game{benchmarkGame(0), benchmarkGame(0)}}
+		m.players[1].active = m.players[1].landing()
+		if both {
+			m.players[0].active = m.players[0].landing()
+		}
+		q := make(soundQueue, 8)
+		q.playEvents(m.update([2]controls{}, lockDelay))
+		if len(q) != 1 || <-q != settleSound {
+			t.Fatalf("both=%t: expected one landing sound for the tick", both)
+		}
 	}
 }
 

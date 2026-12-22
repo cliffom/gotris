@@ -15,6 +15,7 @@ const (
 	shapeI
 	shapeZ
 	shapeL
+	garbage // Board cells only. Never dealt by the bag.
 )
 
 var allShapes = [...]shape{shapeT, shapeS, shapeO, shapeJ, shapeI, shapeZ, shapeL}
@@ -62,12 +63,19 @@ func (p piece) position(i int) point {
 type pieceBag struct {
 	order     [len(allShapes)]shape
 	remaining int
+	// Local PvP copies the generator so players can draw at different
+	// speeds from the same sequence. The CPU has its own seed.
+	rng rand.PCG
+}
+
+func newBag() pieceBag {
+	return pieceBag{rng: *rand.NewPCG(rand.Uint64(), rand.Uint64())}
 }
 
 func (b *pieceBag) draw() shape {
 	if b.remaining == 0 {
 		b.order = allShapes
-		rand.Shuffle(len(b.order), func(i, j int) {
+		rand.New(&b.rng).Shuffle(len(b.order), func(i, j int) {
 			b.order[i], b.order[j] = b.order[j], b.order[i]
 		})
 		b.remaining = len(b.order)

@@ -12,13 +12,37 @@ Install [Go](https://go.dev/dl/) 1.27.5 or newer, then run the game from the rep
 go run ./cmd/gotris
 ```
 
-Press **Enter** or **Start** on a controller to begin. Use **A** and **D** to move, **W** and **Z** to rotate, **S** to soft drop, and **Space** to hard drop. Press **C** to hold a piece or **H** for help.
+Choose **Solo**, **PvP** (two local players) or **VS CPU** with **← / →**. On VS CPU, use **↑ / ↓** to pick **Easy**, **Medium** or **Hard**. Press **Enter** or controller **Start** to play.
+
+![Gotris mode selection](docs/images/gotris.png)
+
+Use **A** and **D** to move, **W** and **Z** to rotate, **S** to soft drop, and **Space** to hard drop. Press **C** to hold a piece or **H** for help.
+
+Press **P** or controller **Start** to pause. Pause hides the boards, held pieces and upcoming pieces. Choose **Resume**, **Options**, **Restart** or **Main Menu**. To mute sound, open **Options** from Pause or press **O** on the title screen.
+
+When you resume, the gophers wake up during a **3, 2, 1** countdown. You can see the boards and previews while the pieces and the CPU stay frozen.
+
+**Restart** keeps the same mode, difficulty and sound setting. **Main Menu** returns to mode selection. During play, both ask for confirmation with **Cancel** selected by default. Press **R** or the top face button to open the Main Menu confirmation directly.
+
+After game over, use **↑ / ↓** or the D-pad to choose **Restart** or **Main Menu**. Press **Enter** or the bottom face button to act immediately. **Restart** is selected by default.
+
+To quit, press **Esc**, close the window or use the right face button on the title screen. Choose **Quit** to confirm. **Cancel** is selected by default.
+
+Connect a [controller](docs/gameplay.md#controls) at any time. The menu shows which player it controls, and Help shows the buttons alongside the keyboard shortcuts.
 
 The [dashed ivory outline](docs/gameplay.md#landing-outline) shows where a hard drop will land.
 
 ![Gotris gameplay showing the sunset turn to moonlight at level 4 and a four-row perfect clear](docs/images/gotris-gameplay.gif)
 
 [Watch the 13-second demo with sound (MP4)](docs/videos/gotris-gameplay.mp4)
+
+## Split-screen versus
+
+Run `make cpu` to preselect VS CPU or `make versus` to preselect PvP. Without Make, use `go run ./cmd/gotris -cpu` or `go run ./cmd/gotris -versus`.
+
+Local players get the same sequence of pieces. The computer gets a separate shuffle and a different opening piece. Clear multiple rows to send garbage across. The last player standing wins. See the [versus controls and difficulty levels](docs/gameplay.md#split-screen-versus).
+
+![Player 1 facing the computer with two incoming rows on the right](docs/images/gotris-versus.png)
 
 ## Make commands
 
@@ -29,6 +53,8 @@ Run `make` from the repository root to see commands grouped by task. Use `make c
 | `make` or `make help` | List all available targets and what they do |
 | `make build` | Build Gotris in `bin/` |
 | `make run` | Launch the game from source |
+| `make versus` | Play a local two-player match |
+| `make cpu` | Play against the computer |
 | `make clean` | Remove the Gotris binaries from `bin/` |
 | `make check` | Run all tests, check Go formatting and module files, and run `go vet` |
 | `make test` | Run all Go tests |
