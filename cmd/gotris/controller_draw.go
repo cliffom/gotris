@@ -53,14 +53,14 @@ func drawPadIcon(s *graphics.Canvas, x, y int, buttons padButtons) {
 	case padLB | padRB:
 		s.Rectangle(x-21, y-10, x-3, y+10, gold)
 		s.Rectangle(x+3, y-10, x+21, y+10, gold)
-		label(s, x-12, y-7, 2, "L", goldFont)
-		label(s, x+12, y-7, 2, "R", goldFont)
+		label(s, x-12, y-7, 2, "L", gold)
+		label(s, x+12, y-7, 2, "R", gold)
 	}
 }
 
 func drawPadHint(s *graphics.Canvas, center, y int, button padButtons, action string) {
-	drawPadIcon(s, center-textWidth(action)-7, y, button)
-	label(s, center+19, y-7, 2, action, ivoryFont)
+	drawPadIcon(s, center-graphics.TextSizeWithStyle(action, textStyle(2)).X/2-7, y, button)
+	label(s, center+19, y-7, 2, action, ivory)
 }
 
 // The two input columns also keep keyboard shortcuts discoverable when
@@ -79,7 +79,7 @@ func drawPadHelp(s *graphics.Canvas, player int) {
 		}
 	}
 	s.FillRectangle(92, 35, 109, 36, lilac)
-	label(s, padActionX, 23, 2, helpTitle, goldFont)
+	label(s, padActionX, 23, 2, helpTitle, gold)
 	s.Line(18, 54, 261, 54, 0x38375f)
 	for i, hint := range controlHints {
 		key := hint.left
@@ -88,8 +88,8 @@ func drawPadHelp(s *graphics.Canvas, player int) {
 		}
 		y := padHintY(i)
 		drawPadIcon(s, 38, y, hint.button)
-		label(s, 101, y-7, 2, key, lilacFont)
-		label(s, padActionX, y-7, 2, hint.action, ivoryFont)
+		label(s, 101, y-7, 2, key, lilac)
+		label(s, padActionX, y-7, 2, hint.action, ivory)
 	}
 }
 

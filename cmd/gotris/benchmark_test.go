@@ -160,20 +160,9 @@ func BenchmarkUpdate(b *testing.B) {
 	}
 }
 
-// Rebuild the startup cache once per operation, including the reusable
-// canvas for glitch lettering. BenchmarkSkyChange measures drawing the tiles.
-func BenchmarkSpriteCache(b *testing.B) {
+func BenchmarkFontSetup(b *testing.B) {
 	for b.Loop() {
-		newFont(ivory, "")
-		newFont(gold, "")
-		newFont(lilac, "")
-		newFont(night, gameTitle)
-		newFont(titleEdgeFont.ink, gameTitle)
-		newFont(dimHoldFont.ink, holdLabel)
-		newFont(glitchCyanFont.ink, gameTitle)
-		newFont(glitchRedFont.ink, gameTitle)
-		newSpriteCanvas(glyphWidth, glyphHeight)
-		newDashedGhost()
+		newGameFace()
 	}
 }
 
@@ -272,7 +261,7 @@ func BenchmarkLabel2x(b *testing.B) {
 	prompt := benchmarkRenderer().pausePanel
 	center := prompt.Size().X / 2
 	for b.Loop() {
-		label(prompt, center, 65, 2, "MAIN MENU", ivoryFont)
+		label(prompt, center, 65, 2, "MAIN MENU", ivory)
 	}
 }
 

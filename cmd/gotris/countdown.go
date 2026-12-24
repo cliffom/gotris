@@ -68,11 +68,11 @@ func (a *arcade) drawCountdown() {
 func drawCountdownPanel(s *graphics.Canvas, left int) {
 	panel(s)
 	center, y := s.Size().X/2, s.Size().Y/2
-	label(s, center, y-85, 3, "GET READY", goldFont)
+	label(s, center, y-85, 3, "GET READY", gold)
 	s.Line(18, y-48, s.Size().X-19, y-48, 0x38375f)
 	digit := [...]string{"1", "2", "3"}[(left-1)/updateHz]
-	label(s, center, y-24, 12, digit, goldFont)
-	label(s, center, y-30, 12, digit, ivoryFont)
+	label(s, center, y-24, 12, digit, gold)
+	label(s, center, y-30, 12, digit, ivory)
 	// Three seconds, with a gap between each second on the progress bar.
 	for i := range 3 {
 		x := center - 84 + i*58

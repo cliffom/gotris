@@ -41,10 +41,9 @@ const (
 	gameOverTitle = "GAME OVER"
 )
 
-var (
-	nightFont     = newFont(night, gameTitle+"ONF")
-	titleEdgeFont = newFont(0xd66556, gameTitle)
-	dimHoldFont   = newFont(0x7376a4, holdLabel)
+const (
+	titleEdge graphics.Color = 0xd66556
+	dimHold   graphics.Color = 0x7376a4
 )
 
 var clearNames = [...]string{1: "SINGLE", 2: "DOUBLE", 3: "TRIPLE", 4: "QUAD"}
@@ -76,23 +75,26 @@ func drawTitle(s *graphics.Canvas, scene scenery) {
 }
 
 func drawLogo(s *graphics.Canvas, scene scenery, scale int) {
-	advance := (glyphWidth + 1) * scale
 	center := s.Size().X / 2
 	if scene == glitch {
-		label(s, center-5, 0, scale, gameTitle, glitchCyanFont)
-		label(s, center+5, 0, scale, gameTitle, glitchRedFont)
+		label(s, center-5, 0, scale, gameTitle, glitchCyan)
+		label(s, center+5, 0, scale, gameTitle, glitchRed)
 	}
-	label(s, center, 8, scale, gameTitle, nightFont)
-	label(s, center, 4, scale, gameTitle, titleEdgeFont)
-	// Align both colors with the full title underneath.
-	label(s, center-len(titleEnd)*advance/2, 0, scale, titleStart, ivoryFont)
-	label(s, center+len(titleStart)*advance/2, 0, scale, titleEnd, goldFont)
+	label(s, center, 8, scale, gameTitle, night)
+	label(s, center, 4, scale, gameTitle, titleEdge)
+	// Anchor the two colors to opposite edges of the full title.
+	style := textStyle(scale)
+	width := graphics.TextSizeWithStyle(gameTitle, style).X
+	left := center - width/2
+	s.TextWithStyle(left, 0, titleStart, style, ivory)
+	style.Align = graphics.TextRight
+	s.TextWithStyle(left+width, 0, titleEnd, style, gold)
 }
 
 func drawNextFrame(s *graphics.Canvas) {
 	panel(s)
 	w := s.Size().X
-	label(s, w/2, 18, 3, nextLabel, goldFont)
+	label(s, w/2, 18, 3, nextLabel, gold)
 	s.Line(22, 134, w-23, 134, 0x38375f)
 }
 
@@ -101,18 +103,18 @@ func drawButton(s *graphics.Canvas, key string, button padButtons, action string
 	if connected {
 		drawPadIcon(s, 25, 22, button)
 	} else {
-		label(s, 25, 15, 2, key, goldFont)
+		label(s, 25, 15, 2, key, gold)
 	}
-	label(s, 75, 15, 2, action, ivoryFont)
+	label(s, 75, 15, 2, action, ivory)
 }
 
 func drawScoreFrame(s *graphics.Canvas) {
 	size := s.Size()
 	panel(s)
-	label(s, scoreCenter, 19, 2, scoreLabel, lilacFont)
+	label(s, scoreCenter, 19, 2, scoreLabel, lilac)
 	s.Line(22, 79, size.X-23, 79, 0x38375f)
-	label(s, rowsCenter, 94, 2, rowsLabel, lilacFont)
-	label(s, levelCenter, 94, 2, levelLabel, lilacFont)
+	label(s, rowsCenter, 94, 2, rowsLabel, lilac)
+	label(s, levelCenter, 94, 2, levelLabel, lilac)
 	s.Line(22, 153, size.X-23, 153, 0x38375f)
 }
 
@@ -123,15 +125,15 @@ func hintY(row int) int { return 76 + row*25 }
 func drawHelp(s *graphics.Canvas) {
 	size := s.Size()
 	panel(s)
-	label(s, size.X/2, 25, 3, helpTitle, goldFont)
+	label(s, size.X/2, 25, 3, helpTitle, gold)
 	s.Line(32, 62, size.X-33, 62, 0x38375f)
 	for i, hint := range keyHints {
 		y := hintY(i)
-		label(s, 73, y, 2, hint.key, goldFont)
-		label(s, hintActionX, y, 2, hint.action, ivoryFont)
+		label(s, 73, y, 2, hint.key, gold)
+		label(s, hintActionX, y, 2, hint.action, ivory)
 	}
 	s.Line(32, 357, size.X-33, 357, 0x38375f)
-	label(s, size.X/2, 374, 2, "ENTER TO GO BACK", lilacFont)
+	label(s, size.X/2, 374, 2, "ENTER TO GO BACK", lilac)
 }
 
 // One label at a time, with room for "PERFECT 4 +" and a 64-bit score.
@@ -177,9 +179,13 @@ func (buf *scoreText) award(a award) []byte {
 }
 
 // Keep long counters and awards inside the area erased on the next update.
-func scoreField(s *graphics.Canvas, center, y, maxScale, fieldWidth int, text string, font *spriteFont) {
-	scale := min(maxScale, max(1, fieldWidth/textWidth(text)))
-	label(s, center, y, scale, text, font)
+func scoreField(s *graphics.Canvas, center, y, maxScale, fieldWidth int, text string, ink graphics.Color) {
+	width := graphics.TextSizeWithStyle(text, textStyle(1)).X
+	if width == 0 {
+		return
+	}
+	scale := min(maxScale, max(1, fieldWidth/width))
+	label(s, center, y, scale, text, ink)
 }
 
 func drawScore(s *graphics.Canvas, g, prev *game) {
@@ -192,26 +198,26 @@ func drawScore(s *graphics.Canvas, g, prev *game) {
 	var buf scoreText
 	if prev == nil || g.score != prev.score {
 		s.FillRectangle(scoreLeft, 40, scoreRight, 70, night)
-		scoreField(s, scoreCenter, 45, 3, scoreRight-scoreLeft+1, string(buf.number(g.score, 6)), ivoryFont)
+		scoreField(s, scoreCenter, 45, 3, scoreRight-scoreLeft+1, string(buf.number(g.score, 6)), ivory)
 	}
 	if prev == nil || g.lines != prev.lines {
 		s.FillRectangle(statsLeft, 112, statsRight, 144, night)
-		scoreField(s, rowsCenter, 119, 3, (statsRight-statsLeft)/2, string(buf.number(g.lines, 2)), ivoryFont)
-		scoreField(s, levelCenter, 119, 3, (statsRight-statsLeft)/2, string(buf.number(g.level(), 2)), goldFont)
+		scoreField(s, rowsCenter, 119, 3, (statsRight-statsLeft)/2, string(buf.number(g.lines, 2)), ivory)
+		scoreField(s, levelCenter, 119, 3, (statsRight-statsLeft)/2, string(buf.number(g.level(), 2)), gold)
 	}
 	if prev != nil && g.clearStreak == prev.clearStreak &&
 		g.backToBack == prev.backToBack && g.lastAward == prev.lastAward {
 		return
 	}
 	s.FillRectangle(bonusLeft, 161, bonusRight, 221, night)
-	scoreField(s, comboCenter, 169, 2, 2*(comboCenter-bonusLeft), string(buf.combo(g.clearStreak)), lilacFont)
+	scoreField(s, comboCenter, 169, 2, 2*(comboCenter-bonusLeft), string(buf.combo(g.clearStreak)), lilac)
 	if g.backToBack {
-		label(s, 160, 169, 2, backToBackOn, goldFont)
+		label(s, 160, 169, 2, backToBackOn, gold)
 	} else {
-		label(s, 160, 169, 2, backToBackOff, lilacFont)
+		label(s, 160, 169, 2, backToBackOff, lilac)
 	}
 	if g.lastAward.points > 0 {
-		scoreField(s, scoreCenter, 198, 2, bonusRight-bonusLeft+1, string(buf.award(g.lastAward)), goldFont)
+		scoreField(s, scoreCenter, 198, 2, bonusRight-bonusLeft+1, string(buf.award(g.lastAward)), gold)
 	}
 }
 
@@ -230,8 +236,8 @@ func (r *renderer) drawOverlay(g *game) {
 		}
 		panel(r.readyPanel)
 		center := r.readyPanel.Size().X / 2
-		label(r.readyPanel, center, 24, 3, title, goldFont)
-		label(r.readyPanel, center, 65, 2, readyHelp, ivoryFont)
+		label(r.readyPanel, center, 24, 3, title, gold)
+		label(r.readyPanel, center, 65, 2, readyHelp, ivory)
 	case g.paused:
 		g.dialog.draw(r.pausePanel, r.connected, g.muted)
 	case g.over:
@@ -267,7 +273,7 @@ func drawPauseButton(button *skyPatch, action string, connected bool) {
 		button.restoreSky()
 	case gameOverTitle:
 		panel(s)
-		label(s, s.Size().X/2, 15, 2, gameOverTitle, goldFont)
+		label(s, s.Size().X/2, 15, 2, gameOverTitle, gold)
 	default:
 		drawButton(s, "P", padStart, action, connected)
 	}
@@ -279,7 +285,7 @@ func (r *boardViews) drawPreviewPanels(g, prev *game) {
 	}
 	if g.paused {
 		if prev == nil {
-			label(r.holdPanel, r.holdPanel.Size().X/2, 18, 2, holdLabel, lilacFont)
+			label(r.holdPanel, r.holdPanel.Size().X/2, 18, 2, holdLabel, lilac)
 			r.holdSlot.Clear(night)
 			for _, slot := range r.nextSlots {
 				slot.Clear(night)
@@ -288,11 +294,11 @@ func (r *boardViews) drawPreviewPanels(g, prev *game) {
 		return
 	}
 	if prev == nil || g.holdUsed != prev.holdUsed {
-		holdFont := lilacFont
+		holdInk := lilac
 		if g.holdUsed {
-			holdFont = dimHoldFont
+			holdInk = dimHold
 		}
-		label(r.holdPanel, r.holdPanel.Size().X/2, 18, 2, holdLabel, holdFont)
+		label(r.holdPanel, r.holdPanel.Size().X/2, 18, 2, holdLabel, holdInk)
 	}
 	r.drawPreviews(g, prev)
 }

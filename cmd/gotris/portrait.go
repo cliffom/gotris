@@ -153,11 +153,11 @@ func (p *playerPortrait) draw(pose gopherPose, frames *gopherSprites, paused, fu
 			}
 			// Float past the outside ear, then drift over the head.
 			x, y := 10, 48-age*3
-			scale, ink := 1, lilacFont
+			scale, ink := 1, lilac
 			if age >= 9 {
 				x += (age - 9) * 3
 				y -= 4
-				scale, ink = 2, ivoryFont
+				scale, ink = 2, ivory
 			}
 			if p.flip == graphics.FlipHorizontal {
 				x = portraitWidth - x

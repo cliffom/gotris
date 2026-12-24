@@ -153,15 +153,11 @@ The [menu tests](../cmd/gotris/menu_test.go) exercise keyboard and controller na
 
 Solid blocks on the board and in the Next and Hold previews share the [block renderer](../cmd/gotris/draw.go). It draws six overlapping rectangles per block. The first two form the side edges. The remaining four draw the bottom lip, light center, colored face and ivory highlight. See the [v0.4.1 benchmarks](benchmarks/graphics-v0.4.1/README.md) for the effects of the library upgrade and the renderer change.
 
-At startup the renderer draws each cached 5×7 glyph and 22×22 ghost outline on a small Turbo Graphics canvas. It calls `ClearTransparent` before each drawing and `Sprite` to save an independent copy. The title and dimmed Hold label cache only the characters they need.
+[Gotris lettering](../cmd/gotris/font.go) uses one Turbo Graphics bitmap face for every color. The 5×7 cells have one blank column between them. Spaces advance like other characters and the final cell has no trailing gap. The HUD centers labels and measures scores at 1× to choose the largest integer scale that fits, down to 1×. Menu hints and versus names start at their left anchors.
 
-[Turbo Graphics v0.11.1](https://github.com/cliffom/turbo-graphics/releases/tag/v0.11.1) processes fully visible, unflipped 2× draws in groups of four source pixels starting at a width of four. The existing 5×7 glyphs qualify in both `DrawSprite` and `DrawCanvas`. `BenchmarkLabel2x` measures the pause prompt lettering alone.
+The two colors of the title share the outer edges of the measured shadow. The glitch scene adds cyan and red layers and draws the background tiles directly with the same face at 2×. The [typography benchmarks](benchmarks/graphics-v0.21.0/README.md) separate face creation from repeated drawing.
 
 All seven pieces share one [dashed ivory ghost](gameplay.md#landing-outline) sprite. At startup, `newDashedGhost` uses a two-pixel [styled rectangle](https://github.com/cliffom/turbo-graphics/blob/v0.20.0/docs/USER_GUIDE.md) with the repeating mask `0x78` to draw three short dashes along each edge. `BenchmarkNewDashedGhost` measures that setup cost. The renderer draws the sprite at 1× in each landing cell. `BenchmarkDrawGhost` measures the four sprite draws alone and `BenchmarkMove` measures the whole move.
-
-The arcade glitch background reuses one 5×7 canvas for all its colored tiles. Each time the scene is painted, `drawGlyph` clears that canvas and draws a character. `DrawCanvas` immediately copies the opaque pixels to the screen at 2× scale. The renderer can then reuse the canvas for the next tile. The cyan and red title lettering still uses cached sprites.
-
-`BenchmarkSpriteCache` measures construction of eight fonts, one outline and the reusable canvas. Keep its font subsets in sync with the initializers in `font.go`, `hud.go` and `sky.go`. `BenchmarkSkyChange/Glitch` measures the transition that draws the tiles. See the [v0.4.0 benchmarks](benchmarks/graphics-v0.4.0/README.md) for memory use and timings.
 
 ## Checking a Turbo Graphics upgrade
 
