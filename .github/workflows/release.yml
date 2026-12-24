@@ -191,10 +191,22 @@ jobs:
           xvfb-run -a bash -e <<'EOF'
           ./gotris &
           pid=$!
-          trap 'kill "$pid" || true' EXIT
-          sleep 5
-          kill -0 "$pid"
-          xwininfo -root -tree | grep '"Gotris"'
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          # Keep the five-second smoke test, but allow slow runners more time to map the window.
+          for ((second = 1; second <= 30; second++)); do
+            sleep 1
+            if ! kill -0 "$pid" 2>/dev/null; then
+              echo "Gotris exited during startup" >&2
+              wait "$pid"
+              exit 1
+            fi
+            if (( second >= 5 )) && xwininfo -root -tree | grep '"Gotris"'; then
+              exit 0
+            fi
+          done
+          echo "Gotris is still running but no game window appeared within 30 seconds" >&2
+          xwininfo -root -tree >&2
+          exit 1
           EOF
 
   publish:
