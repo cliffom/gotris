@@ -23,7 +23,7 @@ type versusRenderer struct {
 type playerViews struct {
 	boardViews
 	header, stats *graphics.Canvas
-	accent        *spriteFont
+	accent        graphics.Color
 	portrait      playerPortrait
 }
 
@@ -52,7 +52,7 @@ func newVersusRenderer(screen *graphics.Canvas) *versusRenderer {
 		p.boardViews = newBoardViews(side, frameX, 64, next, hold)
 		p.header = view(side, headerX, 16, 452, 36)
 		p.stats = view(side, panelX, 568, 136, 76)
-		p.accent = newFont(ink, "PLAYERCOMUTSYIHD0123456789")
+		p.accent = ink
 		p.portrait.area = view(center, i*portraitWidth, 96, portraitWidth, portraitHeight)
 		if i == 1 {
 			p.portrait.flip = graphics.FlipHorizontal
@@ -72,9 +72,9 @@ func (r *versusRenderer) backdrop() {
 	})
 	r.action.saveSky(sunset)
 	drawLogo(r.logo, sunset, 5)
-	label(r.center, centerWidth/2, 75, 2, "VERSUS", ivoryFont)
-	r.center.FillRectangle(30, 81, 62, 83, r.sides[0].accent.ink)
-	r.center.FillRectangle(161, 81, 193, 83, r.sides[1].accent.ink)
+	label(r.center, centerWidth/2, 75, 2, "VERSUS", ivory)
+	r.center.FillRectangle(30, 81, 62, 83, r.sides[0].accent)
+	r.center.FillRectangle(161, 81, 193, 83, r.sides[1].accent)
 	drawButton(r.menu, "R", padY, "MENU", r.padPlayer != 0)
 	for i := range r.sides {
 		p := &r.sides[i]
@@ -82,7 +82,7 @@ func (r *versusRenderer) backdrop() {
 		drawFrame(p.frame)
 		panel(p.holdPanel)
 		panel(p.nextPanel)
-		label(p.nextPanel, 68, 18, 2, nextLabel, goldFont)
+		label(p.nextPanel, 68, 18, 2, nextLabel, gold)
 		p.nextPanel.Line(16, 110, 119, 110, 0x38375f)
 	}
 }
@@ -149,39 +149,39 @@ func (p *playerViews) drawStats(g, prev *game, i int, cpu difficulty, assigned b
 				name = "CPU " + cpuLevels[cpu].name
 			}
 		}
-		s.FillRectangle(0, 0, 5, 35, p.accent.ink)
-		label(s, 19+textWidth(name)*3/2, 8, 3, name, p.accent)
+		s.FillRectangle(0, 0, 5, 35, p.accent)
+		s.TextWithStyle(19, 8, name, textStyle(3), p.accent)
 		if assigned {
 			s.DrawSprite(170, 7, gamepadIcon, 2)
 		}
-		label(s, 251, 12, 2, scoreLabel, lilacFont)
-		scoreField(s, 372, 8, 3, 144, string(buf.number(g.score, 6)), ivoryFont)
+		label(s, 251, 12, 2, scoreLabel, lilac)
+		scoreField(s, 372, 8, 3, 144, string(buf.number(g.score, 6)), ivory)
 	}
 	if prev == nil || g.lines != prev.lines {
 		s := p.stats
 		panel(s)
-		label(s, 38, 16, 2, rowsLabel, lilacFont)
-		label(s, 101, 16, 2, "LV", lilacFont)
-		scoreField(s, 38, 40, 3, 57, string(buf.number(g.lines, 2)), ivoryFont)
-		scoreField(s, 101, 40, 3, 54, string(buf.number(g.level(), 2)), goldFont)
+		label(s, 38, 16, 2, rowsLabel, lilac)
+		label(s, 101, 16, 2, "LV", lilac)
+		scoreField(s, 38, 40, 3, 57, string(buf.number(g.lines, 2)), ivory)
+		scoreField(s, 101, 40, 3, 54, string(buf.number(g.level(), 2)), gold)
 	}
 }
 
 func (r *versusRenderer) drawAttacks(m *match) {
 	s := r.attacks
 	panel(s)
-	label(s, 100, 15, 2, "SENT", lilacFont)
+	label(s, 100, 15, 2, "SENT", lilac)
 	s.Line(18, 77, 181, 77, 0x38375f)
-	label(s, 100, 91, 2, "INCOMING", lilacFont)
+	label(s, 100, 91, 2, "INCOMING", lilac)
 	var buf scoreText
 	for i, g := range m.players {
 		x := 44 + i*112
 		scoreField(s, x, 39, 3, 64, string(buf.number(m.sent[i], 2)), r.sides[i].accent)
-		font := r.sides[i].accent
+		ink := r.sides[i].accent
 		if g.incoming > 0 {
-			font = goldFont
+			ink = gold
 		}
-		scoreField(s, x, 116, 3, 64, string(buf.number(g.incoming, 2)), font)
+		scoreField(s, x, 116, 3, 64, string(buf.number(g.incoming, 2)), ink)
 	}
 }
 
@@ -210,24 +210,24 @@ func (p *playerViews) drawInstructions(i int, cpu difficulty) {
 	const center = cols * cell / 2
 	if i == 1 && cpu != noCPU {
 		label(s, center, 40, 3, "CPU "+cpuLevels[cpu].name, p.accent)
-		label(s, center, 112, 2, "CLEAR ROWS TO SEND", ivoryFont)
-		label(s, center, 138, 2, "GARBAGE TO THE CPU", ivoryFont)
+		label(s, center, 112, 2, "CLEAR ROWS TO SEND", ivory)
+		label(s, center, 138, 2, "GARBAGE TO THE CPU", ivory)
 		for j, text := range [...]string{"DOUBLE  +1", "TRIPLE  +2", "QUAD    +4"} {
-			label(s, center, 194+j*36, 2, text, goldFont)
+			label(s, center, 194+j*36, 2, text, gold)
 		}
 	} else {
-		label(s, center, 40, 3, helpTitle, goldFont)
+		label(s, center, 40, 3, helpTitle, gold)
 		for j, hint := range controlHints[:6] {
 			key := hint.left
 			if i == 1 {
 				key = hint.right
 			}
-			label(s, 64, 108+j*36, 2, key, goldFont)
-			label(s, 180, 108+j*36, 2, hint.action, ivoryFont)
+			label(s, 64, 108+j*36, 2, key, gold)
+			label(s, 180, 108+j*36, 2, hint.action, ivory)
 		}
 	}
 	s.Line(32, 83, 247, 83, 0x38375f)
 	s.Line(32, 326, 247, 326, 0x38375f)
-	label(s, center, 346, 2, "R MENU   ESC QUIT", ivoryFont)
-	label(s, center, 375, 2, "ENTER TO GO BACK", lilacFont)
+	label(s, center, 346, 2, "R MENU   ESC QUIT", ivory)
+	label(s, center, 375, 2, "ENTER TO GO BACK", lilac)
 }

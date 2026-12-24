@@ -211,7 +211,7 @@ func drawMuteBadge(s *graphics.Canvas, y int, muted bool) {
 		state, ink = "ON", gold
 	}
 	s.FillRectangle(x-25, y-12, x+25, y+12, ink)
-	label(s, x, y-7, 2, state, nightFont)
+	label(s, x, y-7, 2, state, night)
 }
 
 func (d dialog) draw(s *graphics.Canvas, connected, muted bool) {
@@ -246,10 +246,10 @@ func (d dialog) draw(s *graphics.Canvas, connected, muted bool) {
 	}
 	drawDialogFrame(s, title, connected)
 	if d.prompt == quitPrompt {
-		label(s, center, 87, 2, "ARE YOU SURE?", lilacFont)
+		label(s, center, 87, 2, "ARE YOU SURE?", lilac)
 	} else if d.prompt != noPrompt {
-		label(s, center, 77, 2, "PROGRESS WILL", lilacFont)
-		label(s, center, 97, 2, "BE LOST", lilacFont)
+		label(s, center, 77, 2, "PROGRESS WILL", lilac)
+		label(s, center, 97, 2, "BE LOST", lilac)
 	}
 	for i, text := range rows {
 		y := mid + (2*i+1-len(rows))*spacing/2
@@ -270,30 +270,30 @@ func (d dialog) drawResult(s *graphics.Canvas, title string, connected bool) {
 }
 
 func drawDialogRow(s *graphics.Canvas, text string, x, y, halfHeight int, selected bool) {
-	font := ivoryFont
+	ink := ivory
 	if selected {
 		s.FillRectangle(14, y-halfHeight, s.Size().X-15, y+halfHeight, selectedFill)
 		s.FillRectangle(14, y-halfHeight, 17, y+halfHeight, gold)
-		label(s, 32, y-7, 2, ">", goldFont)
-		font = goldFont
+		label(s, 32, y-7, 2, ">", gold)
+		ink = gold
 	}
-	label(s, x, y-7, 2, text, font)
+	label(s, x, y-7, 2, text, ink)
 }
 
 func drawDialogFrame(s *graphics.Canvas, title string, connected bool) {
 	panel(s)
 	w, footer := s.Size().X, s.Size().Y-48
 	center := w / 2
-	label(s, center, 24, 3, title, goldFont)
+	label(s, center, 24, 3, title, gold)
 	s.Line(18, 62, w-19, 62, 0x38375f)
 	s.Line(18, footer, w-19, footer, 0x38375f)
 	if connected {
 		drawPadHint(s, center-43, footer+21, padUp|padDown, "MOVE")
 		drawPadHint(s, center+55, footer+21, padA, "OK")
 	} else {
-		label(s, center-81, footer+14, 2, "^v", goldFont)
-		label(s, center-37, footer+14, 2, "MOVE", lilacFont)
-		label(s, center+33, footer+14, 2, "ENTER", goldFont)
-		label(s, center+82, footer+14, 2, "OK", lilacFont)
+		label(s, center-81, footer+14, 2, "^v", gold)
+		label(s, center-37, footer+14, 2, "MOVE", lilac)
+		label(s, center+33, footer+14, 2, "ENTER", gold)
+		label(s, center+82, footer+14, 2, "OK", lilac)
 	}
 }

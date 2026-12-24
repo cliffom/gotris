@@ -1,0 +1,18 @@
+package main
+
+import "testing"
+
+func BenchmarkFontSetup(b *testing.B) {
+	for b.Loop() {
+		newFont(ivory, "")
+		newFont(gold, "")
+		newFont(lilac, "")
+		newFont(night, gameTitle+"ONF")
+		newFont(titleEdgeFont.ink, gameTitle)
+		newFont(dimHoldFont.ink, holdLabel)
+		newFont(glitchCyanFont.ink, gameTitle)
+		newFont(glitchRedFont.ink, gameTitle)
+		newFont(disabledArrowFont.ink, "^v")
+		newSpriteCanvas(glyphWidth, glyphHeight)
+	}
+}

@@ -177,15 +177,14 @@ func morningSky(s *graphics.Canvas) {
 
 const glitchTiles = "0123456789ABCDEF<>+-"
 
-var (
-	glitchCyanFont = newFont(0x28f4ff, gameTitle)
-	glitchRedFont  = newFont(0xff165e, gameTitle)
-	glitchColors   = [...]graphics.Color{
-		glitchCyanFont.ink, glitchRedFont.ink, 0x975bff, 0x3c4eff, 0xffd636, 0x37f79f,
-	}
-	// DrawCanvas copies each tile immediately, so the next tile can reuse this canvas.
-	glitchGlyph = newSpriteCanvas(glyphWidth, glyphHeight)
+const (
+	glitchCyan graphics.Color = 0x28f4ff
+	glitchRed  graphics.Color = 0xff165e
 )
+
+var glitchColors = [...]graphics.Color{
+	glitchCyan, glitchRed, 0x975bff, 0x3c4eff, 0xffd636, 0x37f79f,
+}
 
 // Corrupt the title and landscape before any gameplay UI is drawn.
 func corruptSky(s *graphics.Canvas) {
@@ -212,9 +211,8 @@ func corruptSky(s *graphics.Canvas) {
 				s.FillRectangle(x, y, x+tileSize-1, y+tileSize-1, ink)
 				ink = night
 			}
-			ch := glitchTiles[rng.IntN(len(glitchTiles))]
-			drawGlyph(glitchGlyph, glyphs[rune(ch)], ink)
-			s.DrawCanvas(x+tileSize/2-glyphWidth, y+tileSize/2-glyphHeight, glitchGlyph, 2)
+			i := rng.IntN(len(glitchTiles))
+			label(s, x+tileSize/2, y+tileSize/2-glyphHeight, 2, glitchTiles[i:i+1], ink)
 		}
 	}
 

@@ -1,5 +1,7 @@
 # Gotris benchmarks
 
+The [v0.21.0 typography comparison](graphics-v0.21.0/README.md) covers font setup, 2× labels, scores and both title variants across three builds.
+
 The [v0.20.0 styled outline comparison](graphics-v0.20.0/README.md) separates ghost sprite creation from cached draws across three builds.
 
 The [Mute redraw comparison](mute-redraw/README.md) measures a sound toggle from game update through drawing, including Help over Pause. It also checks ordinary movement and gameplay with no sound toggle.

@@ -1,0 +1,60 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkDrawTitle/Normal-16         	   43846	      5196 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawTitle/Glitch-16         	   28461	      8421 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLabel2x-16                  	 1316905	       181.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16                	  103958	      2283 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFontSetup-16                	   12816	     18728 ns/op	   44762 B/op	     383 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkDrawTitle/Normal-16         	   50430	      4804 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawTitle/Glitch-16         	   29988	      8007 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLabel2x-16                  	 1342140	       179.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16                	  108176	      2256 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFontSetup-16                	   12853	     18698 ns/op	   44763 B/op	     383 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkDrawTitle/Normal-16         	   48658	      4921 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawTitle/Glitch-16         	   29558	      8136 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLabel2x-16                  	 1272661	       188.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16                	  107734	      2280 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFontSetup-16                	   12888	     18763 ns/op	   44764 B/op	     383 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkDrawTitle/Normal-16         	   48453	      4932 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawTitle/Glitch-16         	   29737	      8022 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLabel2x-16                  	 1322677	       182.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16                	  109171	      2267 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFontSetup-16                	   13057	     18327 ns/op	   44762 B/op	     383 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkDrawTitle/Normal-16         	   48213	      4913 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawTitle/Glitch-16         	   29434	      8125 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLabel2x-16                  	 1339294	       181.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16                	  107276	      2309 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFontSetup-16                	   13038	     18381 ns/op	   44763 B/op	     383 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkDrawTitle/Normal-16         	   49248	      4961 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawTitle/Glitch-16         	   29229	      8210 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLabel2x-16                  	 1339022	       179.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDrawScore-16                	  107532	      2270 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFontSetup-16                	   13005	     18436 ns/op	   44763 B/op	     383 allocs/op
+PASS

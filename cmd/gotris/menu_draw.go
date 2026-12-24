@@ -9,7 +9,7 @@ const (
 	jumpRoom                    = 8
 )
 
-var disabledArrowFont = newFont(0x595582, "^v")
+const disabledArrow graphics.Color = 0x595582
 
 // Center the resting artwork and the two text rows as one group. The
 // extra space used by the bounce is outside the visible portrait.
@@ -99,23 +99,23 @@ func (r *menuRenderer) backdrop(m menu) {
 		m.dialog.draw(r.settings, m.connected, m.muted)
 		return
 	}
-	label(s, versusWidth/2, 176, 3, "SELECT MODE", ivoryFont)
+	label(s, versusWidth/2, 176, 3, "SELECT MODE", ivory)
 	s.FillRectangle(386, 185, 454, 187, gold)
 	s.FillRectangle(705, 185, 773, 187, gold)
 	for i, option := range r.options {
 		drawOption(option, gameMode(i), m)
 	}
-	keys := goldFont
+	keys := gold
 	if m.connected {
 		panel(r.status)
 		r.status.DrawSprite(18, 13, gamepadIcon, 2)
-		label(r.status, 190, 17, 2, "CONTROLLER CONNECTED", ivoryFont)
+		label(r.status, 190, 17, 2, "CONTROLLER CONNECTED", ivory)
 		player := "P1"
 		if m.padPlayer() == 2 {
 			player = "P2"
 		}
-		label(r.status, 334, 17, 2, player, goldFont)
-		keys = lilacFont
+		label(r.status, 334, 17, 2, player, gold)
+		keys = lilac
 	}
 	hints := [...]struct {
 		key, action string
@@ -125,9 +125,10 @@ func (r *menuRenderer) backdrop(m menu) {
 		{"ENTER", "START", padA}, {"O", "OPTIONS", padX}, {"ESC", "QUIT", padB},
 	}
 	const gap = 48
+	style := textStyle(2)
 	width := (len(hints) - 1) * gap
 	for _, hint := range hints {
-		width += 2*textWidth(hint.key) + 18 + 2*textWidth(hint.action)
+		width += graphics.TextSizeWithStyle(hint.key, style).X + 18 + graphics.TextSizeWithStyle(hint.action, style).X
 		if m.connected {
 			width += 38
 		}
@@ -138,10 +139,10 @@ func (r *menuRenderer) backdrop(m menu) {
 			drawPadIcon(s, x+12, 605, hint.pad)
 			x += 38
 		}
-		label(s, x+textWidth(hint.key), 598, 2, hint.key, keys)
-		x += 2*textWidth(hint.key) + 18
-		label(s, x+textWidth(hint.action), 598, 2, hint.action, ivoryFont)
-		x += 2*textWidth(hint.action) + gap
+		s.TextWithStyle(x, 598, hint.key, style, keys)
+		x += graphics.TextSizeWithStyle(hint.key, style).X + 18
+		s.TextWithStyle(x, 598, hint.action, style, ivory)
+		x += graphics.TextSizeWithStyle(hint.action, style).X + gap
 	}
 }
 
@@ -149,39 +150,39 @@ func drawCredits(s *graphics.Canvas, connected bool) {
 	panel(s)
 	w, h := s.Size().X, s.Size().Y
 	center := w / 2
-	label(s, center, 24, 3, "CREDITS", goldFont)
+	label(s, center, 24, 3, "CREDITS", gold)
 	s.Line(18, 62, w-19, 62, 0x38375f)
 	for i, sprite := range []*graphics.Sprite{blueGopher[openEyes], coralGopher[cheering], robotGopher[openEyes]} {
 		s.DrawSprite(center+(i-1)*96-sprite.Width(), 82, sprite, 2)
 	}
-	label(s, center, 151, 2, "GO GOPHER BY RENEE FRENCH", ivoryFont)
-	label(s, center, 178, 2, "CC BY 4.0", goldFont)
-	label(s, center, 219, 2, "AI-GENERATED PIXEL ART", ivoryFont)
-	label(s, center, 244, 2, "NEW COLORS AND ANIMATIONS", ivoryFont)
+	label(s, center, 151, 2, "GO GOPHER BY RENEE FRENCH", ivory)
+	label(s, center, 178, 2, "CC BY 4.0", gold)
+	label(s, center, 219, 2, "AI-GENERATED PIXEL ART", ivory)
+	label(s, center, 244, 2, "NEW COLORS AND ANIMATIONS", ivory)
 	s.Line(18, 278, w-19, 278, 0x38375f)
-	label(s, center, 300, 2, "INDEPENDENT TURBO GRAPHICS DEMO", goldFont)
-	label(s, center, 337, 2, "NOT AFFILIATED WITH OR ENDORSED BY", ivoryFont)
-	label(s, center, 361, 2, "THE TETRIS COMPANY OR TETRIS HOLDING, LLC", ivoryFont)
-	label(s, center, 398, 2, "SEE NOTICE FOR LICENSES AND TRADEMARKS", lilacFont)
+	label(s, center, 300, 2, "INDEPENDENT TURBO GRAPHICS DEMO", gold)
+	label(s, center, 337, 2, "NOT AFFILIATED WITH OR ENDORSED BY", ivory)
+	label(s, center, 361, 2, "THE TETRIS COMPANY OR TETRIS HOLDING, LLC", ivory)
+	label(s, center, 398, 2, "SEE NOTICE FOR LICENSES AND TRADEMARKS", lilac)
 	s.Line(18, h-48, w-19, h-48, 0x38375f)
 	if connected {
 		drawPadHint(s, center, h-27, padB, "BACK")
 	} else {
-		label(s, center-33, h-34, 2, "ENTER", goldFont)
-		label(s, center+39, h-34, 2, "BACK", ivoryFont)
+		label(s, center-33, h-34, 2, "ENTER", gold)
+		label(s, center+39, h-34, 2, "BACK", ivory)
 	}
 }
 
 func drawOption(s *graphics.Canvas, mode gameMode, m menu) {
 	center := s.Size().X / 2
 	_, nameY, detailY := cardRows(s)
-	font := ivoryFont
+	ink := ivory
 	if m.mode == mode {
 		drawPanel(s, [4]graphics.Color{night, gold, 0xb86639, selectedFill})
 		arrowY := nameY + (modeScale-detailScale)*glyphHeight/2
-		label(s, center-100, arrowY, detailScale, ">", goldFont)
-		label(s, center+100, arrowY, detailScale, "<", goldFont)
-		font = goldFont
+		label(s, center-100, arrowY, detailScale, ">", gold)
+		label(s, center+100, arrowY, detailScale, "<", gold)
+		ink = gold
 	} else {
 		panel(s)
 	}
@@ -195,19 +196,19 @@ func drawOption(s *graphics.Canvas, mode gameMode, m menu) {
 		name, detail = "VS CPU", cpuLevels[m.level].name
 		if m.mode == mode {
 			// Keep both arrows in place at the ends of the difficulty range.
-			up, down := goldFont, goldFont
+			up, down := gold, gold
 			if m.level == hard {
-				up = disabledArrowFont
+				up = disabledArrow
 			}
 			if m.level == easy {
-				down = disabledArrowFont
+				down = disabledArrow
 			}
 			label(s, center-64, detailY, detailScale, "^", up)
 			label(s, center+64, detailY, detailScale, "v", down)
 		}
 	}
-	label(s, center, nameY, modeScale, name, font)
-	label(s, center, detailY, detailScale, detail, lilacFont)
+	label(s, center, nameY, modeScale, name, ink)
+	label(s, center, detailY, detailScale, detail, lilac)
 }
 
 type portraitPose struct {

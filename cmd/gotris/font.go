@@ -1,15 +1,11 @@
 package main
 
-import (
-	"strings"
-
-	graphics "github.com/cliffom/turbo-graphics"
-)
+import graphics "github.com/cliffom/turbo-graphics"
 
 const glyphWidth, glyphHeight = 5, 7
 
 // Five pixels per row, most significant pixel on the left.
-var glyphs = map[rune][glyphHeight]byte{
+var glyphs = map[rune][]byte{
 	'A': {14, 17, 17, 31, 17, 17, 17},
 	'B': {30, 17, 17, 30, 17, 17, 30},
 	'C': {15, 16, 16, 16, 16, 16, 15},
@@ -57,54 +53,22 @@ var glyphs = map[rune][glyphHeight]byte{
 	'v': {0, 4, 4, 21, 14, 4, 0},
 }
 
-type spriteFont struct {
-	ink     graphics.Color
-	sprites [128]*graphics.Sprite
-}
+var gameFace = newGameFace()
 
-// Clear the previous character so the gaps show the background underneath.
-func drawGlyph(canvas *graphics.Canvas, glyph [glyphHeight]byte, ink graphics.Color) {
-	canvas.ClearTransparent()
-	for y, bits := range glyph {
-		for x := range glyphWidth {
-			if bits&(1<<(glyphWidth-1-x)) != 0 {
-				canvas.Pixel(x, y, ink)
-			}
-		}
+func newGameFace() graphics.BitmapFace {
+	face, err := graphics.NewBitmapFace(glyphWidth, glyphHeight, 1, glyphs)
+	if err != nil {
+		panic(err)
 	}
+	return face
 }
 
-// Build each color once. An empty subset includes the whole alphabet.
-func newFont(ink graphics.Color, subset string) *spriteFont {
-	font := spriteFont{ink: ink}
-	canvas := newSpriteCanvas(glyphWidth, glyphHeight)
-	for ch, glyph := range glyphs {
-		if subset != "" && !strings.ContainsRune(subset, ch) {
-			continue
-		}
-		drawGlyph(canvas, glyph, ink)
-		font.sprites[ch] = canvas.Sprite()
-	}
-	return &font
+func textStyle(scale int) graphics.TextStyle {
+	return graphics.TextStyle{Face: gameFace, Scale: scale}
 }
 
-var (
-	ivoryFont = newFont(ivory, "")
-	goldFont  = newFont(gold, "")
-	lilacFont = newFont(lilac, "")
-)
-
-func textWidth(text string) int {
-	return (glyphWidth+1)*len(text) - 1
-}
-
-func label(s *graphics.Canvas, center, top, scale int, str string, font *spriteFont) {
-	x := center - textWidth(str)*scale/2
-	for _, ch := range str {
-		// DrawSprite skips nil entries, including spaces.
-		if ch < rune(len(font.sprites)) {
-			s.DrawSprite(x, top, font.sprites[ch], scale)
-		}
-		x += (glyphWidth + 1) * scale
-	}
+func label(s *graphics.Canvas, center, top, scale int, text string, ink graphics.Color) {
+	style := textStyle(scale)
+	style.Align = graphics.TextCenter
+	s.TextWithStyle(center, top, text, style, ink)
 }
