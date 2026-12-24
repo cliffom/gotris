@@ -30,8 +30,7 @@ func drawPadIcon(s *graphics.Canvas, x, y int, buttons padButtons) {
 			if buttons == pos.button {
 				s.FillCircle(cx, cy, 4, gold)
 			} else {
-				s.Circle(cx, cy, 3, dim)
-				s.Circle(cx, cy, 2, dim)
+				s.CircleWithStyle(cx, cy, 3, graphics.LineStyle{Width: 2}, dim)
 			}
 		}
 	case padLeft | padRight, padUp | padDown, padDown, padUp:

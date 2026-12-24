@@ -157,7 +157,7 @@ At startup the renderer draws each cached 5×7 glyph and 22×22 ghost outline on
 
 [Turbo Graphics v0.11.1](https://github.com/cliffom/turbo-graphics/releases/tag/v0.11.1) processes fully visible, unflipped 2× draws in groups of four source pixels starting at a width of four. The existing 5×7 glyphs qualify in both `DrawSprite` and `DrawCanvas`. `BenchmarkLabel2x` measures the pause prompt lettering alone.
 
-All seven pieces share one [dashed ivory ghost](gameplay.md#landing-outline) sprite. At startup, `newDashedGhost` pairs one-pixel strokes to draw three short dashes along each edge. The renderer draws the sprite at 1× in each landing cell. `BenchmarkDrawGhost` measures the four sprite draws alone and `BenchmarkMove` measures the whole move.
+All seven pieces share one [dashed ivory ghost](gameplay.md#landing-outline) sprite. At startup, `newDashedGhost` uses a two-pixel [styled rectangle](https://github.com/cliffom/turbo-graphics/blob/v0.20.0/docs/USER_GUIDE.md) with the repeating mask `0x78` to draw three short dashes along each edge. `BenchmarkNewDashedGhost` measures that setup cost. The renderer draws the sprite at 1× in each landing cell. `BenchmarkDrawGhost` measures the four sprite draws alone and `BenchmarkMove` measures the whole move.
 
 The arcade glitch background reuses one 5×7 canvas for all its colored tiles. Each time the scene is painted, `drawGlyph` clears that canvas and draws a character. `DrawCanvas` immediately copies the opaque pixels to the screen at 2× scale. The renderer can then reuse the canvas for the next tile. The cyan and red title lettering still uses cached sprites.
 

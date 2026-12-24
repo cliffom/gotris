@@ -1,0 +1,42 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkNewDashedGhost-16    	  224575	      1010 ns/op	    4233 B/op	       6 allocs/op
+BenchmarkDrawGhost-16         	  346536	       697.0 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkNewDashedGhost-16    	  224641	      1013 ns/op	    4233 B/op	       6 allocs/op
+BenchmarkDrawGhost-16         	  346353	       701.6 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkNewDashedGhost-16    	  229482	      1019 ns/op	    4233 B/op	       6 allocs/op
+BenchmarkDrawGhost-16         	  347391	       691.8 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkNewDashedGhost-16    	  223744	      1004 ns/op	    4233 B/op	       6 allocs/op
+BenchmarkDrawGhost-16         	  346944	       689.1 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkNewDashedGhost-16    	  227456	       983.2 ns/op	    4233 B/op	       6 allocs/op
+BenchmarkDrawGhost-16         	  337388	       706.0 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/cliffom/gotris/cmd/gotris
+cpu: Apple M4 Max
+BenchmarkNewDashedGhost-16    	  230223	       993.7 ns/op	    4233 B/op	       6 allocs/op
+BenchmarkDrawGhost-16         	  329613	       714.3 ns/op	       0 B/op	       0 allocs/op
+PASS

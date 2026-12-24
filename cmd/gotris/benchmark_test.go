@@ -204,6 +204,12 @@ func BenchmarkDraw(b *testing.B) {
 	}
 }
 
+func BenchmarkNewDashedGhost(b *testing.B) {
+	for b.Loop() {
+		newDashedGhost()
+	}
+}
+
 // Draw the four ghost tiles of a vertical I without moving the active piece.
 func BenchmarkDrawGhost(b *testing.B) {
 	s := benchmarkRenderer().field

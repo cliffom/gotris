@@ -1,5 +1,7 @@
 # Gotris benchmarks
 
+The [v0.20.0 styled outline comparison](graphics-v0.20.0/README.md) separates ghost sprite creation from cached draws across three builds.
+
 The [Mute redraw comparison](mute-redraw/README.md) measures a sound toggle from game update through drawing, including Help over Pause. It also checks ordinary movement and gameplay with no sound toggle.
 
 The [title and frame comparison](title-frame/README.md) separates the cost of adding two cached views from the savings of painting only the playfield border. It covers renderer setup, title lettering, the frame, all five scenery transitions and a gameplay replay.

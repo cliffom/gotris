@@ -169,12 +169,9 @@ func newDashedGhost() *graphics.Sprite {
 	const side = cell - 2*ghostInset
 	canvas := newSpriteCanvas(side, side)
 	canvas.ClearTransparent()
-	style := graphics.LineStyle{Pattern: graphics.LineDashed}
-	// Pair one-pixel strokes to keep three short dashes on each side.
-	for _, edge := range []int{0, 1, side - 2, side - 1} {
-		canvas.LineWithStyle(1, edge, side-2, edge, style, ivory)
-		canvas.LineWithStyle(edge, 1, edge, side-2, style, ivory)
-	}
+	// Each edge repeats 01111000, leaving the corners clear.
+	style := graphics.LineStyle{Width: 2, Pattern: graphics.CustomLinePattern(0x78)}
+	canvas.RectangleWithStyle(0, 0, side-1, side-1, style, ivory)
 	return canvas.Sprite()
 }
 
